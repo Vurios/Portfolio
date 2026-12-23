@@ -26,7 +26,8 @@
 
    Every project picture is a real screenshot set in a scene drawn for it
    (framed/, made by tools/frames/render.mjs); raw is the screenshot itself,
-   and tall is the square close-up that phones show in the card.
+   and card is the same scene closer in, drawn to be read at the size of a
+   card (the viewer shows src, the whole screen).
 
    Order is the display order: for a project, the picture that introduces it,
    then its film if it has one, then features, with the phone app last. An item
@@ -43,7 +44,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/pieces-of-home/framed/01-title-screen.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/01-title-screen-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/01-title-screen-card.webp",
           raw: "assets/images/projects/pieces-of-home/01-title-screen.webp",
           w: 1920,
           h: 1200,
@@ -64,7 +65,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/02-dads-workbench.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/02-dads-workbench-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/02-dads-workbench-card.webp",
           raw: "assets/images/projects/pieces-of-home/02-dads-workbench.webp",
           w: 1920,
           h: 1200,
@@ -75,7 +76,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/03-dads-journey.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/03-dads-journey-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/03-dads-journey-card.webp",
           raw: "assets/images/projects/pieces-of-home/03-dads-journey.webp",
           w: 1920,
           h: 1200,
@@ -86,7 +87,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/04-tranquility-base.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/04-tranquility-base-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/04-tranquility-base-card.webp",
           raw: "assets/images/projects/pieces-of-home/04-tranquility-base.webp",
           w: 1920,
           h: 1200,
@@ -97,7 +98,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/05-opportunity-on-mars.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/05-opportunity-on-mars-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/05-opportunity-on-mars-card.webp",
           raw: "assets/images/projects/pieces-of-home/05-opportunity-on-mars.webp",
           w: 1920,
           h: 1200,
@@ -108,7 +109,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/06-ingenuity-true-story.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/06-ingenuity-true-story-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/06-ingenuity-true-story-card.webp",
           raw: "assets/images/projects/pieces-of-home/06-ingenuity-true-story.webp",
           w: 1920,
           h: 1200,
@@ -119,7 +120,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/07-dads-notebook.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/07-dads-notebook-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/07-dads-notebook-card.webp",
           raw: "assets/images/projects/pieces-of-home/07-dads-notebook.webp",
           w: 1920,
           h: 1200,
@@ -130,7 +131,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/08-voyager-finale.webp",
-          tall: "assets/images/projects/pieces-of-home/framed/08-voyager-finale-tall.webp",
+          card: "assets/images/projects/pieces-of-home/framed/08-voyager-finale-card.webp",
           raw: "assets/images/projects/pieces-of-home/08-voyager-finale.webp",
           w: 1920,
           h: 1200,
@@ -146,11 +147,11 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/devtayo/framed/02-landing.webp",
-          tall: "assets/images/projects/devtayo/framed/02-landing-tall.webp",
+          card: "assets/images/projects/devtayo/framed/02-landing-card.webp",
           raw: "assets/images/projects/devtayo/02-landing.webp",
           w: 1920,
           h: 1200,
-          alt: "DevTayo landing page headed “Tara, build tayo.”, inviting Bicol University students to show what they make, find teammates by skill and catch the next hackathon, with every Bicol University campus listed below. Set on a design canvas with stickers, under the title “Find your team, then build.”",
+          alt: "DevTayo landing page headed “Tara, build tayo.”, with buttons to join or see what's inside, pinned notes such as “Need a UI designer!”, and a strip of Bicol University campuses. Set on a design canvas with stickers, under the title “Find your team, then build.”",
           caption: "Landing page",
           chip: false,
           whole: true
@@ -171,62 +172,73 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/03-community-feed.webp",
-          tall: "assets/images/projects/devtayo/framed/03-community-feed-tall.webp",
+          card: "assets/images/projects/devtayo/framed/03-community-feed-card.webp",
           raw: "assets/images/projects/devtayo/03-community-feed.webp",
           w: 1920,
           h: 1200,
-          alt: "Member home with a post composer, For You, Following, Questions and Help Requests tabs, a project in the spotlight, and a right rail of trending posts and the week's top projects. Shown with fictional demo members. Set on a design canvas with stickers, under the title “See what everyone is building.”",
+          alt: "Member home: a welcome with the next steps, a post composer, For You, Following, Questions and Help Requests tabs, a shared hazard map project, and trending posts and the week's top projects at the side. Shown with fictional demo members. Set on a design canvas with stickers, under the title “See what everyone is building.”",
           caption: "Community feed",
           chip: false,
           whole: true
         },
         {
           src: "assets/images/projects/devtayo/framed/04-find-teammates.webp",
-          tall: "assets/images/projects/devtayo/framed/04-find-teammates-tall.webp",
+          card: "assets/images/projects/devtayo/framed/04-find-teammates-card.webp",
           raw: "assets/images/projects/devtayo/04-find-teammates.webp",
           w: 1920,
           h: 1200,
-          alt: "Find Teammates results for “UI designer for a hackathon, any campus”: ten matches shown as DevTayo ID cards with course, year, campus, skills and the reason each one matches. Shown with fictional demo members. Set on a design canvas with stickers, under the title “Say who you need, see who fits.”",
+          alt: "Find Teammates results for “UI designer for a hackathon, any campus”: ten matches shown as DevTayo ID cards with course, year, campus, skills and why each one matches. Shown with fictional demo members. Set on a design canvas with stickers, under the title “Say who you need, see who fits.”",
           caption: "Find Teammates",
           chip: false,
           whole: true
         },
         {
           src: "assets/images/projects/devtayo/framed/05-projects-leaderboard.webp",
-          tall: "assets/images/projects/devtayo/framed/05-projects-leaderboard-tall.webp",
+          card: "assets/images/projects/devtayo/framed/05-projects-leaderboard-card.webp",
           raw: "assets/images/projects/devtayo/05-projects-leaderboard.webp",
           w: 1920,
           h: 1200,
-          alt: "Projects showcase with the project of the day and a top-this-week podium of student projects ranked by upvotes. Shown with fictional demo projects. Set on a design canvas with stickers, under the title “Good work gets noticed.”",
+          alt: "Projects page with the project of the day and the week's top three on a podium, ranked by upvotes. Shown with fictional demo projects. Set on a design canvas with stickers, under the title “Good work gets noticed.”",
           caption: "Projects leaderboard",
           chip: false,
           whole: true
         },
         {
           src: "assets/images/projects/devtayo/framed/06-project-page.webp",
-          tall: "assets/images/projects/devtayo/framed/06-project-page-tall.webp",
+          card: "assets/images/projects/devtayo/framed/06-project-page-card.webp",
           raw: "assets/images/projects/devtayo/06-project-page.webp",
           w: 1920,
           h: 1200,
-          alt: "Project page for a demo commute app: its story, category, stage, campus and start date, a maker card, and a “See it in action” gallery. Set on a design canvas with stickers, under the title “A proper page for every project.”",
+          alt: "DevTayo's page for Pieces of Home: what it is, its stage and campus, links to visit and upvote, its story, pictures, and who made it. Set on a design canvas with stickers, under the title “A proper page for every project.”",
           caption: "Project page",
           chip: false,
           whole: true
         },
         {
+          src: "assets/images/projects/devtayo/framed/09-join-a-group.webp",
+          card: "assets/images/projects/devtayo/framed/09-join-a-group-card.webp",
+          raw: "assets/images/projects/devtayo/09-join-a-group.webp",
+          w: 1920,
+          h: 1200,
+          alt: "Join a Group: open seats in hackathon teams, projects, theses and organizations, each with the roles it is looking for, the seats left and a closing date. Shown with fictional demo groups. Set on a design canvas with stickers, under the title “An open seat, with your name on it.”",
+          caption: "Join a group",
+          chip: false,
+          whole: true
+        },
+        {
           src: "assets/images/projects/devtayo/framed/07-staff-today.webp",
-          tall: "assets/images/projects/devtayo/framed/07-staff-today-tall.webp",
+          card: "assets/images/projects/devtayo/framed/07-staff-today-card.webp",
           raw: "assets/images/projects/devtayo/07-staff-today.webp",
           w: 1920,
           h: 1200,
-          alt: "Staff mode Today view for a super admin: queues waiting for review with their longest wait, and an up-next list of reported and new events ordered by waiting time. Shown with fictional demo data. Set on a design canvas with stickers, under the title “A calm desk for the staff.”",
+          alt: "Staff mode overview: reports, new events, skill suggestions and appeals waiting for review with their longest wait, and an up-next list in that order. Shown with fictional demo data. Set on a design canvas with stickers, under the title “A calm desk for the staff.”",
           caption: "Staff mode",
           chip: false,
           whole: true
         },
         {
           src: "assets/images/projects/devtayo/framed/08-mobile-app.webp",
-          tall: "assets/images/projects/devtayo/framed/08-mobile-app-tall.webp",
+          card: "assets/images/projects/devtayo/framed/08-mobile-app-card.webp",
           raw: "assets/images/projects/devtayo/08-mobile-app.webp",
           w: 1920,
           h: 1200,
@@ -242,7 +254,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/saro/framed/02-operations-hero.webp",
-          tall: "assets/images/projects/saro/framed/02-operations-hero-tall.webp",
+          card: "assets/images/projects/saro/framed/02-operations-hero-card.webp",
           raw: "assets/images/projects/saro/02-operations-hero.webp",
           w: 1920,
           h: 1200,
@@ -253,7 +265,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/03-track-a-report.webp",
-          tall: "assets/images/projects/saro/framed/03-track-a-report-tall.webp",
+          card: "assets/images/projects/saro/framed/03-track-a-report-card.webp",
           raw: "assets/images/projects/saro/03-track-a-report.webp",
           w: 1920,
           h: 1200,
@@ -264,7 +276,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/04-report-detail-and-closure.webp",
-          tall: "assets/images/projects/saro/framed/04-report-detail-and-closure-tall.webp",
+          card: "assets/images/projects/saro/framed/04-report-detail-and-closure-card.webp",
           raw: "assets/images/projects/saro/04-report-detail-and-closure.webp",
           w: 1920,
           h: 1200,
@@ -275,7 +287,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/05-mobile-app.webp",
-          tall: "assets/images/projects/saro/framed/05-mobile-app-tall.webp",
+          card: "assets/images/projects/saro/framed/05-mobile-app-card.webp",
           raw: "assets/images/projects/saro/05-mobile-app.webp",
           w: 1920,
           h: 1200,
@@ -286,7 +298,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/06-ai-report-synthesis.webp",
-          tall: "assets/images/projects/saro/framed/06-ai-report-synthesis-tall.webp",
+          card: "assets/images/projects/saro/framed/06-ai-report-synthesis-card.webp",
           raw: "assets/images/projects/saro/06-ai-report-synthesis.webp",
           w: 1920,
           h: 1200,
@@ -302,7 +314,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/argusph/framed/02-login.webp",
-          tall: "assets/images/projects/argusph/framed/02-login-tall.webp",
+          card: "assets/images/projects/argusph/framed/02-login-card.webp",
           raw: "assets/images/projects/argusph/02-login.webp",
           w: 1920,
           h: 1200,
@@ -313,7 +325,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/03-station-overview.webp",
-          tall: "assets/images/projects/argusph/framed/03-station-overview-tall.webp",
+          card: "assets/images/projects/argusph/framed/03-station-overview-card.webp",
           raw: "assets/images/projects/argusph/03-station-overview.webp",
           w: 1920,
           h: 1200,
@@ -324,7 +336,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/04-crime-map.webp",
-          tall: "assets/images/projects/argusph/framed/04-crime-map-tall.webp",
+          card: "assets/images/projects/argusph/framed/04-crime-map-card.webp",
           raw: "assets/images/projects/argusph/04-crime-map.webp",
           w: 1920,
           h: 1200,
@@ -335,7 +347,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/05-emergency-broadcast.webp",
-          tall: "assets/images/projects/argusph/framed/05-emergency-broadcast-tall.webp",
+          card: "assets/images/projects/argusph/framed/05-emergency-broadcast-card.webp",
           raw: "assets/images/projects/argusph/05-emergency-broadcast.webp",
           w: 1920,
           h: 1200,
@@ -346,7 +358,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/06-mobile-app.webp",
-          tall: "assets/images/projects/argusph/framed/06-mobile-app-tall.webp",
+          card: "assets/images/projects/argusph/framed/06-mobile-app-card.webp",
           raw: "assets/images/projects/argusph/06-mobile-app.webp",
           w: 1920,
           h: 1200,
@@ -362,7 +374,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/library-assistant/framed/02-login.webp",
-          tall: "assets/images/projects/library-assistant/framed/02-login-tall.webp",
+          card: "assets/images/projects/library-assistant/framed/02-login-card.webp",
           raw: "assets/images/projects/library-assistant/02-login.webp",
           w: 1920,
           h: 1200,
@@ -373,7 +385,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/03-book-collection.webp",
-          tall: "assets/images/projects/library-assistant/framed/03-book-collection-tall.webp",
+          card: "assets/images/projects/library-assistant/framed/03-book-collection-card.webp",
           raw: "assets/images/projects/library-assistant/03-book-collection.webp",
           w: 1920,
           h: 1200,
@@ -384,7 +396,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/04-ai-cover-scan.webp",
-          tall: "assets/images/projects/library-assistant/framed/04-ai-cover-scan-tall.webp",
+          card: "assets/images/projects/library-assistant/framed/04-ai-cover-scan-card.webp",
           raw: "assets/images/projects/library-assistant/04-ai-cover-scan.webp",
           w: 1920,
           h: 1200,
@@ -395,7 +407,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/05-library-assistant-chat.webp",
-          tall: "assets/images/projects/library-assistant/framed/05-library-assistant-chat-tall.webp",
+          card: "assets/images/projects/library-assistant/framed/05-library-assistant-chat-card.webp",
           raw: "assets/images/projects/library-assistant/05-library-assistant-chat.webp",
           w: 1920,
           h: 1200,
@@ -406,7 +418,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/06-collection-analysis.webp",
-          tall: "assets/images/projects/library-assistant/framed/06-collection-analysis-tall.webp",
+          card: "assets/images/projects/library-assistant/framed/06-collection-analysis-card.webp",
           raw: "assets/images/projects/library-assistant/06-collection-analysis.webp",
           w: 1920,
           h: 1200,
@@ -417,7 +429,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/07-narrative-report.webp",
-          tall: "assets/images/projects/library-assistant/framed/07-narrative-report-tall.webp",
+          card: "assets/images/projects/library-assistant/framed/07-narrative-report-card.webp",
           raw: "assets/images/projects/library-assistant/07-narrative-report.webp",
           w: 1920,
           h: 1200,

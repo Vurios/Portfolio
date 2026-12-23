@@ -5,18 +5,20 @@
 //   node tools/frames/render.mjs saro               one project
 //   node tools/frames/render.mjs saro/03-track      one picture (a prefix does)
 //
-// Each project file here lists its scenes as { shot, wide, tall }, drawn on a
-// 1920 x 1200 page and on a 1080 x 1080 one. Headless Chrome photographs both
+// Each project file here lists its scenes as { shot, wide, card }, drawn on a
+// 1920 x 1200 page and on a 1280 x 800 one. Headless Chrome photographs both
 // and the results go to assets/images/projects/<project>/framed/, as
-// <shot>.webp and <shot>-tall.webp (the phone's). Run tools/thumbs.py after. Needs Chrome, and Python with Pillow for the WebP;
-// CHROME can name the browser.
+// <shot>.webp (the viewer's) and <shot>-card.webp (the card's). Run
+// tools/thumbs.py after. JOBS says how many browsers at once (3), and ONLY=card
+// or ONLY=wide draws one of the two. Needs Chrome, and Python with Pillow for
+// the WebP; CHROME can name the browser.
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { H, T, W } from "./kit.mjs";
+import { CH, CW, H, W } from "./kit.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -48,7 +50,10 @@ const jobs = [];
 for (const project of PROJECTS) {
   if (want.length && !want.some((a) => a.split("/")[0] === project)) continue;
   const { scenes } = await import(pathToFileURL(join(ROOT, "tools/frames", project + ".mjs")).href);
-  for (const s of scenes) if (!want.length || want.some((a) => `${project}/${s.shot}`.startsWith(a))) jobs.push({ project, name: s.shot, html: s.wide, w: W, h: H }, { project, name: s.shot + "-tall", html: s.tall, w: T, h: T });
+  for (const s of scenes) if (!want.length || want.some((a) => `${project}/${s.shot}`.startsWith(a))) {
+    if (process.env.ONLY !== "card") jobs.push({ project, name: s.shot, html: s.wide, w: W, h: H });
+    if (process.env.ONLY !== "wide") jobs.push({ project, name: s.shot + "-card", html: s.card, w: CW, h: CH });
+  }
 }
 
 const run = promisify(execFile);
@@ -72,5 +77,5 @@ async function shoot({ project, name: shot, html, w, h }) {
 }
 
 const queue = [...jobs];
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await shoot(queue.shift()); }));
+await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => { while (queue.length) await shoot(queue.shift()); }));
 rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });

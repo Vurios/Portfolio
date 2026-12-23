@@ -91,30 +91,32 @@ the one the card shows. Order the rest as a story — the finished thing, then
 the moment, then the details.
 
 **Framed screenshots.** No project picture is shown bare. Each real
-screenshot sits, large, in a still scene drawn for it, with a title that says
-in a few words what you are looking at. The part worth reading is blown up on
-top of it, from the same screenshot. Every project has a world of its own:
+screenshot sits in a still scene drawn for it, with a title that says in a few
+words what you are looking at. The words, the screen and any detail each have
+their own room: nothing is pushed into a corner, cut off by the edge or laid
+over something you need to read. Every project has a world of its own:
 
-| Project | The scene | How a detail is blown up |
+| Project | The scene | How a detail is shown |
 |---|---|---|
-| Pieces of Home | a cut-paper shadow box, the chapter's machine in front | the game fills the box |
-| DevTayo | a design canvas with die-cut stickers | pulled out and selected, a teammate's cursor on it |
+| Pieces of Home | a cut-paper shadow box, the chapter's machine beside it | the game fills the box |
+| DevTayo | a design canvas, words on one side and the screen on the other, with die-cut stickers | pulled out and selected, a teammate's cursor on it |
 | SARO | a billboard over the city at the foot of Mayon; the weather follows the subject | on a sign with a map pin |
-| ARGUSPH | a case file on the duty desk | an evidence photo clipped on, with numbered markers |
+| ARGUSPH | an open case file, typed notes on the left page and the print on the right | numbered markers, matched to the notes |
 | Library system | a catalogue card drawn from its drawer, with a real Dewey number | taped on, or under a reading glass |
 
-Each scene is drawn twice, so it can be read without opening it:
+Each scene is drawn twice:
 
-- **wide**, 1920 x 1200: the whole screen. The card gives it its full width.
-- **tall**, 1080 x 1080 (`<shot>-tall.webp`, `tall` in `js/images.js`): a
-  close-up, for cards on a phone, where a whole screen would be too small.
+- **card**, 1280 x 800 (`<shot>-card.webp`, `card` in `js/images.js`): closer
+  in, with only the title and the part worth reading, so it reads at the size
+  of a project card, on a phone too.
+- **wide**, 1920 x 1200 (`src`): the whole screen, for the viewer.
 
 The scenes are code: `tools/frames/<project>.mjs`, with the shapes in
 `kit.mjs`. A detail or a close-up is a box in the screenshot's own 1600 x 1000
 coordinates. `node tools/frames/render.mjs saro/03` saves one scene, no
 argument saves all of them, to the project's `framed/` folder. Run
 `python -I tools/thumbs.py` after. Framed pictures are never cropped
-(`whole: true`). Phone scenes, and SARO's screens, use the full-size captures
+(`whole: true`). Phone scenes, SARO's screens and DevTayo's use the full-size captures
 in `_originals/`.
 
 The plain screenshots stay beside them (`raw` in `js/images.js`), and the

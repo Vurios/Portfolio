@@ -1,7 +1,7 @@
-// ARGUSPH: a case file open on the duty desk. The screen is the print clipped
-// to the folder, the part that matters is blown up like an evidence photo, and
-// numbered markers say what to look at.
-import { at, box, circle, crop, grain, H, headline, line, path, phone, rect, shadow, svg, T, W } from "./kit.mjs";
+// ARGUSPH: a case file lying open on the duty desk. The left page is typed: what
+// this is, and a numbered list of what to look at. The screen is the print
+// clipped to the right page, with the same numbers standing on it.
+import { at, box, cardTitle, CH, circle, column, crop, CW, grain, H, line, path, phone, rect, shadow, svg, W } from "./kit.mjs";
 
 const SHOTS = "assets/images/projects/argusph/";
 const RAW = "assets/images/_originals/projects/argusph/";
@@ -21,81 +21,75 @@ const keys = `<g ${near} fill="none" stroke="#b8c0cf" stroke-width="9"><circle r
 const cap = `<g ${lie}>${path("M-128 -22C-124 -92 124 -92 128 -22C132 22 84 44 0 44S-132 22 -128 -22Z", "#1a2f5e")}${path("M-84 30C-60 86 60 86 84 30C40 50 -40 50 -84 30Z", "#10131c")}</g>${path("M-98 14C-60 38 60 38 98 14L92 34C50 52 -50 52 -92 34Z", GOLD)}${path("M0 -46L12 -26L34 -30L28 -8L42 8L18 14L0 32L-18 14L-42 8L-28 -8L-34 -30L-12 -26Z", GOLD)}`;
 const whistle = `<g ${lie}>${path("M-40 -30H92V-2H40A44 44 0 1 1 -40 -30Z", "#c9cfe0")}</g>${circle(0, 14, 17, "#7d879d")}${line("M-40 -20C-110 -60 -120 60 -60 120", RED, 9)}`;
 const clamp = `<g ${near}>${path("M-46 0H46L34 62H-34Z", "#20242f")}${line("M-26 4C-34 -58 -8 -58 -4 -4M26 4C34 -58 8 -58 4 -4", "#c9cfe0", 8)}</g>`;
-/** An evidence marker, a folded yellow tent with a number, and its label. */
-const note = ([x, y, label], i) => {
-  const w = label.length * 18.4 + 84;
-  return `<g ${shadow(6, 7, 0.4)}>${rect(x + 8, y - 31, w, 62, NAVY, 10, 'stroke="#fff" stroke-width="4"')}</g><text x="${x + 58}" y="${y + 13}" font-weight="700" font-size="36" fill="#fff">${label}</text>` +
-    at(x, y - 2, 0.98, `<g ${shadow(6, 5, 0.45, 2)}>${path("M-41 34L-26 -46H26L41 34Z", "#ffd23a")}${path("M-41 34H41L46 48H-46Z", "#d9a800")}</g><text x="0" y="23" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="62" fill="#10131c">${i + 1}</text>`);
-};
+/** An evidence marker: a folded yellow tent with a number. */
+const marker = (x, y, n, k = 1) => at(x, y, k, `<g ${shadow(6, 5, 0.4, 2)}>${path("M-41 34L-26 -46H26L41 34Z", "#ffd23a")}${path("M-41 34H41L46 48H-46Z", "#d9a800")}</g><text x="0" y="23" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="62" fill="#10131c">${n}</text>`);
 
 /* ---- the desk ---- */
 const desk = (w, h) => {
   let d = "";
   for (let y = 130; y < h; y += 190) d += `M-20 ${y}C${w * 0.2} ${y - 60} ${w * 0.36} ${y + 50} ${w * 0.57} ${y - 10}S${w * 0.88} ${y + 40} ${w + 20} ${y - 30}`;
   for (const x of [0.04, 0.12, 0.9, 0.97]) d += `M${w * x} -20C${w * x + 40} ${h * 0.35} ${w * x - 50} ${h * 0.63} ${w * x + 20} ${h + 20}`;
-  return `<div style="position:absolute;inset:0;background:#10244a"></div>` + svg(`<g style="opacity:.75">${line(d, "#1c3563", 9)}</g>`, "", w, h);
+  return `<div style="position:absolute;inset:0;background:#10244a"></div>` + svg(`<g style="opacity:.6">${line(d, "#1c3563", 9)}</g>`, "", w, h);
 };
-/** The open folder, w wide from x, its tab up on the right, running off the bottom. */
-const folder = (tab, x, y, w, h) => {
-  const e = x + w;
-  return svg(
-    `<g ${shadow(20, 24, 0.5)}>${path(`M${x} ${y + 24}Q${x} ${y + 6} ${x + 18} ${y + 6}H${e - 18}Q${e} ${y + 6} ${e} ${y + 24}V${h + 80}H${x}Z`, "#c99a5a", `transform="rotate(-1.1 ${x + w / 2} ${h / 2})"`)}</g>` +
-      `<g ${shadow(6, 8, 0.3)}>${path(`M${e - 440} ${y + 16}L${e - 414} ${y - 22}Q${e - 408} ${y - 30} ${e - 396} ${y - 30}H${e - 86}Q${e - 74} ${y - 30} ${e - 68} ${y - 22}L${e - 42} ${y + 16}H${e - 20}Q${e} ${y + 16} ${e} ${y + 36}V${h + 60}H${x}V${y + 36}Q${x} ${y + 16} ${x + 20} ${y + 16}Z`, "#ecc98d")}</g>` +
-      `<text x="${e - 241}" y="${y + 9}" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="31" fill="#5d4220">${tab}</text>`,
-    "", w > 1100 ? W : T, h
+const TAN = "#ecc98d", TAN2 = "#c99a5a", TYPED = "#33240f";
+/** The folder, open flat: two pages, a crease, and the tab on the right one. */
+const spread = (tab) =>
+  svg(
+    `<g ${shadow(18, 24, 0.5)}>${rect(84, 104, 1752, 1012, TAN2, 20, 'transform="rotate(-.7 960 610)"')}</g><g ${shadow(5, 8, 0.28)}>${path("M100 126Q100 104 122 104H1390L1414 70Q1420 60 1432 60H1736Q1748 60 1754 70L1778 104H1798Q1820 104 1820 126V1074Q1820 1096 1798 1096H122Q100 1096 100 1074Z", TAN)}</g>` +
+      `<defs><linearGradient id="fold"><stop offset="0" stop-color="#8a6430" stop-opacity="0"/><stop offset=".5" stop-color="#8a6430" stop-opacity=".34"/><stop offset="1" stop-color="#8a6430" stop-opacity="0"/></linearGradient></defs>${rect(616, 104, 60, 992, "url(#fold)")}${line("M646 106V1094", "#c09455", 3)}` +
+      `<text x="1584" y="94" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="30" fill="#5d4220">${tab}</text>`
   );
-};
 const print = (src, view, x, y, w, edge = 14) => {
   const h = (view[3] * w) / view[2];
-  return box(x - edge, y - edge, w + edge * 2, h + edge * 2, "background:#fff;box-shadow:0 10px 20px rgba(40,24,6,.4)") + crop(src, view, x, y, w);
+  return box(x - edge, y - edge, w + edge * 2, h + edge * 2, "background:#fff;box-shadow:0 12px 24px rgba(40,24,6,.42)") + crop(src, view, x, y, w);
 };
-/** The evidence photo: a part of the print, enlarged, clipped on at a slant. */
-const blowUp = (src, [view, x, y, w, turn = -1.6]) => {
-  const h = (view[3] * w) / view[2];
-  return `<div style="position:absolute;inset:0;transform:rotate(${turn}deg);transform-origin:${x + w / 2}px ${y + h / 2}px">${box(x - 18, y - 18, w + 36, h + 36, "background:#fff;box-shadow:0 26px 50px rgba(8,14,30,.6)")}${crop(src, view, x, y, w)}${svg(at(x + w * 0.5, y - 34, 1.05, clamp))}</div>`;
-};
-const FULL = [0, 0, 1600, 1000];
-const S = { x: 196, y: 212, w: 1528 };
-const title = (t, sub) =>
-  `<text x="960" y="90" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="74" letter-spacing="-1.5" fill="#fff" style="font-stretch:120%">${t}</text><text x="960" y="141" text-anchor="middle" font-size="37" font-weight="500" fill="#e9cd86">${sub}</text>`;
-/** things: what lies on the folder's four corners, from the top left round to the bottom left. */
-function scene(shot, t, sub, tab, { view = FULL, blow, notes = [], things, close }) {
+const TYPE = "font-family:Archivo;font-weight:800;font-stretch:110%";
+/** The typed page: the title, what it does, then the numbers and what they mark. */
+const typed = (t, sub, notes) =>
+  column(158, 150, 430, 640,
+    `<div style="${TYPE};font-size:66px;line-height:1.02;letter-spacing:-1.5px;color:${NAVY}">${t}</div><div style="font-size:35px;line-height:1.3;font-weight:500;color:#5d4220">${sub}</div>` +
+      `<div style="height:3px;background:#c09455;margin:6px 0"></div>` +
+      notes.map((n, i) => `<div style="display:flex;align-items:center;gap:20px;font-size:34px;font-weight:700;line-height:1.15;color:${TYPED}"><svg width="60" height="60" viewBox="-50 -52 100 104" style="flex:none">${marker(0, 0, i + 1)}</svg><span>${n}</span></div>`).join("")
+  );
+/**
+ * view: the part of the screen that is printed. notes: [x, y on the screen,
+ * words]. thing: what lies at the foot of the typed page. close: what the
+ * card shows.
+ */
+function scene(shot, t, sub, tab, { view = [0, 0, 1600, 1000], notes, thing, close }) {
   const src = SHOTS + shot + ".webp";
-  const P = { x: 92, y: 290, w: 896 };
+  const k = 1060 / view[2];
+  const S = { x: 718, y: 624 - (view[3] * k) / 2, w: 1060 };
+  const C = { x: 112, y: 192, w: 1056, h: 540 };
   return {
     shot,
     wide:
-      desk(W, H) + folder(tab, 128, 170, 1664, H) + print(src, view, S.x, S.y, S.w) + (blow ? blowUp(src, blow) : "") +
-      svg(notes.map(note).join("") + at(104, 330, 1.1, things[0][0], things[0][1]) + at(1822, 330, 1.1, things[1][0], things[1][1]) + at(1812, 1050, 1.1, things[2][0], things[2][1]) + (things[3] ? at(100, 1050, 1.1, things[3][0], things[3][1]) : "") + title(t, sub)) +
-      grain(0.09),
-    tall:
-      desk(T, T) + folder(tab, 44, 246, 992, T) + print(src, [...close, (close[2] * 744) / P.w], P.x, P.y, P.w, 12) +
-      svg(at(P.x + P.w * 0.3, P.y - 30, 0.92, clamp) + at(1000, 992, 0.8, things[2][0], things[2][1]) + at(82, 986, 0.8, ...(things[3] || things[0])), "", T, T) +
-      grain(0.09, 0.7, T, T) +
-      headline(t, "top:24px;font:800 72px/1 Archivo;font-stretch:112%;letter-spacing:-1.5px;color:#fff"),
+      desk(W, H) + spread(tab) + print(src, view, S.x, S.y, S.w) + typed(t, sub, notes.map((n) => n[2])) +
+      svg(at(S.x + S.w / 2, S.y - 34, 1.05, clamp) + notes.map(([x, y], i) => marker(S.x + (x - view[0]) * k, S.y + (y - view[1]) * k, i + 1, 0.72)).join("") + at(...thing)) + grain(0.09),
+    card:
+      desk(CW, CH) +
+      svg(`<g ${shadow(10, 16, 0.45)}>${path("M62 168Q62 150 80 150H868L888 124Q893 118 902 118H1116Q1125 118 1130 124L1150 150H1200Q1218 150 1218 168V754Q1218 772 1200 772H80Q62 772 62 754Z", TAN)}</g><text x="1009" y="146" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="22" fill="#5d4220">${tab}</text>`, "", CW, CH) +
+      print(src, [...close, (close[2] * C.h) / C.w], C.x, C.y, C.w, 10) + svg(at(640, C.y - 38, 0.8, clamp), "", CW, CH) + grain(0.09, 0.7, CW, CH) +
+      cardTitle(t, `${TYPE};font-size:52px;letter-spacing:-1.1px;color:#fff`, 22, 82),
   };
 }
 
 export const scenes = [
-  scene("02-login", "Built for the police of Polangui", "ARGUSPH: report it, map it, warn everyone", "ARGUSPH", {
-    view: [190, 82, 1220, 762.5], close: [236, 104, 652],
-    things: [[badge, -9], [cap, 9], [mug, 14], [radio, 8]],
-    notes: [[1140, 1120, "One safe sign-in"], [430, 1028, "Six tools in one place"]],
+  scene("02-login", "Built for the police of Polangui", "Report it, map it, warn everyone", "ARGUSPH", {
+    view: [190, 82, 1220, 836], thing: [350, 936, 0.86, badge, -9], close: [212, 92, 1176],
+    notes: [[1330, 572, "One safe sign-in"], [262, 470, "Six tools in one place"], [262, 806, "The station hotline"]],
   }),
   scene("03-station-overview", "The whole station at a glance", "Urgent cases first, everything else in order", "STATION OVERVIEW", {
-    blow: [[262, 194, 700, 372], 92, 520, 1000], close: [258, 190, 690],
-    things: [[radio, -7], [badge, 8], [torch, 84]],
-    notes: [[330, 612, "Urgent first"], [800, 1100, "Where each case stands"]],
+    thing: [350, 950, 0.8, radio, 82], close: [252, 92, 1020],
+    notes: [[500, 246, "Urgent cases first"], [1180, 440, "Where each case stands"], [860, 800, "Reports by barangay"]],
   }),
   scene("04-crime-map", "Every incident has a place", "A live map of Polangui, filtered in a tap", "CRIME MAP", {
-    blow: [[566, 486, 380, 250], 84, 540, 860], close: [500, 452, 560],
-    things: [[lens, 4], [radio, 7], [cuffs, -10]],
-    notes: [[1000, 612, "Filter by type and area"], [330, 1090, "Cases on the map"]],
+    thing: [330, 930, 0.92, lens, 4], close: [262, 180, 1310],
+    notes: [[800, 640, "Cases on the map"], [900, 326, "Filter by type and area"], [1330, 690, "Busiest barangays"]],
   }),
   scene("05-emergency-broadcast", "One alert reaches everyone", "Written once, sent to the right people", "BROADCAST", {
-    blow: [[270, 256, 910, 166], 84, 850, 1290, -1], close: [262, 252, 650],
-    things: [[whistle, -8], [cap, 9], [keys, -14]],
-    notes: [[120, 812, "Pick how serious it is"], [940, 742, "Start from a template"]],
+    thing: [366, 936, 0.86, whistle, -4], close: [262, 244, 940],
+    notes: [[1090, 276, "Pick how serious it is"], [1130, 740, "Choose who gets it"], [1240, 300, "Start from a template"]],
   }),
   {
     shot: "06-mobile-app",
@@ -104,13 +98,13 @@ export const scenes = [
       const o = { edge: NAVY, shade: "0 18px 30px rgba(40,24,6,.5)" };
       return {
         wide:
-          desk(W, H) + folder("RESPONDER APP", 128, 170, 1664, H) + phone(home, 336, 226, 396, 2.167, o) + phone(map, 752, 206, 416, 2.1, o) + phone(chat, 1190, 226, 396, 2.12, o) +
-          svg([[300, 1060, "File and find reports"], [784, 1112, "Live incident map"], [1290, 1060, "Law Chat"]].map(note).join("") + at(104, 330, 1.1, badge, -8) + at(1822, 330, 1.1, radio, 8) + at(1812, 1020, 1.1, cuffs, 14) + at(118, 900, 1, torch, -82) + title("The whole station in a pocket", "For officers out in the field")) +
-          grain(0.09),
-        tall:
-          desk(T, T) + folder("RESPONDER APP", 44, 246, 992, T) + phone(map, 548, 330, 460, 2.1, { ...o, turn: 3 }) + phone(home, 76, 276, 490, 2.167, { ...o, turn: -2 }) +
-          svg([[90, 980, "Find reports"], [590, 930, "Live incident map"]].map(note).join(""), "", T, T) + grain(0.09, 0.7, T, T) +
-          headline("The whole station in a pocket", "top:24px;font:800 72px/1 Archivo;font-stretch:112%;letter-spacing:-1.5px;color:#fff"),
+          desk(W, H) + spread("RESPONDER APP") + phone(home, 716, 232, 332, 2.12, o) + phone(map, 1082, 232, 332, 2.12, o) + phone(chat, 1448, 232, 332, 2.12, o) +
+          typed("The whole station in a pocket", "For officers out in the field", ["File and find reports", "A live incident map", "Law Chat, for the rules"]) +
+          svg([882, 1248, 1614].map((x, i) => marker(x, 1000, i + 1, 0.8)).join("") + at(350, 946, 0.86, cuffs, 8)) + grain(0.09),
+        card:
+          desk(CW, CH) + svg(`<g ${shadow(10, 16, 0.45)}>${rect(62, 142, 1156, 634, TAN, 18)}</g>`, "", CW, CH) +
+          phone(home, 160, 180, 280, 2.12, o) + phone(map, 500, 164, 280, 2.12, o) + phone(chat, 840, 180, 280, 2.12, o) + grain(0.09, 0.7, CW, CH) +
+          cardTitle("The whole station in a pocket", `${TYPE};font-size:52px;letter-spacing:-1.1px;color:#fff`, 26, 82),
       };
     })(),
   },

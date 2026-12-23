@@ -12,9 +12,8 @@ the channel, so the cover does not.
     python -I tools/covers.py
 
 writes assets/images/projects/<project>/00-cover.webp (1600 x 1000, the
-cards' 16:10), and DevTayo's landing page slide, its hero only, from the
-capture kept in assets/images/_originals/projects/devtayo/. Run
-tools/thumbs.py after it. Needs Pillow; the library's name is set in Segoe
+cards' 16:10). DevTayo's takes its line from the landing page as it was
+captured for it, in assets/images/_originals/projects/devtayo/. Needs Pillow; the library's name is set in Segoe
 UI, as on its logo (Windows has it).
 """
 import importlib.util
@@ -265,27 +264,6 @@ def library():
 LANDING = ORIGINALS / "devtayo" / "02-landing.webp"  # the page as captured, 1600 x 1000
 
 
-def landing():
-    """DevTayo's landing page, its hero only: the capture showed the top of
-    the next section under the hero, cut off. The navigation stays on top,
-    the hero is centred in the height that section took, and the campuses
-    strip closes the picture; the capture's scrollbar goes."""
-    page = Image.open(LANDING).convert("RGB")
-    bg = page.getpixel((700, 140))
-    out = Image.new("RGB", (W, H), bg)
-    nav, hero, strip = page.crop((0, 0, W, 80)), page.crop((0, 80, W, 722)), page.crop((0, 722, W, 790))
-    out.paste(nav, (0, 0))
-    out.paste(strip, (0, H - strip.height))
-    out.paste(hero, (0, 80 + (H - strip.height - 80 - hero.height) // 2))
-    bar = 1587  # the scrollbar's first column
-    px = out.load()
-    for y in range(H):
-        edge = px[bar - 1, y]
-        for x in range(bar, W):
-            px[x, y] = edge
-    return out
-
-
 def devtayo():
     landing = LANDING
     bg = Image.open(landing).convert("RGB").getpixel((700, 140))
@@ -338,7 +316,6 @@ COVERS = {"pieces-of-home": pieces_of_home, "devtayo": devtayo, "saro": saro, "a
 
 if __name__ == "__main__":
     made = [(PROJECTS / slug / "00-cover.webp", make) for slug, make in COVERS.items()]
-    made.append((PROJECTS / "devtayo" / "02-landing.webp", landing))
     for out, make in made:
         make().save(out, "WEBP", quality=90, method=6)
         print(out.relative_to(ROOT), out.stat().st_size // 1024, "KB")

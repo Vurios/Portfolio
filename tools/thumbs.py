@@ -7,7 +7,8 @@ assets/images/projects/saro/00-cover.webp becomes
 assets/thumbs/images/projects/saro/00-cover.webp. Without them, every
 thumbnail fetched and decoded the full-size picture. A strip falls back to
 the full picture when a copy is missing, so run this after changing the
-pictures; it also clears the copies no card lists any more:
+pictures; it also clears the copies no card lists any more. A scene's copy is made from
+its close-up (<shot>-card.webp), which reads better this small:
 
     python -I tools/thumbs.py
 
@@ -37,6 +38,8 @@ def main():
     for src in sources():
         out = THUMBS / src.relative_to(ASSETS).with_suffix(".webp")
         wanted.add(out)
+        close = src.with_name(src.stem + "-card.webp")
+        src = close if close.exists() else src
         if out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
             continue
         out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,13 +1,15 @@
 // The drawing kit for the framed screenshots: a seeded wobble for cut paper,
 // a few shapes every scene uses, and the page each scene is drawn on.
 //
-// Every scene is drawn twice. The wide one shows the whole screen, with a
-// detail or two blown up beside it, for the cards on a computer and for the
-// viewer. The tall one is a square close-up of the part that matters, for the
-// cards on a phone, where a whole screen would be too small to read.
+// Every scene is drawn twice. The wide one is for the full-screen viewer: the
+// whole screen, a title, and one detail blown up. The card one is for the
+// project card, which is small: a title and a close-up of the part that
+// matters, large enough to read there. In both, nothing is pushed into a
+// corner or cut by the edge, and things have air around them.
 export const W = 1920;
 export const H = 1200;
-export const T = 1080; // the tall picture's side
+export const CW = 1280; // the card picture
+export const CH = 800;
 
 /** A small seeded random, so a scene is the same every time it is drawn. */
 export function rng(seed) {
@@ -86,9 +88,13 @@ export function crop(src, [rx, ry, rw, rh], x, y, w, css = "") {
   const k = w / rw;
   return `<div style="position:absolute;left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(rh * k)}px;background:url(${src}) ${f(-rx * k)}px ${f(-ry * k)}px/${f(1600 * k)}px ${f(1000 * k)}px no-repeat;${css}"></div>`;
 }
-/** A title over a tall picture, on as many lines as it needs. */
-export const headline = (html, css) => `<div style="position:absolute;left:40px;top:34px;width:${T - 80}px;height:176px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;${css}"><span>${html}</span></div>`;
 export const box = (x, y, w, h, css, inner = "") => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}">${inner}</div>`;
+/** Words in a box of their own, wrapping by themselves; `css` sets the type. */
+export const words = (x, y, w, css, html) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;text-wrap:balance;${css}">${html}</div>`;
+/** A column of words, centred up and down between y and y + h. */
+export const column = (x, y, w, h, html) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;display:flex;flex-direction:column;justify-content:center;gap:26px;text-wrap:balance">${html}</div>`;
+/** The card's title, on one line across the top. */
+export const cardTitle = (html, css, y = 38, h = 84) => `<div style="position:absolute;left:0;top:${y}px;width:${CW}px;height:${h}px;display:flex;align-items:center;justify-content:center;white-space:nowrap;${css}"><span>${html}</span></div>`;
 
 /** A phone round a tall screenshot: x, y, w are the whole phone's. */
 export function phone(src, x, y, w, ratio, { edge = "#10131c", turn = 0, shade = "0 26px 40px rgba(0,0,0,.35)", css = "" } = {}) {

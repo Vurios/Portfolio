@@ -1,6 +1,6 @@
 // Pieces of Home: a paper shadow box. Three sheets of cut paper, one behind
 // the other, open onto the game, and each chapter's machine stands in front.
-import { at, circle, crop, cutBox, grain, H, headline, line, path, rect, rng, shadow, svg, T, twinkle, W } from "./kit.mjs";
+import { at, cardTitle, CH, circle, crop, cutBox, CW, grain, H, line, path, rect, rng, shadow, svg, twinkle, W } from "./kit.mjs";
 
 const SHOTS = "assets/images/projects/pieces-of-home/";
 const cut = shadow(9, 10, 0.42);
@@ -51,9 +51,8 @@ const crater = `<g ${small}>${path("M-120 0C-110 -40 -50 -56 0 -54S110 -36 124 0
 const FULL = [0, 0, 1600, 1000];
 /**
  * c: [front sheet, middle sheet, back sheet], from the nearest to the deepest.
- * left and right stand on the front sheet's two corners, drawn about 260
- * tall; hang is what floats in the top corners. close is the part of the
- * screen the phone's picture shows.
+ * left and right stand in front of the box, one each side, whole; hang is what
+ * floats above them. close is the part of the screen the card shows.
  */
 function scene(shot, seed, c, title, sub, { left = "", right = "", hang = ["", ""], ink = "#fff2dc", soft = "#f3cfae", star = "", view = FULL, close, more = "" }) {
   const src = SHOTS + shot + ".webp";
@@ -78,13 +77,12 @@ function scene(shot, seed, c, title, sub, { left = "", right = "", hang = ["", "
   return {
     shot,
     wide:
-      draw(W, H, { x: 176, y: 194, w: 1568, h: 980 }, view, 1,
-        at(118, 1172, 1.28, left) + at(1800, 1172, 1.28, right) + at(98, 176, 1, hang[0]) + at(1816, 176, 1, hang[1]) + more +
-          `<text x="960" y="94" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="88" letter-spacing="-2.3" fill="${ink}" style="font-variation-settings:'opsz' 144">${title}</text><text x="960" y="151" text-anchor="middle" font-size="37" font-weight="500" fill="${soft}">${sub}</text>`) + grain(0.12),
-    tall:
-      draw(T, T, { x: 72, y: 240, w: 936, h: 790 }, [...close, (close[2] * 790) / 936], 0.62, at(92, 1062, 0.96, left) + at(990, 1062, 0.96, right)) +
-      grain(0.12, 0.7, T, T) +
-      headline(title, `font:700 92px/.98 Fraunces;font-variation-settings:'opsz' 144;letter-spacing:-2.4px;color:${ink}`),
+      draw(W, H, { x: 292, y: 214, w: 1336, h: 835 }, view, 1,
+        at(166, 1132, 1.12, left) + at(1754, 1132, 1.12, right) + at(136, 330, 1, hang[0]) + at(1784, 330, 1, hang[1]) + more +
+          `<text x="960" y="106" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="88" letter-spacing="-2.3" fill="${ink}" style="font-variation-settings:'opsz' 144">${title}</text><text x="960" y="163" text-anchor="middle" font-size="38" font-weight="500" fill="${soft}">${sub}</text>`) + grain(0.12),
+    card:
+      draw(CW, CH, { x: 118, y: 146, w: 1044, h: 580 }, [...close, (close[2] * 580) / 1044], 0.62, rect(-20, CH - 26, CW + 40, 60, c[0])) + grain(0.12, 0.7, CW, CH) +
+      cardTitle(title, `font-family:Fraunces;font-weight:700;font-variation-settings:'opsz' 144;font-size:68px;letter-spacing:-1.7px;color:${ink}`, 22, 88),
   };
 }
 const address = (s, x, y) => `<g ${small}>${path(`M${x - 300} ${y}L${x - 276} ${y - 32}H${x + 276}L${x + 300} ${y}L${x + 276} ${y + 32}H${x - 276}Z`, "#f3d9a4")}</g><text x="${x}" y="${y + 14}" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="42" fill="#4a2c1d">${s}</text>`;
@@ -93,28 +91,28 @@ const grove = (roof, wall) => at(-52, 0, 1.15, pine("#3f7a5a", "#336650")) + at(
 
 export const scenes = [
   scene("01-title-screen", 11, ["#2c1c3a", "#6d3350", "#c4613f"], "Home is a very small planet", "A cozy 3D game, free to play in your browser", {
-    star: GOLD, close: [420, 26, 790], left: grove("#a83e34", "#e9b98a"), right: at(-110, 0, 1, at(0, 0, 1, pine("#3f7a5a", "#336650"))) + at(0, 0, 1, house("#c98f5f", "#2f6b62")) + at(70, 4, 1.25, pine("#2f5f4b", "#264e3e")),
-    hang: ["", moon(80)], more: address("piecesofhome.pages.dev", 960, 1146),
+    star: GOLD, close: [220, 20, 1160], left: grove("#a83e34", "#e9b98a"), right: at(-110, 0, 1, at(0, 0, 1, pine("#3f7a5a", "#336650"))) + at(0, 0, 1, house("#c98f5f", "#2f6b62")) + at(70, 4, 1.25, pine("#2f5f4b", "#264e3e")),
+    hang: ["", moon(80)], more: address("piecesofhome.pages.dev", 960, 1126),
   }),
   scene("02-dads-workbench", 23, ["#3a2219", "#74432a", "#b06a3a"], "It starts in Dad's workshop", "Bring up to three friends into the room", {
-    ink: "#ffe9c4", close: [330, 196, 900], left: lampOn, right: at(-46, -80, 0.78, tag("room for 4"), -8), hang: [at(0, 60, 1.1, hammer, -18), at(-4, 70, 1.05, wrench, 14)],
+    ink: "#ffe9c4", close: [250, 190, 1140], left: lampOn, right: at(-46, -80, 0.78, tag("room for 4"), -8), hang: [at(0, 60, 1.1, hammer, -18), at(-4, 70, 1.05, wrench, 14)],
   }),
   scene("03-dads-journey", 31, ["#28475c", "#2f6a74", "#d9a45f"], "Pick a little world", "Five stops across the Moon and Mars", {
-    star: PALE, view: [70, 56, 1460, 912], close: [104, 60, 820], left: at(0, -70, 1, mars(74)), right: at(0, -76, 1, moon(78)), hang: [moon(72), mars(76)],
+    star: PALE, view: [70, 56, 1460, 912], close: [88, 66, 1424], left: at(0, -70, 1, mars(74)), right: at(0, -76, 1, moon(78)), hang: [moon(72), mars(76)],
   }),
   scene("04-tranquility-base", 47, ["#171b33", "#39405f", "#8d8a86"], "Stand where Apollo 11 stood", "Chapter 1, Tranquility Base", {
-    ink: "#f4ecd8", soft: "#c9cde4", star: PALE, close: [470, 126, 800], left: lander, right: at(-56, 0, 0.9, crater) + at(-20, -30, 1.05, flag), hang: ["", earth(82)],
+    ink: "#f4ecd8", soft: "#c9cde4", star: PALE, close: [398, 116, 1000], left: lander, right: at(-56, 0, 0.9, crater) + at(-20, -30, 1.05, flag), hang: ["", earth(82)],
   }),
   scene("05-opportunity-on-mars", 53, ["#5a231c", "#a4452b", "#e08a4e"], "Wake a sleeping rover", "Chapter 3, Meridiani Planum", {
-    star: SAND, close: [380, 216, 880], left: at(12, 0, 0.98, rover), right: at(-30, 0, 1.05, devil) + at(20, 4, 0.8, rock("#8a3724")), hang: [moon(56), ""],
+    star: SAND, close: [392, 214, 1010], left: at(12, 0, 0.98, rover), right: at(-30, 0, 1.05, devil) + at(20, 4, 0.8, rock("#8a3724")), hang: [moon(56), ""],
   }),
   scene("06-ingenuity-true-story", 61, ["#6b3420", "#c06a3a", "#f0b27a"], "Every fact is a true story", "Sourced from NASA, right inside the game", {
-    star: "#ffd9a8", close: [396, 98, 1068], left: at(24, 0, 0.84, copter), right: dish,
+    star: "#ffd9a8", close: [246, 330, 1130], left: at(24, 0, 0.84, copter), right: dish,
   }),
   scene("07-dads-notebook", 71, ["#30414a", "#587269", "#d8c39a"], "Dad kept notes on everything", "Real photos, real sources, his own handwriting", {
-    view: [110, 16, 1380, 862.5], close: [170, 60, 640], left: at(0, -96, 1.1, stamp("#33405e", at(0, 22, 0.42, lander)), -9), right: at(-4, -96, 1.1, stamp("#c9643a", at(-4, 26, 0.36, rover)), 8), hang: [at(10, 90, 1.35, clip, 18), at(6, 110, 1.05, pencil, -70)],
+    view: [110, 16, 1380, 862.5], close: [150, 40, 1300], left: at(0, -96, 1.1, stamp("#33405e", at(0, 22, 0.42, lander)), -9), right: at(-4, -96, 1.1, stamp("#c9643a", at(-4, 26, 0.36, rover)), 8), hang: [at(10, 90, 1.35, clip, 18), at(6, 110, 1.05, pencil, -70)],
   }),
   scene("08-voyager-finale", 83, ["#141a3a", "#2b2f66", "#5a4a8f"], "Say hello to Voyager 1", "Your message takes about a day to arrive", {
-    ink: "#f4ecd8", soft: "#c9cdf2", star: PALE, close: [330, 12, 940], left: dish, right: at(0, -52, 0.8, planet(78, "#d9a45f", path("M-78 -10Q0 -34 78 -14V12Q0 -8 -78 16Z", "#b9793f"), `<ellipse rx="128" ry="26" fill="none" stroke="#f3d9b4" stroke-width="11" transform="rotate(-14)"/>`)), hang: ["", at(-14, 60, 0.8, voyager, 8)],
+    ink: "#f4ecd8", soft: "#c9cdf2", star: PALE, close: [300, 0, 1000], left: dish, right: at(0, -52, 0.8, planet(78, "#d9a45f", path("M-78 -10Q0 -34 78 -14V12Q0 -8 -78 16Z", "#b9793f"), `<ellipse rx="128" ry="26" fill="none" stroke="#f3d9b4" stroke-width="11" transform="rotate(-14)"/>`)), hang: ["", at(-14, 60, 0.8, voyager, 8)],
   }),
 ];
