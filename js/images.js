@@ -21,11 +21,16 @@
    poster frame that leaves that corner clear.
    The poster is what the plate shows; the film loads only when played.
 
-   Order is the display order: for a project, its cover (made by
-   tools/covers.py, in the style of its Kim TV channel), then the login
-   screen, then the web hero, then features, with the phone slide last. An item with a
-   single image renders as a plain image with no carousel controls; an empty
-   list falls back to the halftone placeholder.
+   A live slide is an entry with type: "slide": deck and n name one of the
+   animated slides in js/decks.js, and src is its still, made by
+   tools/deck-stills.mjs, for the thumbnail and as the fallback.
+
+   Order is the display order: for a project, its three live slides, then
+   its film if it has one, then the login screen or web hero, then features,
+   with the phone slide last. An item with a single image renders as a plain
+   image with no carousel controls; an empty list falls back to the halftone
+   placeholder. (The 00-cover pictures from tools/covers.py are no longer in
+   the galleries.)
 
    Portrait phone screenshots are not listed directly: they are composed into
    one landscape slide by tools/make-phone-slide.mjs, because a portrait
@@ -36,11 +41,36 @@ var IMAGES = {
       title: "Pieces of Home",
       images: [
         {
-          src: "assets/images/projects/pieces-of-home/00-cover.webp",
+          type: "slide",
+          deck: "pieces-of-home",
+          n: 1,
+          src: "assets/images/projects/pieces-of-home/slide-1.webp",
           w: 1600,
           h: 1000,
-          alt: "Pieces of Home's title screen in pixels: the title, its O a light bulb, centred over the tiny planet with the house and Dad's workshop at dusk.",
-          caption: "Pieces of Home",
+          alt: "Slide: a pull-chain lamp comes on over a glass dome holding a small Moon or Mars scene, beside the title Pieces of Home and the line “A cozy 3D game, free in your browser, about the machines people left on the Moon and Mars”, with its address, piecesofhome.pages.dev.",
+          caption: "Pull the chain",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "pieces-of-home",
+          n: 2,
+          src: "assets/images/projects/pieces-of-home/slide-2.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: four paper cards, each with one real idea from the game: little mirrors that send a laser back from the Moon, solar power on Mars, flying in very thin air, and a hello that takes about a day to reach Voyager 1.",
+          caption: "One real idea in every world",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "pieces-of-home",
+          n: 3,
+          src: "assets/images/projects/pieces-of-home/slide-3.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: Dad's workshop with four players on the rug, under hanging tags reading No accounts, No chat and Real NASA facts, and the line “Bring up to three friends.”",
+          caption: "Bring up to three friends",
           chip: false
         },
         {
@@ -115,11 +145,36 @@ var IMAGES = {
       title: "DevTayo",
       images: [
         {
-          src: "assets/images/projects/devtayo/00-cover.webp",
+          type: "slide",
+          deck: "devtayo",
+          n: 1,
+          src: "assets/images/projects/devtayo/slide-1.webp",
           w: 1600,
           h: 1000,
-          alt: "DevTayo title card: the DevTayo mark and wordmark over its line, “Tara, build tayo.”, and its address, devtayo.pages.dev, in pixel type.",
-          caption: "DevTayo",
+          alt: "Slide: a design canvas where three named cursors, a coder, a designer and a writer, put the words “Tara, build tayo.” together beside two DevTayo ID cards that match, with its address, devtayo.pages.dev.",
+          caption: "Tara, build tayo.",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "devtayo",
+          n: 2,
+          src: "assets/images/projects/devtayo/slide-2.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: a search for “UI designer for a hackathon” leading to two matching DevTayo ID cards, checked for campus, skills and free time. The members are fictional.",
+          caption: "Find a teammate",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "devtayo",
+          n: 3,
+          src: "assets/images/projects/devtayo/slide-3.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: four DevTayo screens turning past one another: the community feed, Find Teammates, a project page and the projects leaderboard. Shown with fictional demo members.",
+          caption: "From idea to launch",
           chip: false
         },
         {
@@ -191,11 +246,36 @@ var IMAGES = {
       title: "SARO",
       images: [
         {
-          src: "assets/images/projects/saro/00-cover.webp",
+          type: "slide",
+          deck: "saro",
+          n: 1,
+          src: "assets/images/projects/saro/slide-1.webp",
           w: 1600,
           h: 1000,
-          alt: "SARO title card: the white house-and-pin mark over the SARO wordmark and the line “Emergency dispatch” in pixel type, on deep navy.",
-          caption: "SARO",
+          alt: "Slide: reports of flood, fire, a gas leak and other hazards fly into the doorway of the SARO mark, over the lines “It means one in Bikol” and “One front door for every emergency report in Legazpi City.”",
+          caption: "One front door",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "saro",
+          n: 2,
+          src: "assets/images/projects/saro/slide-2.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: report SR-9X2M moves along a line from received to assigned, in progress and resolved, with the report form, its pin on the map, a crew on the way and the resident's confirmation.",
+          caption: "One report, start to finish",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "saro",
+          n: 3,
+          src: "assets/images/projects/saro/slide-3.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: a map of Legazpi City lifted apart into layers: the streets, flood risk areas, Mayon danger zones and live reports from residents.",
+          caption: "Hazard layers",
           chip: false
         },
         {
@@ -239,11 +319,36 @@ var IMAGES = {
       title: "ARGUSPH",
       images: [
         {
-          src: "assets/images/projects/argusph/00-cover.webp",
+          type: "slide",
+          deck: "argusph",
+          n: 1,
+          src: "assets/images/projects/argusph/slide-1.webp",
           w: 1600,
           h: 1000,
-          alt: "ARGUSPH title card: the gold shield with a lightning bolt cut out of it, over the ARGUSPH wordmark and the line “Incident reporting” in pixel type, on deep navy.",
-          caption: "ARGUSPH",
+          alt: "Slide: a radar sweep over a town at night, seen from above, with reports lighting up round the gold ARGUSPH shield and the line “Every report in town, on one watchful screen.” Built for PNP Polangui.",
+          caption: "On watch",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "argusph",
+          n: 2,
+          src: "assets/images/projects/argusph/slide-2.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: a wall of monitors in a control room showing the crime map, station overview, police blotter, emergency broadcast and officer roster. Shown with demo data.",
+          caption: "One control room",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "argusph",
+          n: 3,
+          src: "assets/images/projects/argusph/slide-3.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: the ARGUSPH phone app with four of its parts enlarged beside it: a flood alert, the report buttons, the incident map and Law Chat.",
+          caption: "The station in a pocket",
           chip: false
         },
         {
@@ -287,11 +392,36 @@ var IMAGES = {
       title: "AI-Integrated Book Collection System With Data Analytics",
       images: [
         {
-          src: "assets/images/projects/library-assistant/00-cover.webp",
+          type: "slide",
+          deck: "library-assistant",
+          n: 1,
+          src: "assets/images/projects/library-assistant/slide-1.webp",
           w: 1600,
           h: 1000,
-          alt: "Title card: the Bicol University Polangui seal over “Bicol University”, “Library · Polangui Campus” and the line “AI book collection” in pixel type, on deep navy.",
-          caption: "Bicol University Library",
+          alt: "Slide: books drop onto two library shelves and spell Book Collection, over the question “Does every program have the books it needs?”",
+          caption: "Book collection system",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "library-assistant",
+          n: 2,
+          src: "assets/images/projects/library-assistant/slide-2.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: a book cover being scanned while its title, author, year and program fill in on the new book form by themselves.",
+          caption: "AI cover scan",
+          chip: false
+        },
+        {
+          type: "slide",
+          deck: "library-assistant",
+          n: 3,
+          src: "assets/images/projects/library-assistant/slide-3.webp",
+          w: 1600,
+          h: 1000,
+          alt: "Slide: a stack of the books needed stands beside a slightly shorter stack of the books on the shelf, and the finished report prints out next to them.",
+          caption: "The shelves, weighed",
           chip: false
         },
         {

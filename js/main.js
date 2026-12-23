@@ -92,10 +92,13 @@
     var state = { items: [], index: 0, opener: null, title: "", onClose: null };
     var thumbEls = [];
     var film = null; // the film on show, if the current item is one
+    var deck = null; // or the live slide, in a frame of its own shape
 
     // A film plays in the viewer as on its card: its poster until play,
     // its own controls and captions. It goes when the viewer moves on.
     function dropFilm() {
+      if (deck) deck.remove();
+      deck = null;
       if (!film) return;
       film.pause();
       film.removeAttribute("src");
@@ -116,12 +119,14 @@
         var b = el("button", "lightbox__thumb", {
           type: "button",
           role: "tab",
-          "aria-label": (isFilm ? "Film " : "Picture ") + (i + 1) + " of " + state.items.length
+          "aria-label": (isFilm ? "Film " : it.type === "slide" ? "Slide " : "Picture ") + (i + 1) + " of " + state.items.length
         });
-        var t = el("img", null, { src: isFilm ? thumbOf(it.poster) : it.src, alt: "", loading: "lazy", decoding: "async" });
-        if (isFilm)
+        var full = isFilm ? it.poster : it.src;
+        var small = isFilm || it.type === "slide";
+        var t = el("img", null, { src: small ? thumbOf(full) : full, alt: "", loading: "lazy", decoding: "async" });
+        if (small)
           t.addEventListener("error", function () {
-            if (t.getAttribute("src") !== it.poster) t.setAttribute("src", it.poster);
+            if (t.getAttribute("src") !== full) t.setAttribute("src", full);
           });
         b.appendChild(t);
         if (isFilm) b.appendChild(iconSvg("i-play"));
@@ -158,6 +163,14 @@
           film.setAttribute("height", it.h);
         }
         fig.insertBefore(film, cap);
+      } else if (isLive(it)) {
+        img.hidden = true;
+        img.removeAttribute("src");
+        deck = el("div", "lightbox__img lightbox__deck");
+        var live = DECKS.make(it);
+        deck.appendChild(live);
+        fig.insertBefore(deck, cap);
+        play(live);
       } else {
         img.hidden = false;
         img.setAttribute("src", it.src);
@@ -317,7 +330,9 @@
   function normalize(entry, i, altBase) {
     var e = typeof entry === "string" ? { src: entry } : entry;
     return {
-      type: e.type === "film" ? "film" : "image",
+      type: e.type === "film" || e.type === "slide" ? e.type : "image",
+      deck: e.deck || "",
+      n: e.n || 0,
       poster: e.poster || "",
       tracks: e.tracks || null,
       src: e.src,
@@ -397,6 +412,23 @@
         })
       : null;
 
+  /* A project's animated slides (js/decks.js). Each is drawn when the card
+     first needs it, plays its entrance when it becomes the one on show, and
+     holds still while the card is off the screen. */
+  function isLive(it) {
+    return it.type === "slide" && typeof DECKS === "object" && DECKS.has(it);
+  }
+  function play(deck) {
+    deck.__due = true;
+    DECKS.ready(function () {
+      if (deck.__due) deck.classList.add("is-on");
+    });
+  }
+  function rest(deck) {
+    deck.__due = false;
+    deck.classList.remove("is-on");
+  }
+
   function buildCarousel(host, item) {
     var initials = host.getAttribute("data-initials") || "";
     var altBase = host.getAttribute("data-alt") || "Image";
@@ -422,6 +454,12 @@
     loaded.forEach(function (it, n) {
       var slide = el("div", "carousel__slide", { role: "group", "aria-roledescription": "slide" });
       slide.setAttribute("aria-label", n + 1 + " of " + loaded.length);
+      if (isLive(it)) {
+        slide.appendChild(placeholder(initials));
+        track.appendChild(slide);
+        slides.push(slide);
+        return;
+      }
       var file = it.type === "film" ? it.poster : it.src;
       var attrs = {
         alt: it.alt,
@@ -509,6 +547,67 @@
       var film = loaded[n].type === "film";
       zoom.hidden = film;
       host.classList.toggle("is-playing", film && slides[n].classList.contains("is-playing"));
+      host.classList.toggle("is-live", isLive(loaded[n]));
+      stageDecks();
+    }
+
+    // The live slides: the one on show plays from its start while the card is
+    // in view; one just left keeps its last frame until the track has moved
+    var decks = {};
+    var seen = false; // the card has come into view
+    var shown = -1;
+    function deckAt(n) {
+      if (!decks[n]) {
+        decks[n] = DECKS.make(loaded[n]);
+        slides[n].appendChild(decks[n]);
+      }
+      return decks[n];
+    }
+    function stageDecks() {
+      if (!seen || shown === index) return;
+      var last = decks[shown];
+      if (last) {
+        window.setTimeout(function () {
+          if (decks[shown] !== last) rest(last);
+        }, 450);
+      }
+      shown = index;
+      if (!isLive(loaded[index])) return;
+      var deck = deckAt(index);
+      if (deck.classList.contains("is-on")) {
+        // back before it was put away: start it again
+        rest(deck);
+        void deck.offsetWidth;
+      }
+      play(deck);
+      var after = index + 1;
+      if (after < loaded.length && isLive(loaded[after])) deckAt(after);
+    }
+    if (loaded.some(isLive)) {
+      if (!isLive(loaded[0]) || !("IntersectionObserver" in window)) seen = true;
+      else {
+        // drawn a little before it is needed, played once it is seen
+        var early = new IntersectionObserver(
+          function (entries) {
+            if (!entries[entries.length - 1].isIntersecting) return;
+            early.disconnect();
+            deckAt(0);
+          },
+          { rootMargin: "600px 0px" }
+        );
+        early.observe(host);
+        new IntersectionObserver(
+          function (entries) {
+            var e = entries[entries.length - 1];
+            if (e.intersectionRatio > 0.3 && !seen) {
+              seen = true;
+              stageDecks();
+            }
+            for (var k in decks) decks[k].classList.toggle("is-away", !e.isIntersecting);
+          },
+          { threshold: [0, 0.35] }
+        ).observe(host);
+      }
     }
     syncSlide(0);
     // Track how the button was reached. Chromium keeps :focus-visible on a
