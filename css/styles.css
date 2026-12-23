@@ -2090,6 +2090,28 @@ a.ext:hover::after {
   letter-spacing: 0.08em;
   color: rgb(var(--accent));
 }
+/* A framed picture carries its own title where the tally sits, so the tally
+   waits for a hover and takes the other corner; the strip marks the place.
+   Without a hover the arrows step aside too: swipe, or tap the strip. */
+.carousel.is-framed .carousel__count {
+  left: auto;
+  right: 0.6rem;
+  top: auto;
+  bottom: 0.6rem;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.carousel.is-framed:hover .carousel__count,
+.carousel.is-framed:has(:focus-visible) .carousel__count {
+  opacity: 1;
+}
+@media (hover: none) {
+  .carousel.is-framed:hover .carousel__count,
+  .carousel.is-framed .carousel__btn:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 .carousel__zoom:focus-visible,
 .thumb--zoomable:focus-visible {
   box-shadow: inset 0 0 0 2px rgb(var(--accent) / 0.8);
@@ -2187,6 +2209,22 @@ a.ext:hover::after {
 }
 .lightbox__count {
   color: rgb(201 207 247 / 0.6);
+}
+.lightbox__plain {
+  padding: 0.3rem 0.7rem 0.25rem;
+  border: 2px solid rgb(201 207 247 / 0.35);
+  border-radius: 0;
+  background: rgb(15 21 54 / 0.85);
+  color: rgb(238 240 255);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+.lightbox__plain:hover {
+  border-color: rgb(255 200 97);
+  color: rgb(255 200 97);
 }
 .lightbox__cap [hidden] {
   display: none;

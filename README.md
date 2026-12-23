@@ -26,9 +26,7 @@ Then visit <http://localhost:8000>.
 index.html            # the whole site
 resume.pdf            # shown by "view resume": a viewer dialog on desktop, the file itself on phones
 css/styles.css        # tokens, layout, components, motion
-css/decks.css         # the look and motion of the projects' live slides
 js/images.js          # the image lists: one entry per project / achievement
-js/decks.js           # the projects' live slides: three animated ones per project, drawn in the page
 js/main.js            # carousels and their thumbnail strips, lightbox, theme, mobile menu, active nav, reveals, typed name and roles, clock
 js/pixel.js           # the pixel art: Kim TV in the hero, section glyphs, service icons, envelopes, channel 07 in Contact, remote keys
 js/kuro.js            # Kuro, the cat: oneko.js sprites/idle logic (MIT) with smooth movement, wander / follow / stay modes, petting, drag, speech bubble, favicon
@@ -46,11 +44,11 @@ assets/
   thumbs/               # 208px copies of the project pictures for the thumbnail strips (tools/thumbs.py)
 tools/                # authoring tools, run by hand; the site never needs them
   tv-frames.py          # makes assets/tv/ from the portrait and the project pictures (needs Pillow)
-  deck-parts.py         # cuts the app pictures the live slides use from the screenshots (needs Pillow)
-  deck-stills.mjs       # saves each live slide's still, slide-1..3.webp (needs Chrome and Pillow)
-  covers.py             # makes each project's title card (00-cover.webp), its Kim TV channel at full size,
-                        # and DevTayo's landing slide, its hero only (needs Pillow; Segoe UI for one name)
-  make-phone-slide.mjs  # composes portrait app screenshots into one landscape gallery slide
+  frames/               # draws the scene each project screenshot sits in: one file per project, a shared
+                        # kit, and render.mjs, which saves them to framed/ (needs Chrome and Pillow)
+  covers.py             # makes the older title cards (00-cover.webp) and DevTayo's landing screenshot,
+                        # its hero only (needs Pillow; Segoe UI for one name)
+  make-phone-slide.mjs  # composes portrait app screenshots into one plain landscape picture
   thumbs.py             # makes assets/thumbs/ for every picture the project cards list (needs Pillow)
 PRODUCT.md            # who the site is for, what it must do, its look (read by the impeccable design skill)
 .impeccable/          # impeccable's notes on the page
@@ -92,58 +90,38 @@ display order: `01-`, `02-`, `03-`. The first image is the cover, and it is
 the one the card shows. Order the rest as a story — the finished thing, then
 the moment, then the details.
 
-**Live slides.** Every project opens on three animated slides, like the first
-pages of a presentation: a title, one thing it does, and how it fits
-together. They are not films or pictures. `js/decks.js` holds what is on them
-and `css/decks.css` how they look and move, in the project's own colours and
-type, and the app screens in them are cut from the real screenshots
-(`tools/deck-parts.py` writes them to the project's `deck/` folder). A slide
-is a stage 160 units wide and 100 high that scales with its frame, so every
-position in the code is in those units; the background runs on past the stage
-in a taller frame. Each slide:
+**Framed screenshots.** No project picture is shown bare. Each real
+screenshot sits, large, in a still scene drawn for it, with a title that says
+in a few words what you are looking at. Every project has a world of its own:
 
-- plays its entrance when it becomes the one on show, on the card and in the
-  lightbox, and again when you come back to it
-- holds still while its card is off the screen
-- rests in its finished state when the visitor asks for reduced motion
-- falls back to its still, `slide-1.webp` to `slide-3.webp`, if it cannot be
-  drawn; the strip's thumbnail comes from the same still
+| Project | The scene |
+|---|---|
+| Pieces of Home | a cut-paper shadow box, with the chapter's machine standing in front |
+| DevTayo | a design canvas: a selected browser window, teammates' cursors, die-cut stickers |
+| SARO | a billboard over the city at the foot of Mayon; the weather follows the subject |
+| ARGUSPH | a case file on the duty desk, with numbered evidence markers and their key |
+| Library system | a catalogue card drawn from its drawer, with a real Dewey number |
 
-In `js/images.js` one is `{ type: "slide", deck: "saro", n: 1, src: ... }`.
-After changing a slide, run `node tools/deck-stills.mjs` (or `saro:1` for one)
-and then `python -I tools/thumbs.py`. The type the slides are set in
-(Fraunces, Bricolage Grotesque, Instrument Serif, Archivo) loads with the
-first slide, once the page is idle.
+The scenes are code: `tools/frames/<project>.mjs`, drawn on a 1920 x 1200
+page with the shapes in `kit.mjs`. `node tools/frames/render.mjs saro/03` saves
+one picture, no argument saves all of them, to the project's `framed/` folder.
+Run `python -I tools/thumbs.py` after. Keep the top and bottom 40 px of a scene
+one flat colour: on a wide card the frame is taller than the picture, and it
+carries on in those colours (`whole: true` in `js/images.js`). Phone scenes use
+the full-size captures in `_originals/`.
 
-To keep scrolling smooth, slides are built while the page is idle and start
-once the scroll settles, and anything that loops moves only `transform`
-(or `translate`, `rotate`, `scale`) and `opacity`, which the browser can
-animate without redrawing the page. Keep to that when adding a loop.
+The plain screenshots stay beside them (`raw` in `js/images.js`), and the
+lightbox has a "Screenshot only" button that shows them larger.
 
-The older title cards are no longer in the galleries and are not deployed;
-they stay in the folders with the tool that makes them. Those of DevTayo,
-SARO, ARGUSPH and the library system are `00-cover.webp`, made by `python -I tools/covers.py`: the project's Kim TV
-channel at full size, its mark, its name and one line in the set's pixel
-type, centred on the brand's colour. Pieces of Home's is its title screen
-in 320 x 200 pixels, the game's hints painted out and the view drawn back
-so the title and the planet sit in the middle. The two that are live carry
-their address in a pixel link bar (a globe, the address in 5 x 7 pixel
-capitals underlined in coral, an arrow that says it opens elsewhere, cut
-corners and a hard shadow): DEVTAYO.PAGES.DEV on DevTayo's and
-PIECESOFHOME.PAGES.DEV on Pieces of Home's. Its dots are 6 px on the cover,
-fine enough to keep the bar small and big enough to read on a phone
-(`pixel_address` and `Address` in `tools/covers.py`). Kim TV shows no
-address. The library's says Bicol University in
-full. A slide already says its name, so its entry carries `chip: false`: the
-caption still names it in the strip and the lightbox, but no chip sits on
-it. The `01-logo.webp` files they are made from stay in the folders for the
-tools and are not deployed.
+The older title cards (`00-cover.webp`, from `tools/covers.py`) are kept for
+the tool but no longer shown or deployed, and neither are the `01-logo.webp`
+files.
 
 Every listed file becomes a slide at once. The first two pictures load with
 the card; the others load when they are next to the one showing.
 A file that fails to load leaves its slide on the initials plate, so a card
 can be listed before its screenshots exist. With two or more images, the
-`1 / n` tally shows at all times (except on a live slide) and the arrows come up on hover; project
+`1 / n` tally shows at all times (on a framed picture, on hover) and the arrows come up on hover; project
 cards also get a strip of thumbnails under the frame (films marked with a
 play key) that shares one row and, where it cannot fit, scrolls without a
 bar and fades at the edge that has more. The smaller galleries get dots.

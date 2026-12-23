@@ -68,6 +68,9 @@
     cap.appendChild(title);
     cap.appendChild(text);
     cap.appendChild(count);
+    // A framed screenshot can be looked at on its own, larger
+    var plain = el("button", "lightbox__plain", { type: "button", hidden: "hidden" });
+    cap.appendChild(plain);
     fig.appendChild(img);
     fig.appendChild(cap);
     stage.appendChild(fig);
@@ -92,13 +95,10 @@
     var state = { items: [], index: 0, opener: null, title: "", onClose: null };
     var thumbEls = [];
     var film = null; // the film on show, if the current item is one
-    var deck = null; // or the live slide, in a frame of its own shape
 
     // A film plays in the viewer as on its card: its poster until play,
     // its own controls and captions. It goes when the viewer moves on.
     function dropFilm() {
-      if (deck) deck.remove();
-      deck = null;
       if (!film) return;
       film.pause();
       film.removeAttribute("src");
@@ -119,14 +119,12 @@
         var b = el("button", "lightbox__thumb", {
           type: "button",
           role: "tab",
-          "aria-label": (isFilm ? "Film " : it.type === "slide" ? "Slide " : "Picture ") + (i + 1) + " of " + state.items.length
+          "aria-label": (isFilm ? "Film " : "Picture ") + (i + 1) + " of " + state.items.length
         });
-        var full = isFilm ? it.poster : it.src;
-        var small = isFilm || it.type === "slide";
-        var t = el("img", null, { src: small ? thumbOf(full) : full, alt: "", loading: "lazy", decoding: "async" });
-        if (small)
+        var t = el("img", null, { src: isFilm ? thumbOf(it.poster) : it.src, alt: "", loading: "lazy", decoding: "async" });
+        if (isFilm)
           t.addEventListener("error", function () {
-            if (t.getAttribute("src") !== full) t.setAttribute("src", full);
+            if (t.getAttribute("src") !== it.poster) t.setAttribute("src", it.poster);
           });
         b.appendChild(t);
         if (isFilm) b.appendChild(iconSvg("i-play"));
@@ -141,11 +139,24 @@
     function focusables() {
       return [close, prev, next]
         .concat(film ? [film] : [])
+        .concat([plain])
         .concat(thumbEls)
         .filter(function (b) {
           return !b.hidden && b.offsetParent !== null;
         });
     }
+
+    // The scene and the bare screenshot take turns in the same place
+    function setPlain(on) {
+      var it = state.items[state.index];
+      plain.hidden = !it.raw;
+      plain.textContent = on ? "Back to the design" : "Screenshot only";
+      plain.setAttribute("data-on", on ? "1" : "");
+      if (it.raw) img.setAttribute("src", on ? it.raw : it.src);
+    }
+    plain.addEventListener("click", function () {
+      setPlain(!plain.getAttribute("data-on"));
+    });
 
     function show(n) {
       var total = state.items.length;
@@ -163,14 +174,6 @@
           film.setAttribute("height", it.h);
         }
         fig.insertBefore(film, cap);
-      } else if (isLive(it)) {
-        img.hidden = true;
-        img.removeAttribute("src");
-        deck = el("div", "lightbox__img lightbox__deck");
-        var live = DECKS.make(it);
-        deck.appendChild(live);
-        fig.insertBefore(deck, cap);
-        play(live);
       } else {
         img.hidden = false;
         img.setAttribute("src", it.src);
@@ -183,6 +186,7 @@
           img.removeAttribute("height");
         }
       }
+      setPlain(false);
       title.textContent = state.title || "";
       text.textContent = it.caption || "";
       count.textContent = total > 1 ? state.index + 1 + " / " + total : "";
@@ -330,9 +334,7 @@
   function normalize(entry, i, altBase) {
     var e = typeof entry === "string" ? { src: entry } : entry;
     return {
-      type: e.type === "film" || e.type === "slide" ? e.type : "image",
-      deck: e.deck || "",
-      n: e.n || 0,
+      type: e.type === "film" ? "film" : "image",
       poster: e.poster || "",
       tracks: e.tracks || null,
       src: e.src,
@@ -341,7 +343,9 @@
       alt: e.alt || altBase + " " + (i + 1),
       pos: e.pos || "",
       caption: e.caption || "",
-      chip: e.chip !== false
+      chip: e.chip !== false,
+      whole: e.whole === true,
+      raw: e.raw || ""
     };
   }
 
@@ -378,7 +382,9 @@
       }
       return n ? Math.round(r / n) + " " + Math.round(gr / n) + " " + Math.round(b / n) : "";
     }
-    return { top: avg(0, 0, w, 2), bottom: avg(0, h - 2, w, h), left: avg(0, 0, 2, h), right: avg(w - 2, 0, w, h) };
+    // a framed picture's title starts close under its top edge: one row only
+    var n = img.hasAttribute("data-whole") ? 1 : 2;
+    return { top: avg(0, 0, w, n), bottom: avg(0, h - n, w, h), left: avg(0, 0, n, h), right: avg(w - n, 0, w, h) };
   }
   function paintEdges(slide, img) {
     if (!img.naturalWidth || !slide.clientWidth || !slide.clientHeight) return;
@@ -388,7 +394,7 @@
     var fa = slide.clientWidth / slide.clientHeight;
     // Close to the frame's shape: fill it (a sliver off the sides); otherwise
     // show all of it on bands of its own edge colours
-    slide.classList.toggle("is-fill", Math.abs(ia - fa) / fa < 0.36);
+    slide.classList.toggle("is-fill", !img.hasAttribute("data-whole") && Math.abs(ia - fa) / fa < 0.36);
     var wide = ia > fa;
     slide.style.setProperty("--edge-dir", wide ? "to bottom" : "to right");
     var a = wide ? e.top : e.left;
@@ -411,53 +417,6 @@
           });
         })
       : null;
-
-  /* A project's animated slides (js/decks.js). Each is drawn when the card
-     first needs it, plays its entrance when it becomes the one on show, and
-     holds still while the card is off the screen. */
-  function isLive(it) {
-    return it.type === "slide" && typeof DECKS === "object" && DECKS.has(it);
-  }
-  function play(deck) {
-    deck.__due = true;
-    DECKS.ready(function () {
-      if (deck.__due) deck.classList.add("is-on");
-    });
-  }
-  function rest(deck) {
-    deck.__due = false;
-    deck.classList.remove("is-on");
-  }
-
-  // Drawing a slide is kept out of the way of scrolling: slides are built
-  // while the page is idle, and one starts once the scroll has settled
-  function whenIdle(f) {
-    if (window.requestIdleCallback) window.requestIdleCallback(f, { timeout: 2500 });
-    else window.setTimeout(f, 300);
-  }
-  var lastScroll = 0;
-  window.addEventListener(
-    "scroll",
-    function () {
-      lastScroll = performance.now();
-    },
-    { passive: true }
-  );
-  function whenSettled(f) {
-    var since = performance.now();
-    (function look() {
-      var now = performance.now();
-      if (now - lastScroll > 120 || now - since > 1600) f();
-      else window.setTimeout(look, 60);
-    })();
-  }
-  var drawQueue = []; // the first slide of every project, drawn one at a time
-  function drawNext() {
-    var f = drawQueue.shift();
-    if (!f) return;
-    f();
-    whenIdle(drawNext);
-  }
 
   function buildCarousel(host, item) {
     var initials = host.getAttribute("data-initials") || "";
@@ -484,12 +443,6 @@
     loaded.forEach(function (it, n) {
       var slide = el("div", "carousel__slide", { role: "group", "aria-roledescription": "slide" });
       slide.setAttribute("aria-label", n + 1 + " of " + loaded.length);
-      if (isLive(it)) {
-        slide.appendChild(placeholder(initials));
-        track.appendChild(slide);
-        slides.push(slide);
-        return;
-      }
       var file = it.type === "film" ? it.poster : it.src;
       var attrs = {
         alt: it.alt,
@@ -506,6 +459,7 @@
       }
       var img = el("img", null, attrs);
       if (it.pos) img.style.objectPosition = it.pos; // keep the key line inside the crop
+      if (it.whole) img.setAttribute("data-whole", "");
       // The bands around the contained picture take its own edge colours
       img.addEventListener("load", function () {
         paintEdges(slide, img);
@@ -576,72 +530,8 @@
       index = n;
       var film = loaded[n].type === "film";
       zoom.hidden = film;
+      host.classList.toggle("is-framed", loaded[n].whole);
       host.classList.toggle("is-playing", film && slides[n].classList.contains("is-playing"));
-      host.classList.toggle("is-live", isLive(loaded[n]));
-      stageDecks();
-    }
-
-    // The live slides: the one on show plays from its start while the card is
-    // in view; one just left keeps its last frame until the track has moved
-    var decks = {};
-    var seen = false; // the card has come into view
-    var shown = -1;
-    function deckAt(n, lazy) {
-      if (!decks[n]) {
-        decks[n] = DECKS.make(loaded[n], lazy);
-        slides[n].appendChild(decks[n]);
-      }
-      return decks[n];
-    }
-    function stageDecks() {
-      if (!seen || shown === index) return;
-      var last = decks[shown];
-      if (last) {
-        window.setTimeout(function () {
-          if (decks[shown] !== last) rest(last);
-        }, 450);
-      }
-      shown = index;
-      if (!isLive(loaded[index])) return;
-      var deck = deckAt(index);
-      if (deck.classList.contains("is-on")) {
-        // back before it was put away: start it again
-        rest(deck);
-        void deck.offsetWidth;
-      }
-      play(deck);
-      var after = index + 1;
-      if (after < loaded.length && isLive(loaded[after])) {
-        window.setTimeout(function () {
-          whenIdle(function () {
-            deckAt(after);
-          });
-        }, 1200);
-      }
-    }
-    if (loaded.some(isLive)) {
-      if (!isLive(loaded[0]) || !("IntersectionObserver" in window)) seen = true;
-      else {
-        var inView = false;
-        drawQueue.push(function () {
-          deckAt(0, true);
-        });
-        new IntersectionObserver(
-          function (entries) {
-            var e = entries[entries.length - 1];
-            var was = inView;
-            inView = e.intersectionRatio > 0.3;
-            for (var k in decks) decks[k].classList.toggle("is-away", !e.isIntersecting);
-            if (!inView || was || seen) return;
-            whenSettled(function () {
-              if (!inView || seen) return;
-              seen = true;
-              stageDecks();
-            });
-          },
-          { threshold: [0, 0.35] }
-        ).observe(host);
-      }
     }
     syncSlide(0);
     // Track how the button was reached. Chromium keeps :focus-visible on a
@@ -840,13 +730,6 @@
     var key = hosts[h].getAttribute("data-carousel").split(":");
     var group = (typeof IMAGES === "object" && IMAGES[key[0]]) || {};
     buildCarousel(hosts[h], group[key[1]]);
-  }
-  if (drawQueue.length) {
-    if (document.readyState === "complete") whenIdle(drawNext);
-    else
-      window.addEventListener("load", function () {
-        whenIdle(drawNext);
-      });
   }
 
   /* One film at a time: starting one pauses any other */
