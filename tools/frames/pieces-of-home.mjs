@@ -1,6 +1,7 @@
-// Pieces of Home: a paper shadow box. Three sheets of cut paper, one behind
-// the other, open onto the game, and each chapter's machine stands in front.
-import { at, cardTitle, CH, circle, crop, cutBox, CW, grain, H, line, path, rect, rng, shadow, svg, twinkle, W } from "./kit.mjs";
+// Pieces of Home: a paper shadow box. Sheets of cut paper open onto the game,
+// which lies whole at the back; ornaments hang on threads down both sides and
+// each chapter's machine stands on the ground in front.
+import { at, box, circle, crop, cutBox, grain, H, hills, line, path, rect, rng, shadow, svg, title, twinkle, W, whole } from "./kit.mjs";
 
 const SHOTS = "assets/images/projects/pieces-of-home/";
 const cut = shadow(9, 10, 0.42);
@@ -47,72 +48,80 @@ const devil = `<g ${small}>${path("M-70 -240C10 -262 82 -240 60 -214C40 -190 -40
 const rock = (c) => `<g ${small}>${path("M-100 0C-90 -44 -30 -62 8 -50C50 -58 96 -30 104 0Z", c)}</g>`;
 const crater = `<g ${small}>${path("M-120 0C-110 -40 -50 -56 0 -54S110 -36 124 0Z", "#6c6f86")}</g>${path("M-52 -34Q0 -52 52 -34Q0 -22 -52 -34Z", "#4b4f6b")}`;
 
+/** One of Dad's letters. */
+const letter = `<g ${small}>${rect(-92, -60, 184, 120, "#fbf3e2", 6)}</g>${path("M-92 -54L0 22L92 -54V-60H-92Z", "#eadfc4")}${line("M-92 -56L0 20L92 -56", "#cfc0a0", 4)}${circle(0, 14, 21, "#c9493a")}${path("M0 25C-15 14 -10 3 -3 5Q0 6 0 9Q0 6 3 5C10 3 15 14 0 25Z", "#fbf3e2")}`;
+const cloudlet = (c) => `<g ${small}>${path("M-104 26C-134 -8 -96 -40 -66 -28C-54 -70 16 -72 30 -34C66 -50 106 -20 88 6C106 10 104 26 88 26Z", c)}</g>`;
+const jar = `<g ${small}>${rect(-46, -104, 92, 104, "#cfe0e6", 14)}${rect(-40, -124, 80, 24, "#a8683a", 6)}</g>${[[-22, -22, "#e8b04b"], [6, -18, "#c9643a"], [24, -34, "#8d97ab"], [-10, -44, "#8d97ab"], [16, -58, "#e8b04b"]].map(([x, y, c]) => circle(x, y, 13, c) + circle(x, y, 5, "#5d3325")).join("")}`;
+
 /* ---- the box itself ---- */
-const FULL = [0, 0, 1600, 1000];
+const S = { x: 286, y: 194, w: 1348 };
+const TALL = (S.w * 10) / 16;
+const TYPE = "font-family:Fraunces;font-weight:700;font-size:86px;letter-spacing:-2.2px;font-variation-settings:'opsz' 144";
+/** Something on a thread from a pin near the top, its middle at (x, y). */
+const hung = ([art, y, top = 60, turn = 0], x, thread) => line(`M${x} 44V${y - top}`, thread, 4) + at(x, 40, 0.86, pin("#e0533d")) + path(`M${x} ${y - top + 4}C${x - 30} ${y - top - 26} ${x - 30} ${y - top + 16} ${x} ${y - top + 4}C${x + 30} ${y - top - 26} ${x + 30} ${y - top + 16} ${x} ${y - top + 4}Z`, thread) + at(x, y, 1, art, turn);
 /**
  * c: [front sheet, middle sheet, back sheet], from the nearest to the deepest.
- * left and right stand in front of the box, one each side, whole; hang is what
- * floats above them. close is the part of the screen the card shows.
+ * hang: what hangs on the left and on the right; mid: what floats halfway
+ * down; stand: what stands on the ground. foot: the strip in the middle of it.
  */
-function scene(shot, seed, c, title, sub, { left = "", right = "", hang = ["", ""], ink = "#fff2dc", soft = "#f3cfae", star = "", view = FULL, close, more = "" }) {
-  const src = SHOTS + shot + ".webp";
+function scene(shot, seed, c, t, sub, { ink = "#fff2dc", soft = "#f3cfae", star = "#f7c56f", hang, mid = ["", ""], stand, foot = "" }) {
   const sheet = (d, fill) => `<g ${cut}>${path(d, fill, 'fill-rule="evenodd"')}</g>`;
-  const draw = (w, h, S, v, step, art) => {
-    const hole = (m, top, bottom, rad, stray) => `M-60 -60H${w + 60}V${h + 60}H-60Z` + cutBox(S.x - m, S.y - top, S.w + m * 2, S.h + top + bottom, rad, stray, seed + m);
-    // ground in the two corners, sloping away to nothing: x is its edge, reach how far in it comes
-    const corner = (x, reach, y, fill) => `<g ${cut}>${path(`M${x} ${h + 60}V${y}C${x + reach * 0.3} ${y - 22 * step} ${x + reach * 0.52} ${y + 16 * step} ${x + reach * 0.7} ${y + 10 * step}S${x + reach * 0.94} ${h + 10} ${x + reach} ${h + 60}Z`, fill)}</g>`;
-    const R = rng(seed);
-    let sky = "";
-    if (star) for (let i = 0; i < 9; i++) sky += twinkle((i % 2 ? w - 64 * step : 64 * step) + (R() - 0.5) * 90 * step, S.y + 40 + R() * S.h * 0.62, (11 + R() * 13) * step, star);
-    return (
-      `<div style="position:absolute;inset:0;background:${c[0]}"></div>` +
-      crop(src, v, S.x, S.y, S.w) +
-      svg(
-        sheet(hole(-13, -13, -13, 44 * step, 6), c[2]) + sheet(hole(28 * step, 14 * step, 14 * step, 64 * step, 10 * step), c[1]) + sheet(hole(78 * step, 32 * step, 60, 92 * step, 15 * step), c[0]) +
-          sky + corner(-20, w * 0.33, h - 78 * step, c[1]) + corner(w + 20, w * -0.33, h - 78 * step, c[1]) + corner(-20, w * 0.26, h - 34 * step, c[0]) + corner(w + 20, w * -0.26, h - 34 * step, c[0]) + art,
-        "", w, h
-      )
-    );
-  };
+  const hole = (m, r, stray) => `M-60 -60H${W + 60}V${H + 60}H-60Z` + cutBox(S.x - m, S.y - m * 0.55, S.w + m * 2, TALL + m * 1.1, r, stray, seed + m);
+  const R = rng(seed);
+  let sky = "";
+  for (let i = 0; i < 16; i++) sky += twinkle((i % 2 ? 1700 : 30) + R() * 190, 60 + R() * 900, 9 + R() * 15, star, `opacity="${(0.55 + R() * 0.45).toFixed(2)}"`);
   return {
     shot,
-    wide:
-      draw(W, H, { x: 292, y: 214, w: 1336, h: 835 }, view, 1,
-        at(166, 1132, 1.12, left) + at(1754, 1132, 1.12, right) + at(136, 330, 1, hang[0]) + at(1784, 330, 1, hang[1]) + more +
-          `<text x="960" y="106" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="88" letter-spacing="-2.3" fill="${ink}" style="font-variation-settings:'opsz' 144">${title}</text><text x="960" y="163" text-anchor="middle" font-size="38" font-weight="500" fill="${soft}">${sub}</text>`) + grain(0.12),
-    card:
-      draw(CW, CH, { x: 118, y: 146, w: 1044, h: 580 }, [...close, (close[2] * 580) / 1044], 0.62, rect(-20, CH - 26, CW + 40, 60, c[0])) + grain(0.12, 0.7, CW, CH) +
-      cardTitle(title, `font-family:Fraunces;font-weight:700;font-variation-settings:'opsz' 144;font-size:68px;letter-spacing:-1.7px;color:${ink}`, 22, 88),
+    html:
+      `<div style="position:absolute;inset:0;background:${c[2]}"></div>` +
+      svg(sheet(hole(34, 54, 7), c[1]) + sheet(hole(76, 84, 12), c[0])) +
+      crop(SHOTS + shot + ".webp", whole, S.x, S.y, S.w, "border-radius:20px;box-shadow:0 0 0 7px #fff3,0 10px 22px rgba(0,0,0,.45)") +
+      svg(
+        sky + hung(hang[0], 122, soft) + hung(hang[1], 1798, soft) + at(122, 690, 1, mid[0]) + at(1798, 690, 1, mid[1]) +
+          `<g ${cut}>${path(hills(1092, 13, 8, seed + 3), c[1])}</g>` + at(130, 1124, 1, stand[0]) + at(1790, 1124, 1, stand[1]) + `<g ${cut}>${path(hills(1138, 9, 7, seed + 5), c[0])}</g>` + rect(-10, 1172, W + 20, 40, c[0]) + foot
+      ) +
+      title(t, sub, TYPE, ink, soft, 0, 100) + grain(0.11),
   };
 }
-const address = (s, x, y) => `<g ${small}>${path(`M${x - 300} ${y}L${x - 276} ${y - 32}H${x + 276}L${x + 300} ${y}L${x + 276} ${y + 32}H${x - 276}Z`, "#f3d9a4")}</g><text x="${x}" y="${y + 14}" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="42" fill="#4a2c1d">${s}</text>`;
-const GOLD = "#f7c56f", PALE = "#f7d98a", SAND = "#ffc98a";
-const grove = (roof, wall) => at(-52, 0, 1.15, pine("#3f7a5a", "#336650")) + at(58, 2, 0.95, house(wall, roof)) + at(132, 6, 0.7, bush("#3f7a5a"));
+const address = (s) => `<g ${small}>${path("M640 1128L668 1092H1252L1280 1128L1252 1164H668Z", "#f3d9a4")}</g><text x="960" y="1143" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="46" fill="#4a2c1d">${s}</text>`;
+/** A label standing in the ground, middle of the picture. */
+const note = (s) => `<g ${small}>${rect(960 - s.length * 10.6 - 44, 1094, s.length * 21.2 + 88, 68, "#f3d9a4", 12)}</g><text x="960" y="1140" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="42" fill="#4a2c1d">${s}</text>`;
+const saturn = planet(66, "#d9a45f", path("M-66 -10Q0 -32 66 -12V10Q0 -8 -66 14Z", "#b9793f"), `<ellipse rx="112" ry="24" fill="none" stroke="#f3d9b4" stroke-width="10" transform="rotate(-14)"/>`);
+const star3 = (c) => twinkle(0, 0, 58, c, small) + twinkle(58, 58, 24, c, small) + twinkle(-52, 50, 18, c, small);
+const homes = (wall, roof, turn) => at(turn * -66, 4, 1.16, pine("#3f7a5a", "#336650")) + at(turn * 14, 0, 1.02, house(wall, roof)) + at(turn * 88, 8, 0.78, bush("#3f7a5a"));
 
 export const scenes = [
   scene("01-title-screen", 11, ["#2c1c3a", "#6d3350", "#c4613f"], "Home is a very small planet", "A cozy 3D game, free to play in your browser", {
-    star: GOLD, close: [220, 20, 1160], left: grove("#a83e34", "#e9b98a"), right: at(-110, 0, 1, at(0, 0, 1, pine("#3f7a5a", "#336650"))) + at(0, 0, 1, house("#c98f5f", "#2f6b62")) + at(70, 4, 1.25, pine("#2f5f4b", "#264e3e")),
-    hang: ["", moon(80)], more: address("piecesofhome.pages.dev", 960, 1126),
+    hang: [[star3("#f7c56f"), 350], [moon(84), 340, 84]], mid: [at(0, 0, 0.96, letter, -9), cloudlet("#8c4a63")],
+    stand: [homes("#e9b98a", "#a83e34", 1), homes("#c98f5f", "#2f6b62", -1)], foot: address("piecesofhome.pages.dev"),
   }),
   scene("02-dads-workbench", 23, ["#3a2219", "#74432a", "#b06a3a"], "It starts in Dad's workshop", "Bring up to three friends into the room", {
-    ink: "#ffe9c4", close: [250, 190, 1140], left: lampOn, right: at(-46, -80, 0.78, tag("room for 4"), -8), hang: [at(0, 60, 1.1, hammer, -18), at(-4, 70, 1.05, wrench, 14)],
+    ink: "#ffe9c4", star: "#d99a5c",
+    hang: [[at(0, -46, 1.05, hammer), 360, 86], [at(0, -30, 1.05, wrench), 350, 92]], mid: [at(0, 30, 0.94, letter, 8), at(-4, 10, 0.86, saw, -76)],
+    stand: [at(0, 0, 0.98, lampOn), at(0, 0, 1.12, jar)], foot: note("Room for four"),
   }),
   scene("03-dads-journey", 31, ["#28475c", "#2f6a74", "#d9a45f"], "Pick a little world", "Five stops across the Moon and Mars", {
-    star: PALE, view: [70, 56, 1460, 912], close: [88, 66, 1424], left: at(0, -70, 1, mars(74)), right: at(0, -76, 1, moon(78)), hang: [moon(72), mars(76)],
+    star: "#f7d98a", hang: [[moon(84), 340, 84], [mars(84), 340, 84]], mid: [at(0, 0, 0.94, letter, -8), at(0, 0, 0.98, stamp("#2f7d6b", at(0, 24, 0.42, lander)), 7)],
+    stand: [at(0, 0, 0.92, rover), at(0, 0, 0.98, lander)], foot: note("Two on the Moon, two on Mars, one bonus"),
   }),
   scene("04-tranquility-base", 47, ["#171b33", "#39405f", "#8d8a86"], "Stand where Apollo 11 stood", "Chapter 1, Tranquility Base", {
-    ink: "#f4ecd8", soft: "#c9cde4", star: PALE, close: [398, 116, 1000], left: lander, right: at(-56, 0, 0.9, crater) + at(-20, -30, 1.05, flag), hang: ["", earth(82)],
+    ink: "#f4ecd8", soft: "#c9cde4", star: "#f7d98a", hang: [[star3("#f7d98a"), 340], [earth(88), 344, 88]], mid: [at(0, 0, 0.94, letter, 7), at(-6, 16, 1.12, mirrors)],
+    stand: [at(0, 0, 1.02, lander), at(0, 4, 0.88, crater) + at(-34, -28, 1.12, flag)], foot: note("July 20, 1969"),
   }),
   scene("05-opportunity-on-mars", 53, ["#5a231c", "#a4452b", "#e08a4e"], "Wake a sleeping rover", "Chapter 3, Meridiani Planum", {
-    star: SAND, close: [392, 214, 1010], left: at(12, 0, 0.98, rover), right: at(-30, 0, 1.05, devil) + at(20, 4, 0.8, rock("#8a3724")), hang: [moon(56), ""],
+    star: "#ffc98a", hang: [[moon(52), 320, 52], [at(0, 0, 1, circle(0, 0, 66, "#ffd98a", small) + circle(0, 0, 48, "#ffe9b8")), 340, 66]], mid: [at(0, 0, 0.94, letter, -8), cloudlet("#d07a4c")],
+    stand: [at(0, 0, 0.94, rover), at(-34, 0, 1.02, devil) + at(44, 6, 0.66, rock("#8a3724"))], foot: note("Built for 90 days. It drove for 14 years."),
   }),
   scene("06-ingenuity-true-story", 61, ["#6b3420", "#c06a3a", "#f0b27a"], "Every fact is a true story", "Sourced from NASA, right inside the game", {
-    star: "#ffd9a8", close: [246, 330, 1130], left: at(24, 0, 0.84, copter), right: dish,
+    star: "#ffd9a8", hang: [[at(0, 100, 0.86, copter), 330, 62], [star3("#ffd9a8"), 340]], mid: [at(0, 0, 0.98, stamp("#c9643a", at(-4, 26, 0.36, rover)), -7), at(0, 0, 0.94, letter, 8)],
+    stand: [at(0, 4, 1.02, rock("#8f4527")) + at(52, 8, 0.6, rock("#7a3a20")), at(16, 0, 1, dish)], foot: note("Sources: NASA, JPL"),
   }),
   scene("07-dads-notebook", 71, ["#30414a", "#587269", "#d8c39a"], "Dad kept notes on everything", "Real photos, real sources, his own handwriting", {
-    view: [110, 16, 1380, 862.5], close: [150, 40, 1300], left: at(0, -96, 1.1, stamp("#33405e", at(0, 22, 0.42, lander)), -9), right: at(-4, -96, 1.1, stamp("#c9643a", at(-4, 26, 0.36, rover)), 8), hang: [at(10, 90, 1.35, clip, 18), at(6, 110, 1.05, pencil, -70)],
+    star: "#d8c39a", hang: [[at(0, 6, 1.7, clip), 340, 66], [at(0, 0, 1.12, stamp("#33405e", at(0, 22, 0.42, lander))), 350, 74, 5]], mid: [at(0, 0, 1.12, stamp("#c9643a", at(-4, 26, 0.36, rover)), -7), at(0, 0, 0.96, pencil, -70)],
+    stand: [at(0, 0, 0.98, lampOn), at(0, -58, 0.98, letter, 7)], foot: note("Love, Dad"),
   }),
   scene("08-voyager-finale", 83, ["#141a3a", "#2b2f66", "#5a4a8f"], "Say hello to Voyager 1", "Your message takes about a day to arrive", {
-    ink: "#f4ecd8", soft: "#c9cdf2", star: PALE, close: [300, 0, 1000], left: dish, right: at(0, -52, 0.8, planet(78, "#d9a45f", path("M-78 -10Q0 -34 78 -14V12Q0 -8 -78 16Z", "#b9793f"), `<ellipse rx="128" ry="26" fill="none" stroke="#f3d9b4" stroke-width="11" transform="rotate(-14)"/>`)), hang: ["", at(-14, 60, 0.8, voyager, 8)],
+    ink: "#f4ecd8", soft: "#c9cdf2", star: "#f7d98a", hang: [[saturn, 340, 66], [at(8, -10, 0.78, voyager, 8), 350, 78]], mid: [at(0, 0, 0.94, letter, -8), star3("#f7d98a")],
+    stand: [at(20, 0, 1.02, dish), homes("#c98f5f", "#2f6b62", -1)], foot: note("About 24 hours at the speed of light"),
   }),
 ];

@@ -26,8 +26,8 @@
 
    Every project picture is a real screenshot set in a scene drawn for it
    (framed/, made by tools/frames/render.mjs); raw is the screenshot itself,
-   and card is the same scene closer in, drawn to be read at the size of a
-   card (the viewer shows src, the whole screen).
+   and card is the same picture at the size a card needs (the viewer shows
+   src).
 
    Order is the display order: for a project, the picture that introduces it,
    then its film if it has one, then features, with the phone app last. An item
@@ -422,7 +422,7 @@ var IMAGES = {
           raw: "assets/images/projects/library-assistant/06-collection-analysis.webp",
           w: 1920,
           h: 1200,
-          alt: "Current collection analysis dashboard with academic period, enrollment totals, program requirements and the internal book-planning target. Mounted on a library catalogue card, under the title “Enough books for every program?.”",
+          alt: "Current collection analysis dashboard with academic period, enrollment totals, program requirements and the internal book-planning target. Mounted on a library catalogue card, under the title “Enough books for every program?”",
           caption: "Collection analysis",
           chip: false,
           whole: true

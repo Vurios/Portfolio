@@ -1,10 +1,10 @@
-// DevTayo: a shared design canvas. The title has the left of the canvas to
-// itself, the screen sits in a browser window on the right, and a teammate has
-// pulled one part out of it. A die-cut sticker or two, never on the screen's
-// own words. Everyone on the screens is a made-up sample member.
-import { at, box, cardTitle, CH, circle, column, crop, CW, H, jeep, line, path, rect, svg, W, win } from "./kit.mjs";
+// DevTayo: a shared design canvas. The whole screen is a frame somebody has
+// selected, a teammate has hold of its corner, die-cut stickers fill the
+// margins and the tool's own bar runs along the bottom. Nothing lies on the
+// screen.
+import { at, circle, jeep, line, path, phone, rect, svg, title, whole, win } from "./kit.mjs";
 
-const SHOTS = "assets/images/_originals/projects/devtayo/2x/"; // the same screens, at twice the size
+const SHOTS = "assets/images/_originals/projects/devtayo/2x/";
 const INK = "#28304a", CORAL = "#ff7f61", TEAL = "#1fa08f", GOLD = "#ffc14d", LILAC = "#8f7df0", SKY = "#4aa3e0";
 
 const DIE = `<filter id="die" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="8"/><feGaussianBlur stdDeviation="3.2"/><feComponentTransfer result="edge"><feFuncA type="linear" slope="14" intercept="-5"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="edge" operator="in" result="white"/><feDropShadow in="white" dx="0" dy="7" stdDeviation="6" flood-color="#1b2036" flood-opacity=".28" result="base"/><feMerge><feMergeNode in="base"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
@@ -33,77 +33,87 @@ const bell = path("M0 -84C-48 -84 -60 -46 -60 -10C-60 22 -76 34 -82 48H82C76 34 
 
 /* ---- the canvas ---- */
 const dots = (c) => `<div style="position:absolute;inset:0;background:radial-gradient(circle,${c} 3.4px,transparent 4px) 0 0/44px 44px;-webkit-mask:linear-gradient(transparent 5%,#000 16% 84%,transparent 95%)"></div>`;
-const cursor = (x, y, name, c, dark = false) => at(x, y, 1, `<g style="filter:drop-shadow(0 5px 5px rgba(27,32,54,.3))">${path("M0 0L50 28L27 34L15 58Z", c, 'stroke="#fff" stroke-width="5" stroke-linejoin="round"')}${rect(36, 52, name.length * 17.5 + 42, 54, c, 27)}</g><text x="${57}" y="89" font-weight="700" font-size="33" fill="${dark ? INK : "#fff"}">${name}</text>`);
-const handles = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${c}" stroke-width="5"/>` + [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([a, b]) => rect(a - 11, b - 11, 22, 22, "#fff", 3, `stroke="${c}" stroke-width="5"`)).join("");
-const it = (s) => `<i style="font:italic 400 1.12em/.8 'Instrument Serif';letter-spacing:-1px">${s}</i>`;
-const defs = `<defs>${DIE}</defs>`;
-const FULL = [0, 0, 1600, 1000];
-const TYPE = "font-family:'Bricolage Grotesque';font-weight:700;font-variation-settings:'opsz' 96";
-/** The canvas: a colour, its dots, and a soft round shape behind the window. */
-const canvas = (w, h, bg, blob, dot, cx, cy, r) => `<div style="position:absolute;inset:0;background:${bg}"></div>` + dots(dot) + svg(`${defs}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${blob}"/>`, "", w, h);
-/**
- * pop: [the part of the screen, x, y, width], pulled out and selected; who:
- * whose cursor holds it, and where. stickers: one over the title, one under
- * the words. close: the part of the screen the card shows.
- */
-function scene(shot, bg, blob, t, sub, { ink = INK, soft = "#4a5475", dot = "#28304a1c", pick = CORAL, stickers, pop, who, whoC = TEAL, close }) {
-  const src = SHOTS + shot + ".webp";
-  const S = { x: 656, y: 236, w: 1168 };
-  const out = () => {
-    const [v, x, y, w] = pop;
-    const h = (v[3] * w) / v[2];
-    return crop(src, v, x, y, w, "border-radius:20px;box-shadow:0 24px 54px rgba(27,32,54,.42)") + svg(handles(x - 10, y - 10, w + 20, h + 20, pick) + cursor(who[1], who[2], who[0], whoC));
-  };
-  const C = { x: 100, y: 188, w: 1080, h: 560 };
+/** Two soft shapes down each side, one on the other. */
+const blobs = (c, d) =>
+  path("M-20 210C190 190 300 420 210 610S120 960 -20 1050Z", c) + path("M-20 380C120 370 190 520 140 660S70 860 -20 900Z", d) +
+  path("M1940 190C1730 200 1620 400 1712 590S1790 950 1940 1040Z", c) + path("M1940 390C1810 380 1730 520 1784 660S1860 870 1940 890Z", d);
+/** Pen marks between the stickers: a squiggle, a ring, a plus, a spark. */
+const doodles = (c) =>
+  `<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 492q17 -24 34 0t34 0t34 0t34 0"/><circle cx="58" cy="806" r="17"/><path d="M204 776v36M186 794h36"/><path d="M1742 806q17 -24 34 0t34 0t34 0t34 0"/><circle cx="1870" cy="500" r="17"/><path d="M1722 474v36M1704 492h36"/></g>`;
+const cursor = (x, y, name, c) => at(x, y, 1, `<g style="filter:drop-shadow(0 5px 5px rgba(27,32,54,.3))">${path("M0 0L50 28L27 34L15 58Z", c, 'stroke="#fff" stroke-width="5" stroke-linejoin="round"')}${rect(38, 48, name.length * 18.5 + 44, 56, c, 28)}</g><text x="60" y="87" font-weight="700" font-size="35" fill="#fff">${name}</text>`);
+const handles = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${c}" stroke-width="5"/>` + [[x, y], [x + w / 2, y], [x + w, y], [x, y + h / 2], [x + w, y + h / 2], [x, y + h], [x + w / 2, y + h], [x + w, y + h]].map(([a, b]) => rect(a - 11, b - 11, 22, 22, "#fff", 3, `stroke="${c}" stroke-width="5"`)).join("");
+
+/** The tool's bar: select, frame, shapes, pen, note, comment. */
+const tools = (y, on) => {
+  const icons = [
+    path("M-13 -17L17 0L3 4L-4 18Z", "currentColor"),
+    line("M-10 -18V18M10 -18V18M-18 -10H18M-18 10H18", "currentColor", 5),
+    rect(-18, -18, 22, 22, "none", 3, 'stroke="currentColor" stroke-width="5"') + `<circle cx="7" cy="7" r="12" fill="none" stroke="currentColor" stroke-width="5"/>`,
+    line("M-16 16L-10 -4L10 -18L18 -10L4 10ZM-16 16L-2 2", "currentColor", 5),
+    path("M-17 -17H17V6L6 17H-17Z", "none", 'stroke="currentColor" stroke-width="5" stroke-linejoin="round"') + line("M17 6H6V17", "currentColor", 5),
+    path("M-18 -16H18V9H-2L-12 19V9H-18Z", "none", 'stroke="currentColor" stroke-width="5" stroke-linejoin="round"'),
+  ];
+  const x0 = 960 - (icons.length * 76) / 2;
+  return `<g style="filter:drop-shadow(0 8px 14px rgba(27,32,54,.26))">${rect(x0 - 12, y, icons.length * 76 + 24, 72, "#fff", 20)}</g>` +
+    icons.map((g, i) => `<g transform="translate(${x0 + 38 + i * 76} ${y + 36})" style="color:${i ? INK : "#fff"}">${i ? "" : rect(-28, -28, 56, 56, on, 14)}${g}</g>`).join("");
+};
+const TYPE = "font-family:'Bricolage Grotesque';font-weight:700;font-size:86px;letter-spacing:-4px;font-variation-settings:'opsz' 96";
+const it = (s) => `<span style="font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:100px;letter-spacing:-1px">${s}</span>`;
+const mark = (c) => (s) => `<span style="background:linear-gradient(transparent 58%,${c} 58% 90%,transparent 90%);padding:0 10px;margin:0 -10px">${s}</span>`;
+const canvas = (bg, b1, b2, dot, pen) => `<div style="position:absolute;inset:0;background:${bg}"></div>` + dots(dot) + svg(`<defs>${DIE}</defs>` + blobs(b1, b2) + doodles(pen));
+const side = (list) => list.map(([art, s, turn], i) => sticker(i < 3 ? 130 : 1790, [350, 648, 946][i % 3], s, turn, art)).join("");
+
+const S = { x: 272, y: 212, w: 1376 };
+/** stickers: three down the left, three down the right: [art, size, turn]. who holds the corner. */
+function scene(shot, [bg, b1, b2, pen], t, sub, { ink = INK, soft = "#4a5475", dot = "#28304a1c", pick = CORAL, stickers, who, whoC = TEAL, name }) {
+  const h = (S.w * 10) / 16;
   return {
     shot,
-    wide:
-      canvas(W, H, bg, blob, dot, 1240, 620, 560) + win(src, FULL, S.x, S.y, S.w, { shade: "0 28px 50px rgba(27,32,54,.28)", url: "devtayo.pages.dev" }) + (pop ? out() : "") +
-      column(96, 330, 500, 480, `<div style="${TYPE};font-size:88px;line-height:.96;letter-spacing:-4px;color:${ink}">${t}</div><div style="font-size:38px;line-height:1.3;font-weight:500;color:${soft}">${sub}</div>`) +
-      svg(sticker(196, 196, 1.02, -8, stickers[0]) + sticker(214, 968, 1.02, 7, stickers[1]) + (!pop && who ? cursor(who[1], who[2], who[0], whoC) : "")),
-    card:
-      canvas(CW, CH, bg, blob, dot, CW / 2, 440, 340) + win(src, [...close, (close[2] * C.h) / C.w], C.x, C.y, C.w, { shade: "0 18px 34px rgba(27,32,54,.26)", url: "devtayo.pages.dev", t: 40 }) +
-      cardTitle(t, `${TYPE};font-size:66px;letter-spacing:-3px;color:${ink}`, 34, 88),
+    html:
+      canvas(bg, b1, b2, dot, pen) + title(t, sub, TYPE, ink, soft) +
+      win(SHOTS + shot + ".webp", whole, S.x, S.y, S.w, { shade: "0 24px 44px rgba(27,32,54,.3)", url: "devtayo.pages.dev" }) +
+      svg(handles(S.x - 15, S.y - 53, S.w + 30, h + 68, pick) + side(stickers) + tools(1108, pick) + cursor(S.x + S.w + 16, S.y + h + 14, who, whoC)) +
+      `<div style="position:absolute;left:${S.x - 17}px;top:1115px;padding:7px 24px 9px;border-radius:10px;background:${pick};color:#fff;font-weight:700;font-size:34px;line-height:1.2">${name}</div>`,
   };
 }
 
-const chip = (s, x, y) => rect(x - s.length * 9.6 - 26, y, s.length * 19.2 + 52, 58, INK, 29) + `<text x="${x}" y="${y + 40}" text-anchor="middle" font-weight="700" font-size="33" fill="#fff">${s}</text>`;
-
 export const scenes = [
-  scene("02-landing", "#ffcdbd", "#ffbba7", "Find your team, then build", "Made for Bicol University students, from every campus", {
-    soft: "#6b3f3a", stickers: [tara, cup], close: [0, 0, 1600],
+  scene("02-landing", ["#ffcdbd", "#ffbaa6", "#ffa994", "#e8806a"], `Find your team, then ${mark("#fff9")("build")}`, "Made for Bicol University students, from every campus", {
+    soft: "#6b3f3a", pick: INK, name: "Home", who: "you", whoC: TEAL,
+    stickers: [[tara, 1.08, -8], [puzzle, 1.06, 7], [cup, 1.06, -7], [bulb, 1.08, 8], [lanyard, 0.98, -6], [brackets, 1.02, 6]],
   }),
-  scene("03-community-feed", "#dcd6ff", "#cec6ff", "See what everyone is building", "Posts, questions and projects from every campus", {
-    pick: LILAC, stickers: [heart, camera], pop: [[372, 498, 788, 498], 640, 690, 620], who: ["teammate", 1236, 1010], whoC: CORAL, close: [372, 498, 788],
+  scene("03-community-feed", ["#dcd6ff", "#cac1ff", "#b8acfb", "#8f7df0"], `See what everyone is ${mark("#fff9")("building")}`, "Posts, questions and projects from every campus", {
+    pick: LILAC, name: "Community feed", who: "classmate", whoC: CORAL,
+    stickers: [[heart, 1.02, -7], [bell, 1.12, 6], [camera, 1.04, -6], [up, 1.14, 7], [bulb, 1.06, -7], [tara, 1.06, 6]],
   }),
-  scene("04-find-teammates", "#c4ead9", "#b1e0cc", `Say who you need, ${it("see who fits")}`, "Every match tells you why it matches", {
-    pick: TEAL, stickers: [lens, puzzle], pop: [[314, 664, 296, 316], 650, 640, 420], who: ["you", 1046, 990], whoC: CORAL, close: [308, 436, 920],
+  scene("04-find-teammates", ["#c4ead9", "#abdec8", "#93d1b8", "#4fae93"], `Say who you need, ${it("see who fits")}`, "Every match tells you why it matches", {
+    pick: TEAL, name: "Find Teammates", who: "teammate", whoC: CORAL,
+    stickers: [[lens, 1.12, -6], [lanyard, 1, 6], [puzzle, 1.06, -7], [chair, 1.1, 7], [brackets, 1.02, -6], [bulb, 1.06, 6]],
   }),
-  scene("05-projects-leaderboard", "#ffe3a3", "#ffd886", "Good work gets noticed", "A project of the day, and the top three of the week", {
-    soft: "#6b5423", stickers: [trophy, medal(1, GOLD)], pop: [[624, 632, 288, 366], 650, 580, 390], who: ["voter", 1016, 980], close: [326, 556, 880],
+  scene("05-projects-leaderboard", ["#ffe3a3", "#ffd47c", "#ffc75c", "#d99a24"], `Good work gets ${mark("#fff9")("noticed")}`, "A project of the day, and the top three of the week", {
+    soft: "#6b5423", name: "Projects", who: "voter",
+    stickers: [[trophy, 1.14, -6], [medal(2, "#c9cfe0"), 1.04, 7], [heart, 1, -5], [medal(1, GOLD), 1.08, 6], [medal(3, "#e0a06a"), 1.04, -7], [up, 1.12, 6]],
   }),
-  scene("06-project-page", "#c5e4fa", "#b0d9f7", "A proper page for every project", "Its story, its pictures, the team and a demo to try", {
-    pick: SKY, stickers: [bulb, mapPin], pop: [[316, 84, 910, 320], 640, 800, 820], who: ["teammate", 1430, 1010], whoC: CORAL, close: [312, 84, 914],
+  scene("06-project-page", ["#c5e4fa", "#a9d6f5", "#8fc8ef", "#4aa3e0"], `A proper page for ${mark("#fff9")("every project")}`, "Its story, its pictures, the team and a demo to try", {
+    pick: SKY, name: "Project page", who: "teammate", whoC: CORAL,
+    stickers: [[jeep, 0.72, -5], [mapPin, 1.12, 6], [camera, 1.04, -6], [bulb, 1.08, 7], [heart, 1, -6], [up, 1.12, 6]],
   }),
-  scene("09-join-a-group", "#ffd3c6", "#ffc3b2", "An open seat, with your name on it", "Hackathon teams, theses and organizations looking for people", {
-    soft: "#6b3f3a", stickers: [chair, lanyard], pop: [[316, 366, 448, 344], 640, 640, 580], who: ["you", 1196, 1000], close: [312, 360, 912],
+  scene("09-join-a-group", ["#ffd3c6", "#ffbfac", "#ffad96", "#e8806a"], `An open seat, with ${mark("#fff9")("your name")} on it`, "Hackathon teams, theses and organizations looking for people", {
+    soft: "#6b3f3a", name: "Join a Group", who: "you",
+    stickers: [[chair, 1.14, -6], [brackets, 1.02, 6], [lanyard, 1, -6], [puzzle, 1.08, 7], [calendar, 1.08, -6], [tara, 1.06, 6]],
   }),
-  scene("07-staff-today", "#333c50", "#3d4760", "A calm desk for the staff", "Reports and events, longest wait first", {
-    ink: "#fff", soft: "#cdd3ea", dot: "#ffffff1f", stickers: [guard, clip], pop: [[304, 232, 700, 244], 640, 800, 820], who: ["moderator", 1430, 1010], close: [302, 230, 932],
+  scene("07-staff-today", ["#333c50", "#3f4a63", "#4a5673", "#7583a8"], `A calm desk for ${mark("#ff7f6199")("the staff")}`, "Reports and events, longest wait first", {
+    ink: "#fff", soft: "#cdd3ea", dot: "#ffffff1f", name: "Staff mode", who: "moderator",
+    stickers: [[guard, 1.08, -6], [clip, 1.02, 6], [cup, 1.06, -6], [calendar, 1.1, 7], [bell, 1.1, -6], [lens, 1.08, 6]],
   }),
   {
     shot: "08-mobile-app",
-    ...(() => {
-      const [home, mates, opps] = ["m-home", "m-mates", "m-opps"].map((n) => `${SHOTS}${n}.webp`);
-      const set = (y, w, gap, x) => [home, mates, opps].map((src, i) => box(x + i * (w + gap), y + (i === 1 ? -26 : 0), w, (w - w * 0.056) * 2.164 + w * 0.056, `border-radius:${w * 0.13}px;background:#171b29;padding:${w * 0.028}px;box-shadow:0 26px 44px rgba(27,32,54,.34)`, `<img src="${src}" alt="" style="display:block;width:100%;height:100%;border-radius:${w * 0.105}px">`)).join("");
-      return {
-        wide:
-          canvas(W, H, "#ffb49f", "#ffc9b8", "#28304a1c", 1240, 620, 540) + set(212, 362, 44, 660) +
-          column(96, 330, 500, 480, `<div style="${TYPE};font-size:88px;line-height:.96;letter-spacing:-4px;color:${INK}">All of it fits in a pocket</div><div style="font-size:38px;line-height:1.3;font-weight:500;color:#6b3f3a">The same DevTayo, made for the phone first</div>`) +
-          svg(sticker(196, 196, 1.02, -8, calendar) + sticker(214, 968, 1.02, 7, bell) + chip("Feed", 841, 1030) + chip("Teammates", 1247, 1030) + chip("Events", 1653, 1030)),
-        card:
-          canvas(CW, CH, "#ffb49f", "#ffc9b8", "#28304a1c", CW / 2, 450, 330) + set(158, 290, 54, 151) + cardTitle("All of it fits in a pocket", `${TYPE};font-size:66px;letter-spacing:-3px;color:${INK}`, 30, 88),
-      };
-    })(),
+    html:
+      canvas("#ffb49f", "#ffa58d", "#ff9478", "#28304a1c", "#d9654a") + svg(circle(960, 640, 520, "#ffc9b8")) + title(`All of it fits in ${mark("#fff9")("a pocket")}`, "The same DevTayo, made for the phone first", TYPE, INK, "#6b3f3a") +
+      [["m-home", 372, 206], ["m-mates", 767, 182], ["m-opps", 1162, 206]].map(([n, x, y]) => phone(`${SHOTS}${n}.webp`, x, y, 386, 2.164, { edge: "#171b29", shade: "0 24px 42px rgba(27,32,54,.34)" })).join("") +
+      svg(
+        side([[tara, 1.08, -8], [lanyard, 1, 6], [bell, 1.1, -6], [calendar, 1.1, 7], [puzzle, 1.08, -7], [heart, 1, 6]]) +
+          [["Feed", 565], ["Teammates", 960], ["Events", 1355]].map(([s, x]) => rect(x - s.length * 10.5 - 34, 1084, s.length * 21 + 68, 68, INK, 34) + `<text x="${x}" y="1131" text-anchor="middle" font-weight="700" font-size="40" fill="#fff">${s}</text>`).join("")
+      ),
   },
 ];

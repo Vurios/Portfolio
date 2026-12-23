@@ -2433,9 +2433,7 @@ body.is-lightboxed {
 /* --------------------------------------------------------------------------
    Projects: one channel each. The frame keeps the pictures' own 16:10
    shape, so they fill it edge to edge, and every picture sits under it as
-   a thumbnail. A card shows the close-up of a screen (js/images.js, "card"),
-   which reads at this size; the viewer has the whole one. At wide widths the
-   picture always takes the wider column.
+   a thumbnail. At wide widths the picture always takes the wider column.
    -------------------------------------------------------------------------- */
 .projects {
   container: projects / inline-size;

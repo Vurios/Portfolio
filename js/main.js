@@ -350,8 +350,8 @@
     };
   }
 
-  /* A card shows the close-up of a screen, drawn to be read at its size; the
-     viewer always has the whole one. */
+  /* A card loads its picture at the size it needs; the viewer has the
+     full-size one. */
   function cardFile(it) {
     return it.type === "film" ? it.poster : it.card || it.src;
   }
@@ -369,6 +369,13 @@
     var g = edgeCanvas.getContext("2d", { willReadFrequently: true });
     g.clearRect(0, 0, w, h);
     g.drawImage(img, 0, 0, w, h);
+    // a framed picture's title starts close under its top edge, so its bands
+    // take the very first and last lines of it, which are drawn flat
+    var whole = img.hasAttribute("data-whole");
+    if (whole) {
+      g.drawImage(img, 0, 0, img.naturalWidth, 2, 0, 0, w, 1);
+      g.drawImage(img, 0, img.naturalHeight - 2, img.naturalWidth, 2, 0, h - 1, w, 1);
+    }
     var d;
     try {
       d = g.getImageData(0, 0, w, h).data;
@@ -389,8 +396,7 @@
       }
       return n ? Math.round(r / n) + " " + Math.round(gr / n) + " " + Math.round(b / n) : "";
     }
-    // a framed picture's title starts close under its top edge: one row only
-    var n = img.hasAttribute("data-whole") ? 1 : 2;
+    var n = whole ? 1 : 2;
     return { top: avg(0, 0, w, n), bottom: avg(0, h - n, w, h), left: avg(0, 0, n, h), right: avg(w - n, 0, w, h) };
   }
   function paintEdges(slide, img) {

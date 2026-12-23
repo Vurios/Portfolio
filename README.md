@@ -46,8 +46,7 @@ tools/                # authoring tools, run by hand; the site never needs them
   tv-frames.py          # makes assets/tv/ from the portrait and the project pictures (needs Pillow)
   frames/               # draws the scene each project screenshot sits in: one file per project, a shared
                         # kit, and render.mjs, which saves them to framed/ (needs Chrome and Pillow)
-  covers.py             # makes the older title cards (00-cover.webp) and DevTayo's landing screenshot,
-                        # its hero only (needs Pillow; Segoe UI for one name)
+  covers.py             # makes the older title cards (00-cover.webp) (needs Pillow; Segoe UI for one name)
   make-phone-slide.mjs  # composes portrait app screenshots into one plain landscape picture
   thumbs.py             # makes assets/thumbs/ for every picture the project cards list (needs Pillow)
 PRODUCT.md            # who the site is for, what it must do, its look (read by the impeccable design skill)
@@ -92,32 +91,28 @@ the moment, then the details.
 
 **Framed screenshots.** No project picture is shown bare. Each real
 screenshot sits in a still scene drawn for it, with a title that says in a few
-words what you are looking at. The words, the screen and any detail each have
-their own room: nothing is pushed into a corner, cut off by the edge or laid
-over something you need to read. Every project has a world of its own:
+words what you are looking at. Two rules hold for every scene: the screen is
+whole, with nothing cut off it and nothing lying on it, and the props have the
+margins to themselves, three down each side. Every project has a world of its
+own:
 
-| Project | The scene | How a detail is shown |
+| Project | The scene | What explains the screen |
 |---|---|---|
-| Pieces of Home | a cut-paper shadow box, the chapter's machine beside it | the game fills the box |
-| DevTayo | a design canvas, words on one side and the screen on the other, with die-cut stickers | pulled out and selected, a teammate's cursor on it |
-| SARO | a billboard over the city at the foot of Mayon; the weather follows the subject | on a sign with a map pin |
-| ARGUSPH | an open case file, typed notes on the left page and the print on the right | numbered markers, matched to the notes |
-| Library system | a catalogue card drawn from its drawer, with a real Dewey number | taped on, or under a reading glass |
-
-Each scene is drawn twice:
-
-- **card**, 1280 x 800 (`<shot>-card.webp`, `card` in `js/images.js`): closer
-  in, with only the title and the part worth reading, so it reads at the size
-  of a project card, on a phone too.
-- **wide**, 1920 x 1200 (`src`): the whole screen, for the viewer.
+| Pieces of Home | a cut-paper shadow box, with ornaments on threads and the chapter's machine on the ground | a paper label standing in front |
+| DevTayo | a design canvas with die-cut stickers and the tool's own bar; a teammate has hold of the frame | the frame's name tag |
+| SARO | a billboard at the foot of Mayon; the sky, the traffic and the people follow the subject | signs along the street |
+| ARGUSPH | a case file under the desk lamp, with an officer's things around it | numbered markers on the print's edge, and their key |
+| Library system | a catalogue card pulled up between the shelves, with a real Dewey number and Kuro somewhere on them | the drawer labels |
 
 The scenes are code: `tools/frames/<project>.mjs`, with the shapes in
-`kit.mjs`. A detail or a close-up is a box in the screenshot's own 1600 x 1000
-coordinates. `node tools/frames/render.mjs saro/03` saves one scene, no
-argument saves all of them, to the project's `framed/` folder. Run
+`kit.mjs`. `node tools/frames/render.mjs saro/03` saves one scene, no argument
+saves all of them, to the project's `framed/` folder: `<shot>.webp`,
+1920 x 1200, for the viewer (`src` in `js/images.js`), and `<shot>-card.webp`,
+the same picture 1280 wide and a touch sharper, for the card (`card`). Run
 `python -I tools/thumbs.py` after. Framed pictures are never cropped
-(`whole: true`). Phone scenes, SARO's screens and DevTayo's use the full-size captures
-in `_originals/`.
+(`whole: true`). Phone scenes, SARO's screens and DevTayo's use the full-size
+captures in `_originals/`; the login pages leave out only the empty page round
+them.
 
 The plain screenshots stay beside them (`raw` in `js/images.js`), and the
 lightbox has a "Screenshot only" button that shows them larger.

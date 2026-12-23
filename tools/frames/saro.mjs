@@ -1,6 +1,7 @@
-// SARO: a billboard over the city at the foot of Mayon. The sky, the weather
-// and the street below change with what the screen is about.
-import { at, box, cardTitle, CH, circle, crop, CW, H, jeep, line, path, phone, rect, rng, svg, W } from "./kit.mjs";
+// SARO: a billboard over the city at the foot of Mayon. The sky, the weather,
+// the traffic and the people on the street change with what the screen is
+// about. The screen is whole, and nothing stands in front of it.
+import { at, box, circle, crop, H, jeep, line, path, phone, rect, rng, svg, title, W, whole } from "./kit.mjs";
 
 const RAW = "assets/images/_originals/projects/saro/";
 const NAVY = "#14225a", RED = "#e0342b", WHITE = "#fff";
@@ -37,99 +38,75 @@ const barrier = line("M-64 0V-60M64 0V-60", "#33405e", 9) + rect(-88, -84, 176, 
 const cloud = (c) => path("M-120 0C-150 -40 -100 -72 -70 -58C-56 -104 20 -108 34 -66C74 -84 120 -50 100 -20C116 -14 116 0 100 0Z", c);
 const mapPin = (c) => path("M0 0C-34 -42 -42 -58 -42 -78A42 42 0 0 1 42 -78C42 -58 34 -42 0 0Z", c) + circle(0, -78, 17, WHITE);
 
+/** Someone on the street, feet on y = 0, about 104 tall: skin, hair, shirt; hat and what they hold are optional. */
+const who = (skin, hair, shirt, { hat = "", hold = "", up = false, legs = "#8094dd" } = {}) =>
+  rect(-15, -34, 12, 34, legs, 4) + rect(3, -34, 12, 34, legs, 4) + path("M-24 -30V-58Q-24 -74 -8 -74H8Q24 -74 24 -58V-30Z", shirt) +
+  line(up ? "M20 -62L38 -88" : "M20 -62L30 -44L18 -40", shirt, 11) + circle(up ? 39 : 18, up ? -91 : -40, 7, skin) + line("M-21 -62L-28 -38", shirt, 11) + circle(-28, -36, 7, skin) +
+  circle(0, -90, 17, skin) + path("M-18 -88C-22 -116 22 -116 18 -88C10 -98 -6 -100 -18 -88Z", hair) + hat + hold;
+const helmet = (c) => path("M-21 -92C-20 -118 20 -118 21 -92Z", c) + rect(-25, -94, 50, 7, c, 3);
+const mobile = rect(12, -58, 14, 22, "#10131c", 3) + rect(14, -55, 10, 15, "#9fc4ff", 1);
+const umbrella = (c) => line("M39 -92V-150", "#33405e", 5) + path("M-30 -140C-22 -196 98 -196 106 -140Q90 -152 72 -140Q56 -152 38 -140Q20 -152 4 -140Q-14 -152 -30 -140Z", c);
+
 /* ---- the board ---- */
-const FULL = [0, 0, 1600, 1000];
-const TYPE = "font-family:Archivo;font-weight:800;font-stretch:116%";
-const board = (src, view, x, y, w, edge = 18) => {
-  const h = (view[3] * w) / view[2];
-  return box(x - edge, y - edge, w + edge * 2, h + edge * 2, `background:${NAVY};border-radius:${edge}px;border:${edge / 3}px solid #fff;box-shadow:0 18px 36px rgba(6,12,40,.42)`) + crop(src, view, x, y, w, "border-radius:4px");
-};
-/** What holds the board up, down to the street. */
-const posts = (xs, y, ground, [c, d], k = 1) => xs.map((x) => rect(x - 17 * k, y, 34 * k, ground - y + 12, c) + rect(x + 5 * k, y, 12 * k, ground - y + 12, d)).join("");
-/** A detail of the screen on a sign of its own, pinned like a report. */
-const pop = (src, view, x, y, w, c = RED) =>
-  crop(src, view, x, y, w, `border-radius:16px;border:9px solid #fff;box-sizing:content-box;box-shadow:0 0 0 5px ${c},0 22px 44px rgba(6,12,40,.5)`) + svg(at(x + w / 2 + 9, y + 6, 0.78, mapPin(c)));
-const road = (w, y, h, c, kerb, dash, k = 1) => rect(-10, y, w + 20, h, c) + rect(-10, y, w + 20, 11 * k, kerb) + (dash ? line(`M-10 ${y + 56 * k}H${w + 10}`, dash, 7 * k, `stroke-dasharray="${56 * k} ${48 * k}"`) : "");
+const S = { x: 296, y: 204, w: 1328 };
+const TALL = (S.w * 10) / 16, GROUND = 1092;
+const TYPE = "font-family:Archivo;font-weight:800;font-size:76px;letter-spacing:-1.6px;font-stretch:118%";
+const posts = (c, d) => [540, 1346].map((x) => rect(x, S.y + TALL, 34, GROUND - S.y - TALL + 12, c) + rect(x + 22, S.y + TALL, 12, GROUND - S.y - TALL + 12, d)).join("");
+/** The lamps that light a billboard, on arms over its top edge; lit at night. */
+const lamps = (on, arm) => [390, 1530].map((x) => line(`M${x} 186V128Q${x} 112 ${x + (x < 960 ? 16 : -16)} 112H${x + (x < 960 ? 38 : -38)}`, arm, 8) + at(x + (x < 960 ? 60 : -60), 124, 1, (on ? circle(0, 14, 44, "#ffe7a8", 'opacity=".22"') + circle(0, 14, 27, "#ffe7a8", 'opacity=".35"') : "") + path("M-30 16Q-28 -20 0 -20T30 16Z", arm) + rect(-24, 15, 48, 8, on ? "#fff3c4" : "#dfe6f7", 4))).join("");
+const sign = (x, y, s, c) => rect(x - s.length * 10.5 - 30, y - 34, s.length * 21 + 60, 62, c, 12, 'stroke="#fff" stroke-width="5"') + `<text x="${x}" y="${y + 9}" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="35" fill="#fff">${s}</text>`;
+const wash = (sky) => `<div style="position:absolute;inset:0;background:linear-gradient(${sky[0]} 12%,${sky[1]} 60%,${sky[2]} ${(GROUND / H) * 100}%)"></div>`;
+const road = (c, kerb, dash) => rect(-10, GROUND, W + 20, H - GROUND + 20, c) + rect(-10, GROUND, W + 20, 12, kerb) + (dash ? line(`M-10 1178H${W + 10}`, dash, 6, 'stroke-dasharray="56 48"') : "");
 /**
- * sky: three colours, top to bottom. far(w, ground) draws what stands behind
- * the board; near is [what waits on its left, on its right], in the margins,
- * whole, on the street. close: the part of the screen the card shows.
+ * sky: three colours, top to bottom. far: what stands behind the board;
+ * street: who and what is out in front, all below the board or beside it.
  */
-function scene(shot, src, sky, t, sub, { ink = WHITE, soft = "#cfd9ff", far, near, street = ["#26305c", "#4a5688", "#ffd257"], post = ["#3b4a80", "#2a3769"], pops = [], close }) {
-  const wash = (g, h) => `<div style="position:absolute;inset:0;background:linear-gradient(${sky[0]} 12%,${sky[1]} 60%,${sky[2]} ${(g / h) * 100}%)"></div>`;
-  const S = { x: 350, y: 212, w: 1220, h: 762.5 }, g = 1066;
-  const C = { x: 126, y: 146, w: 1028, h: 536 }, cg = 724;
+function scene(shot, src, sky, t, sub, { ink = WHITE, soft = "#cfd9ff", far, street, ground = ["#26305c", "#4a5688", "#ffd257"], post = ["#3b4a80", "#2a3769"], lit = true, view = whole }) {
   return {
     shot,
-    wide:
-      wash(g, H) + svg(far(W, g) + road(W, g, H - g + 10, ...street) + posts([640, 1280], S.y + S.h, g, post)) + board(src, FULL, S.x, S.y, S.w) + pops.map((p) => pop(src, ...p)).join("") +
-      svg(near[0](180, g + 74, 1) + near[1](1740, g + 74, 1) +
-        `<text x="960" y="102" text-anchor="middle" style="${TYPE}" font-size="76" letter-spacing="-1.5" fill="${ink}">${t}</text><text x="960" y="156" text-anchor="middle" font-size="37" font-weight="500" fill="${soft}">${sub}</text>`),
-    card:
-      wash(cg, CH) + svg(far(CW, cg) + road(CW, cg, 90, ...street, 0.7) + posts([360, 920], C.y + C.h, cg, post, 0.7), "", CW, CH) + board(src, [...close, (close[2] * C.h) / C.w], C.x, C.y, C.w, 13) +
-      cardTitle(t, `${TYPE};font-size:54px;letter-spacing:-1.2px;color:${ink}`, 26, 84),
+    html:
+      wash(sky) + svg(far + road(...ground) + posts(...post)) +
+      box(S.x - 18, S.y - 18, S.w + 36, TALL + 36, `background:${NAVY};border-radius:14px;border:6px solid #fff;box-shadow:0 20px 38px rgba(6,12,40,.45)`) +
+      crop(src, view, S.x, S.y, S.w) + svg(lamps(lit, post[0]) + street) + title(t, sub, TYPE, ink, soft, 8),
   };
 }
-const stars = (seed, n, c, w) => {
+const stars = (seed, n, c) => {
   const R = rng(seed);
   let s = "";
-  for (let i = 0; i < n; i++) s += circle(R() * w, 176 + R() * 480, 2 + R() * 2.6, c);
+  for (let i = 0; i < n; i++) { const left = R() > 0.5, x = left ? R() * 270 : 1650 + R() * 270; s += circle(x, 60 + R() * 560, 2 + R() * 3, c); }
   return s;
 };
-const rain = (w, c) => { const R = rng(9); let s = ""; for (let i = 0; i < 90; i++) s += `M${(R() * w).toFixed(0)} ${(176 + R() * 880).toFixed(0)}l-15 46`; return line(s, c, 4); };
+const rain = (c) => { const R = rng(9); let s = ""; for (let i = 0; i < 80; i++) s += `M${(R() * W).toFixed(0)} ${(120 + R() * 900).toFixed(0)}l-15 46`; return line(s, c, 4); };
+const sides = (a, b, colours, lit, off, seed) => blocks(-20, 420, GROUND, a, colours, lit, off, seed) + blocks(1500, 1940, GROUND, b, colours, lit, off, seed + 2);
 const night = ["#22316b", "#2b3c7e", "#1c2a5e"], day = ["#f3f6ff", "#e2eaff", "#ffd9c9", "#d5e3ff"], wet = ["#4c6579", "#567084", "#41586b"], dawn = ["#7a4a7e", "#8f5588", "#6a4176"];
-const stand = (art) => (x, y, s) => at(x, y, s, art);
-
-/** The whole town in a row, low enough to sit behind the board. */
-const row = (w, g, tall, colours, lit, off, seed) => blocks(-30, w + 30, g, tall * (w / 1920 + 0.12), colours, lit, off, seed);
+const birds = (c) => line("M150 566q14 -16 28 0q14 -16 28 0M84 616q11 -13 22 0q11 -13 22 0M1762 640q13 -15 26 0q13 -15 26 0", c, 6);
 
 export const scenes = [
   scene("02-operations-hero", RAW + "02-operations-hero.png", ["#101b4a", "#24357e", "#5a4a94"], "One front door for every emergency", "SARO means one in Bikol", {
-    far: (w, g) => stars(4, 60, "#dfe6ff", w) + circle(w * 0.085, 320, 46, "#fff3cf") + mayon(w * 0.9, g, w * 0.34, g * 0.62, "#1a2760", "#141f50", "#8f9bd0", "#3d4b8f") + row(w, g, 330, night, "#ffd98a", "#17245a", 3),
-    near: [stand(ambulance), stand(firetruck)],
-    close: [90, 0, 1420],
+    far: stars(4, 60, "#dfe6ff") + circle(146, 300, 62, "#fff3cf") + circle(126, 286, 12, "#efdfae") + circle(166, 322, 8, "#efdfae") + mayon(1800, GROUND, 560, 700, "#1a2760", "#141f50", "#8f9bd0", "#3d4b8f") + sides(400, 270, night, "#ffd98a", "#17245a", 3),
+    street: at(140, 1172, 1.06, ambulance) + at(1768, 1172, 0.98, firetruck) + at(690, 1168, 0.98, who("#c98f6a", "#1b1330", "#ff7a3d", { hold: mobile })) + at(800, 1168, 0.98, who("#f2c7a8", "#40302c", "#58b183")) + at(1120, 1168, 0.98, who("#c98f6a", "#1b1330", RED, { hat: helmet("#ffd257"), up: true })) + at(1230, 1168, 0.98, who("#e3ab84", "#2a1f2c", "#4f7bff", { hat: helmet(WHITE) })) + at(132, 640, 0.9, mapPin(RED)) + at(1846, 760, 0.8, mapPin("#ffb020")),
   }),
   scene("03-track-a-report", RAW + "06-track-report.png", ["#8fc4f5", "#bfe0fb", "#e6f4ff"], "Follow your report until it is fixed", "One code, from the first photo to resolved", {
-    ink: NAVY, soft: "#2c3d7d", street: ["#5b678f", "#dfe6f7", "#ffffff"], post: ["#7d8bb5", "#66749f"],
-    far: (w, g) => at(w * 0.09, 330, 0.9, cloud(WHITE)) + circle(w * 0.92, 290, 54, "#ffe08a") + at(w * 0.9, 440, 0.8, cloud(WHITE)) + mayon(w * 0.1, g, w * 0.34, g * 0.5, "#6d9a86", "#5c8876", "#e9f3ee", WHITE) + row(w, g, 230, day, "#8fb6ea", "#c3d3f2", 12),
-    near: [(x, y, s) => at(x, y - 40, s * 0.9, jeep), (x, y, s) => at(x + 10, y - 60, s * 1.5, palm("#3f9a6b", "#2f7f57"))],
-    pops: [[[1146, 460, 426, 172], 1010, 700, 620, "#1f8a5b"]],
-    close: [694, 446, 900],
+    ink: NAVY, soft: "#2c3d7d", ground: ["#5b678f", "#dfe6f7", ""], lit: false, post: ["#7d8bb5", "#66749f"],
+    far: circle(1772, 270, 70, "#ffe08a") + circle(1772, 270, 96, "#ffe08a", 'opacity=".3"') + at(140, 250, 0.9, cloud(WHITE)) + at(1790, 440, 0.8, cloud(WHITE)) + birds("#5d7fb0") + mayon(120, GROUND, 560, 620, "#6d9a86", "#5c8876", "#e9f3ee", WHITE) + sides(230, 330, day, "#8fb6ea", "#c3d3f2", 12) + at(98, GROUND + 6, 1.02, palm("#3f9a6b", "#2f7f57")) + at(1812, GROUND + 6, 1.05, palm("#3f9a6b", "#2f7f57")),
+    street: line("M170 1146H1750", WHITE, 9, 'stroke-dasharray="4 26"') + sign(270, 1148, "Received", "#4a5a94") + sign(730, 1148, "Assigned", "#c77a14") + sign(1190, 1148, "In progress", "#2f62d9") + sign(1650, 1148, "Resolved", "#1f8a5b"),
   }),
   scene("04-report-detail-and-closure", RAW + "09-report-detail-closure.png", ["#3d5569", "#5b788c", "#7d98a8"], "Every report is closed with proof", "Status, photos and a full audit trail", {
-    soft: "#dbe8f0", street: ["#2f6d8f", "#8fc3da", ""], post: ["#3f5668", "#334959"],
-    far: (w, g) => at(w * 0.09, 320, 1.1, cloud("#516b7f")) + at(w * 0.91, 290, 1.15, cloud("#516b7f")) + mayon(w * 0.9, g, w * 0.34, g * 0.55, "#4c6778", "#435c6c", "#a9bdc9", "") + row(w, g, 290, wet, "#ffd98a", "#3a4f61", 21) + rain(w, "#d3e6f066"),
-    near: [(x, y, s) => at(x, y - 10, s * 0.95, boat), (x, y, s) => at(x, y, s, barrier, -3)],
-    pops: [[[1128, 356, 446, 330], 1040, 440, 620]],
-    close: [918, 338, 682],
+    soft: "#dbe8f0", ground: ["#2f6d8f", "#8fc3da", ""], post: ["#3f5668", "#334959"],
+    far: at(130, 260, 1.05, cloud("#516b7f")) + at(1786, 230, 1.1, cloud("#516b7f")) + mayon(1800, GROUND, 560, 600, "#4c6778", "#435c6c", "#a9bdc9", "") + sides(330, 320, wet, "#ffd98a", "#3a4f61", 21) + rain("#d3e6f066"),
+    street: line("M280 1176q40 -18 80 0t80 0t80 0t80 0M900 1186q40 -18 80 0t80 0t80 0M1360 1172q40 -18 80 0t80 0t80 0t80 0", "#8fc3da", 6) + at(142, 1158, 1.0, boat) + at(1790, 1150, 1.05, barrier, -3) + at(700, 1166, 0.62, boat) + at(1210, 1172, 0.8, cone) + at(1300, 1172, 0.8, cone),
   }),
   {
     shot: "05-mobile-app",
-    ...(() => {
-      const sky = (g, h) => `<div style="position:absolute;inset:0;background:linear-gradient(#0f1a48 12%,#1f3079 60%,#40489a ${(g / h) * 100}%)"></div>`;
-      const far = (w, g) => stars(8, 70, "#dfe6ff", w) + circle(w * 0.915, 270, 46, "#fff3cf") + mayon(w / 2, g, w * 0.62, g * 0.62, "#1b2963", "#152154", "#8f9bd0", "#3d4b8f") + row(w, g, 260, night, "#ffd98a", "#17245a", 33);
-      const label = (s, x, y, c, w, k = 1) => rect(x - w / 2, y, w, 62 * k, c, 10, 'stroke="#fff" stroke-width="5"') + `<text x="${x}" y="${y + 43 * k}" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="${34 * k}" fill="#fff">${s}</text>`;
-      const [sos, report, ask] = ["03-resident-home-sos.png", "04-describe-a-hazard.png", "07-ai-assistant.png"].map((n) => RAW + n);
-      const dark = { edge: "#0b1230" };
-      const night3 = ["#26305c", "#4a5688", "#ffd257"];
-      return {
-        wide:
-          sky(1066, H) + svg(far(W, 1066) + road(W, 1066, 150, ...night3)) +
-          phone(sos, 432, 222, 344, 2.2, dark) + phone(report, 786, 206, 356, 2.2, dark) + phone(ask, 1152, 222, 344, 2.2, dark) +
-          svg(at(180, 1140, 1, ambulance) + at(1740, 1140, 1, firetruck) + label("Emergency SOS", 604, 1020, RED, 300) + label("Report a hazard", 964, 1020, "#2f62d9", 306) + label("Ask the assistant", 1324, 1020, "#1f8a5b", 330) +
-            `<text x="960" y="102" text-anchor="middle" style="${TYPE}" font-size="76" letter-spacing="-1.5" fill="#fff">Help is one tap away</text><text x="960" y="156" text-anchor="middle" font-size="37" font-weight="500" fill="#cfd9ff">The resident app, for the moment it matters</text>`),
-        card:
-          sky(724, CH) + svg(far(CW, 724) + road(CW, 724, 90, ...night3, 0.7), "", CW, CH) +
-          phone(sos, 160, 152, 288, 2.2, dark) + phone(report, 496, 134, 288, 2.2, dark) + phone(ask, 832, 152, 288, 2.2, dark) +
-          cardTitle("Help is one tap away", `${TYPE};font-size:54px;letter-spacing:-1.2px;color:#fff`, 22, 84),
-      };
-    })(),
+    html:
+      wash(["#0f1a48", "#1f3079", "#40489a"]) +
+      svg(stars(8, 70, "#dfe6ff") + circle(1780, 300, 62, "#fff3cf") + circle(1760, 286, 12, "#efdfae") + mayon(960, GROUND, 1150, 880, "#1b2963", "#152154", "#8f9bd0", "") + blocks(-20, 1940, GROUND, 300, night, "#ffd98a", "#17245a", 33) + road("#26305c", "#4a5688", "#ffd257")) +
+      [["03-resident-home-sos.png", 340, 196], ["04-describe-a-hazard.png", 768, 172], ["07-ai-assistant.png", 1196, 196]].map(([n, x, y]) => phone(RAW + n, x, y, 384, 2.222, { edge: "#0b1230" })).join("") +
+      svg(at(140, 1172, 1.06, ambulance) + at(1780, 1172, 0.96, firetruck) + sign(532, 1068, "Emergency SOS", RED) + sign(960, 1050, "Report a hazard", "#2f62d9") + sign(1388, 1068, "Ask the assistant", "#1f8a5b") + at(140, 640, 0.9, mapPin(RED)) + at(1790, 700, 0.9, mapPin("#ffb020"))) + title("Help is one tap away", "The resident app, for the moment it matters", TYPE, WHITE, "#cfd9ff", 8),
   },
   scene("06-ai-report-synthesis", RAW + "10-ai-report-synthesis.png", ["#3f2f6b", "#a4628f", "#ffb38a"], "AI turns reports into next steps", "What happened, the likely cause and what to send", {
-    soft: "#f4d9ee", street: ["#4a3a63", "#8f6f9c", "#ffd257"], post: ["#5c4478", "#4b3765"],
-    far: (w, g) => circle(w * 0.09, g * 0.5, 84, "#ffe0a3") + mayon(w * 0.9, g, w * 0.34, g * 0.6, "#6b4279", "#5c376b", "#f3cfe0", "#c98aa8") + row(w, g, 270, dawn, "#ffe0a3", "#56356a", 41),
-    near: [(x, y, s) => at(x - 10, y, s, digger), (x, y, s) => at(x, y - 44, s * 0.9, jeep)],
-    pops: [[[58, 164, 1010, 286], 400, 560, 1120, "#2f62d9"]],
-    close: [48, 100, 990],
+    soft: "#f4d9ee", ground: ["#4a3a63", "#8f6f9c", "#ffd257"], post: ["#5c4478", "#4b3765"],
+    far: circle(150, 690, 104, "#ffe0a3") + circle(150, 690, 140, "#ffe0a3", 'opacity=".25"') + at(1790, 300, 0.9, cloud("#b87aa3")) + mayon(1800, GROUND, 560, 660, "#6b4279", "#5c376b", "#f3cfe0", "#c98aa8") + sides(250, 250, dawn, "#ffe0a3", "#56356a", 41) + birds("#5a3a68"),
+    street: at(116, 1174, 1.0, digger) + at(1776, 1128, 0.86, jeep) + at(330, 1176, 0.8, cone) + at(1590, 1176, 0.8, cone) + at(720, 1168, 0.98, who("#c98f6a", "#1b1330", "#ff7a3d", { hat: helmet("#ffd257") })) + at(830, 1168, 0.98, who("#e3ab84", "#2a1f2c", "#ffb020", { hat: helmet(WHITE), up: true })) + at(1140, 1168, 0.98, who("#f2c7a8", "#40302c", "#4f7bff", { hold: mobile })),
   }),
 ];
