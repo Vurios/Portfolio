@@ -75,7 +75,7 @@ var DECKS = (function () {
       "idea--moon",
       '<circle cx="16" cy="17" r="10" fill="#3f8fe0"/><path d="M9 14c4-5 9 0 13-3M8 21c5-2 8 2 14 0" stroke="#7fd08a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
         '<path d="M58 84L90 84L90 50" fill="none" stroke="#f3f1ff" stroke-width="5" stroke-linejoin="round"/><path d="M58 84L90 50" stroke="#c9d2ff" stroke-width="2" opacity=".5"/>' +
-        '<path class="beam" pathLength="100" d="M24 24L68 82L88 66L30 18"/>',
+        '<path class="beam" d="M24 24L68 82L88 66L30 18"/><circle class="pulse" cx="24" cy="24" r="4"/>',
       "Little mirrors",
       "A laser goes up and comes straight back."
     ) +
@@ -167,7 +167,7 @@ var DECKS = (function () {
       var w = 9 + c[0].length * 2.35;
       return E(c[1], c[2], w, 8.4, "sr-call" + (c[0] === "SOS" ? " is-sos" : ""), "<i></i>" + c[0], { d: i * 0.55, css: "--tx:" + (80 - c[1] - w / 2) + ";--ty:" + (44 - c[2]) });
     }).join("") +
-    E(62, 10, 36, 45, "sr-door in-pop", svg(80, 100, '<path d="M24 0H80V100H56V60a16 16 0 0 0-32 0V100H0V24z" fill="#fff"/><path class="sr-open" d="M24 100V60a16 16 0 0 1 32 0V100z"/>'), { d: 0.1 }) +
+    E(62, 10, 36, 45, "sr-door in-pop", svg(80, 100, '<path d="M24 0H80V100H56V60a16 16 0 0 0-32 0V100H0V24z" fill="#fff"/><path fill="#ff5a45" d="M24 100V60a16 16 0 0 1 32 0V100z"/><path class="sr-open" d="M24 100V60a16 16 0 0 1 32 0V100z"/>'), { d: 0.1 }) +
     T(0, 57, 160, 18, "sr-h center in-up", "SARO", { d: 0.35 }) +
     T(0, 78, 160, 6, "sr-p center in-up", 'It means <b>one</b> in Bikol.', { d: 0.55 }) +
     T(0, 87.5, 160, 4.3, "sr-p sr-dim center in-up", "One front door for every emergency report in Legazpi City.", { d: 0.75 }) +
@@ -185,7 +185,7 @@ var DECKS = (function () {
     E(8, 43, 24, 53.6, "sr-phone in-rise", pic(SR, "form"), { d: 0.6 }) +
     E(39, 47, 42, 28.1, "sr-card in-rise", pic(SR, "pin"), { d: 1.3 }) +
     E(39, 78.5, 42, 12, "sr-note in-up", "Goes to the right office by itself", { d: 1.5 }) +
-    E(87, 47, 26, 43.5, "sr-team in-rise", svg(60, 100, '<path d="M0 84h60" stroke="#c5cfe8" stroke-width="3"/><g class="drive"><rect x="4" y="50" width="34" height="26" rx="3" fill="#fff" stroke="#16245c" stroke-width="3"/><path d="M38 58h10l8 9v9H38z" fill="#fff" stroke="#16245c" stroke-width="3" stroke-linejoin="round"/><path d="M41 61h6l5 6H41z" fill="#9fc4ff"/><path d="M21 56v14M14 63h14" stroke="#e0241b" stroke-width="5"/><rect class="blink" x="16" y="44" width="9" height="6" rx="1" fill="#e0241b"/><circle cx="15" cy="78" r="6" fill="#16245c"/><circle cx="46" cy="78" r="6" fill="#16245c"/></g>') + "<b>Crew on the way</b>", { d: 2 }) +
+    E(87, 47, 26, 43.5, "sr-team in-rise", svg(60, 100, '<path d="M0 84h60" stroke="#c5cfe8" stroke-width="3"/><g class="drive"><rect x="4" y="50" width="34" height="26" rx="3" fill="#fff" stroke="#16245c" stroke-width="3"/><path d="M38 58h10l8 9v9H38z" fill="#fff" stroke="#16245c" stroke-width="3" stroke-linejoin="round"/><path d="M41 61h6l5 6H41z" fill="#9fc4ff"/><path d="M21 56v14M14 63h14" stroke="#e0241b" stroke-width="5"/><rect x="16" y="44" width="9" height="6" rx="1" fill="#e0241b"/><rect class="blink" x="16" y="44" width="9" height="6" rx="1" fill="#4f7bff"/><circle cx="15" cy="78" r="6" fill="#16245c"/><circle cx="46" cy="78" r="6" fill="#16245c"/></g>') + "<b>Crew on the way</b>", { d: 2 }) +
     E(118, 47, 36, 14.6, "sr-card in-rise", pic(SR, "fixed"), { d: 2.7 }) +
     E(121, 65, 30, 21, "sr-done in-stamp", "Resolved", { d: 3.1, r: -8 }) +
     "</div>";
@@ -215,15 +215,27 @@ var DECKS = (function () {
   var AR = "argusph";
   var shield =
     '<defs><linearGradient id="dk-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#d9ab3c"/><stop offset="1" stop-color="#a87820"/></linearGradient></defs>' +
-    '<path d="M50 2L92 17V54C92 80 74 98 50 110 26 98 8 80 8 54V17z" fill="url(#dk-gold)"/><path d="M50 10L84 22V54C84 75 70 90 50 101z" fill="#000" opacity=".1"/><path class="bolt" d="M56 22L28 62H47L42 90 72 48H52z" fill="#0b1d3e"/>';
+    '<path d="M50 2L92 17V54C92 80 74 98 50 110 26 98 8 80 8 54V17z" fill="url(#dk-gold)"/><path d="M50 10L84 22V54C84 75 70 90 50 101z" fill="#000" opacity=".1"/><path d="M56 22L28 62H47L42 90 72 48H52z" fill="#0b1d3e"/><path class="bolt" d="M56 22L28 62H47L42 90 72 48H52z" fill="#fff"/>';
   function town() {
     // a city seen from above: blocks between streets, some rooms still lit
+    // (the lit windows sit in three groups, so three things blink, not fifty)
     var s = "";
+    var lit = ["", "", ""];
+    function pane(x, y, k) {
+      lit[k % 3] += '<rect x="' + x + '" y="' + y + '" width="4" height="5"/>';
+    }
     for (var r = 0; r < 6; r++)
       for (var c = 0; c < 10; c++) {
         var k = (r * 7 + c * 5) % 11;
-        s += '<g transform="translate(' + (c * 34 + 4) + " " + (r * 36 + 4) + ')"><rect width="26" height="28" rx="2"/>' + (k % 3 ? '<rect class="lit" style="--n:' + k + '" x="' + (4 + (k % 4) * 5) + '" y="' + (5 + (k % 3) * 7) + '" width="4" height="5"/>' : "") + (k % 4 === 1 ? '<rect class="lit" style="--n:' + (k + 3) + '" x="16" y="18" width="4" height="5"/>' : "") + "</g>";
+        var x = c * 34 + 4;
+        var y = r * 36 + 4;
+        s += '<rect x="' + x + '" y="' + y + '" width="26" height="28" rx="2"/>';
+        if (k % 3) pane(x + 4 + (k % 4) * 5, y + 5 + (k % 3) * 7, k + r);
+        if (k % 4 === 1) pane(x + 16, y + 18, c);
       }
+    lit.forEach(function (g, i) {
+      s += '<g class="lit" style="--n:' + i + '">' + g + "</g>";
+    });
     return '<svg class="ar-town" viewBox="0 0 340 216" preserveAspectRatio="xMidYMid slice">' + s + "</svg>";
   }
   var arTitle =
@@ -251,7 +263,7 @@ var DECKS = (function () {
     monitor(118, 46.5, 35, 21.5, 1.3, '<div class="ar-roster"><i></i><i></i><i></i><i></i><i></i><i></i></div>', "Officer roster") +
     E(-60, 73, 280, 6, "ar-desk", "") +
     E(58, 79, 44, 10, "ar-keys in-up", times(24, function (i) {
-      return '<i style="--n:' + ((i * 7) % 24) + '"></i>';
+      return i % 4 === 1 ? '<i class="hit" style="--n:' + ((i * 7) % 24) + '"></i>' : "<i></i>";
     }), { d: 1.1 }) +
     E(20, 81, 26, 7, "ar-lights in-up", "<i></i><i></i><i></i><i></i>", { d: 1.2 }) +
     E(114, 81, 26, 7, "ar-lights in-up", "<i></i><i></i><i></i><i></i>", { d: 1.3 }) +
@@ -329,7 +341,7 @@ var DECKS = (function () {
     "library-assistant": [lbTitle, lbScan, lbReport]
   };
 
-  /* The faces the slides are set in load with the first slide, not the page.
+  /* The faces the slides are set in load with the first slide that is built.
      ready() calls back once they are in, or after a second and a half. */
   var FACES = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fraunces:opsz,wght@9..144,500..800&family=Instrument+Serif:ital@1&display=swap";
   var SETS = ["700 1em Fraunces", "700 1em 'Bricolage Grotesque'", "italic 1em 'Instrument Serif'", "800 1em Archivo"];
@@ -370,14 +382,16 @@ var DECKS = (function () {
       if (!window.CSS || !CSS.supports("container-type", "size")) return false; // the still, then
       return !!(ALL[it.deck] && ALL[it.deck][it.n - 1]);
     },
-    /** A live slide, not yet playing: add .is-on to play it. */
-    make: function (it) {
+    /** A live slide, not yet playing: add .is-on to play it. A lazy one
+        fetches its pictures only as it nears the screen. */
+    make: function (it, lazy) {
       loadFaces();
       var node = document.createElement("div");
       node.className = "deck deck--" + it.deck + " deck--" + it.n;
       node.setAttribute("role", "img");
       node.setAttribute("aria-label", it.alt || "");
-      node.innerHTML = ALL[it.deck][it.n - 1];
+      var html = ALL[it.deck][it.n - 1];
+      node.innerHTML = lazy ? html.replace(/<img /g, '<img loading="lazy" ') : html;
       return node;
     }
   };

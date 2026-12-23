@@ -113,7 +113,12 @@ In `js/images.js` one is `{ type: "slide", deck: "saro", n: 1, src: ... }`.
 After changing a slide, run `node tools/deck-stills.mjs` (or `saro:1` for one)
 and then `python -I tools/thumbs.py`. The type the slides are set in
 (Fraunces, Bricolage Grotesque, Instrument Serif, Archivo) loads with the
-first slide, not with the page.
+first slide, once the page is idle.
+
+To keep scrolling smooth, slides are built while the page is idle and start
+once the scroll settles, and anything that loops moves only `transform`
+(or `translate`, `rotate`, `scale`) and `opacity`, which the browser can
+animate without redrawing the page. Keep to that when adding a loop.
 
 The older title cards are no longer in the galleries and are not deployed;
 they stay in the folders with the tool that makes them. Those of DevTayo,

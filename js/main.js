@@ -429,6 +429,36 @@
     deck.classList.remove("is-on");
   }
 
+  // Drawing a slide is kept out of the way of scrolling: slides are built
+  // while the page is idle, and one starts once the scroll has settled
+  function whenIdle(f) {
+    if (window.requestIdleCallback) window.requestIdleCallback(f, { timeout: 2500 });
+    else window.setTimeout(f, 300);
+  }
+  var lastScroll = 0;
+  window.addEventListener(
+    "scroll",
+    function () {
+      lastScroll = performance.now();
+    },
+    { passive: true }
+  );
+  function whenSettled(f) {
+    var since = performance.now();
+    (function look() {
+      var now = performance.now();
+      if (now - lastScroll > 120 || now - since > 1600) f();
+      else window.setTimeout(look, 60);
+    })();
+  }
+  var drawQueue = []; // the first slide of every project, drawn one at a time
+  function drawNext() {
+    var f = drawQueue.shift();
+    if (!f) return;
+    f();
+    whenIdle(drawNext);
+  }
+
   function buildCarousel(host, item) {
     var initials = host.getAttribute("data-initials") || "";
     var altBase = host.getAttribute("data-alt") || "Image";
@@ -556,9 +586,9 @@
     var decks = {};
     var seen = false; // the card has come into view
     var shown = -1;
-    function deckAt(n) {
+    function deckAt(n, lazy) {
       if (!decks[n]) {
-        decks[n] = DECKS.make(loaded[n]);
+        decks[n] = DECKS.make(loaded[n], lazy);
         slides[n].appendChild(decks[n]);
       }
       return decks[n];
@@ -581,29 +611,33 @@
       }
       play(deck);
       var after = index + 1;
-      if (after < loaded.length && isLive(loaded[after])) deckAt(after);
+      if (after < loaded.length && isLive(loaded[after])) {
+        window.setTimeout(function () {
+          whenIdle(function () {
+            deckAt(after);
+          });
+        }, 1200);
+      }
     }
     if (loaded.some(isLive)) {
       if (!isLive(loaded[0]) || !("IntersectionObserver" in window)) seen = true;
       else {
-        // drawn a little before it is needed, played once it is seen
-        var early = new IntersectionObserver(
-          function (entries) {
-            if (!entries[entries.length - 1].isIntersecting) return;
-            early.disconnect();
-            deckAt(0);
-          },
-          { rootMargin: "600px 0px" }
-        );
-        early.observe(host);
+        var inView = false;
+        drawQueue.push(function () {
+          deckAt(0, true);
+        });
         new IntersectionObserver(
           function (entries) {
             var e = entries[entries.length - 1];
-            if (e.intersectionRatio > 0.3 && !seen) {
+            var was = inView;
+            inView = e.intersectionRatio > 0.3;
+            for (var k in decks) decks[k].classList.toggle("is-away", !e.isIntersecting);
+            if (!inView || was || seen) return;
+            whenSettled(function () {
+              if (!inView || seen) return;
               seen = true;
               stageDecks();
-            }
-            for (var k in decks) decks[k].classList.toggle("is-away", !e.isIntersecting);
+            });
           },
           { threshold: [0, 0.35] }
         ).observe(host);
@@ -806,6 +840,13 @@
     var key = hosts[h].getAttribute("data-carousel").split(":");
     var group = (typeof IMAGES === "object" && IMAGES[key[0]]) || {};
     buildCarousel(hosts[h], group[key[1]]);
+  }
+  if (drawQueue.length) {
+    if (document.readyState === "complete") whenIdle(drawNext);
+    else
+      window.addEventListener("load", function () {
+        whenIdle(drawNext);
+      });
   }
 
   /* One film at a time: starting one pauses any other */
