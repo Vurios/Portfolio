@@ -92,23 +92,30 @@ the moment, then the details.
 
 **Framed screenshots.** No project picture is shown bare. Each real
 screenshot sits, large, in a still scene drawn for it, with a title that says
-in a few words what you are looking at. Every project has a world of its own:
+in a few words what you are looking at. The part worth reading is blown up on
+top of it, from the same screenshot. Every project has a world of its own:
 
-| Project | The scene |
-|---|---|
-| Pieces of Home | a cut-paper shadow box, with the chapter's machine standing in front |
-| DevTayo | a design canvas: a selected browser window, teammates' cursors, die-cut stickers |
-| SARO | a billboard over the city at the foot of Mayon; the weather follows the subject |
-| ARGUSPH | a case file on the duty desk, with numbered evidence markers and their key |
-| Library system | a catalogue card drawn from its drawer, with a real Dewey number |
+| Project | The scene | How a detail is blown up |
+|---|---|---|
+| Pieces of Home | a cut-paper shadow box, the chapter's machine in front | the game fills the box |
+| DevTayo | a design canvas with die-cut stickers | pulled out and selected, a teammate's cursor on it |
+| SARO | a billboard over the city at the foot of Mayon; the weather follows the subject | on a sign with a map pin |
+| ARGUSPH | a case file on the duty desk | an evidence photo clipped on, with numbered markers |
+| Library system | a catalogue card drawn from its drawer, with a real Dewey number | taped on, or under a reading glass |
 
-The scenes are code: `tools/frames/<project>.mjs`, drawn on a 1920 x 1200
-page with the shapes in `kit.mjs`. `node tools/frames/render.mjs saro/03` saves
-one picture, no argument saves all of them, to the project's `framed/` folder.
-Run `python -I tools/thumbs.py` after. Keep the top and bottom 40 px of a scene
-one flat colour: on a wide card the frame is taller than the picture, and it
-carries on in those colours (`whole: true` in `js/images.js`). Phone scenes use
-the full-size captures in `_originals/`.
+Each scene is drawn twice, so it can be read without opening it:
+
+- **wide**, 1920 x 1200: the whole screen. The card gives it its full width.
+- **tall**, 1080 x 1080 (`<shot>-tall.webp`, `tall` in `js/images.js`): a
+  close-up, for cards on a phone, where a whole screen would be too small.
+
+The scenes are code: `tools/frames/<project>.mjs`, with the shapes in
+`kit.mjs`. A detail or a close-up is a box in the screenshot's own 1600 x 1000
+coordinates. `node tools/frames/render.mjs saro/03` saves one scene, no
+argument saves all of them, to the project's `framed/` folder. Run
+`python -I tools/thumbs.py` after. Framed pictures are never cropped
+(`whole: true`). Phone scenes, and SARO's screens, use the full-size captures
+in `_originals/`.
 
 The plain screenshots stay beside them (`raw` in `js/images.js`), and the
 lightbox has a "Screenshot only" button that shows them larger.

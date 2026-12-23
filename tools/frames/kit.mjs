@@ -1,7 +1,13 @@
 // The drawing kit for the framed screenshots: a seeded wobble for cut paper,
 // a few shapes every scene uses, and the page each scene is drawn on.
+//
+// Every scene is drawn twice. The wide one shows the whole screen, with a
+// detail or two blown up beside it, for the cards on a computer and for the
+// viewer. The tall one is a square close-up of the part that matters, for the
+// cards on a phone, where a whole screen would be too small to read.
 export const W = 1920;
 export const H = 1200;
+export const T = 1080; // the tall picture's side
 
 /** A small seeded random, so a scene is the same every time it is drawn. */
 export function rng(seed) {
@@ -73,7 +79,15 @@ export const shadow = (dy, blur, alpha, dx = 0, colour = "0,0,0") => `style="fil
 
 /** One picture on the page, by its own box. */
 export const pic = (src, x, y, w, h, css = "") => `<img src="${src}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;object-fit:cover;${css}" alt="">`;
-export const svg = (inner, css = "") => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;inset:0;${css}">${inner}</svg>`;
+export const svg = (inner, css = "", w = W, h = H) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="position:absolute;inset:0;${css}">${inner}</svg>`;
+/** Part of a screenshot, by the screenshot's own 1600 x 1000 coordinates,
+    drawn w wide at (x, y). Returns its box; `css` styles it. */
+export function crop(src, [rx, ry, rw, rh], x, y, w, css = "") {
+  const k = w / rw;
+  return `<div style="position:absolute;left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(rh * k)}px;background:url(${src}) ${f(-rx * k)}px ${f(-ry * k)}px/${f(1600 * k)}px ${f(1000 * k)}px no-repeat;${css}"></div>`;
+}
+/** A title over a tall picture, on as many lines as it needs. */
+export const headline = (html, css) => `<div style="position:absolute;left:40px;top:34px;width:${T - 80}px;height:176px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;${css}"><span>${html}</span></div>`;
 export const box = (x, y, w, h, css, inner = "") => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}">${inner}</div>`;
 
 /** A phone round a tall screenshot: x, y, w are the whole phone's. */
@@ -83,16 +97,19 @@ export function phone(src, x, y, w, ratio, { edge = "#10131c", turn = 0, shade =
   return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:${b}px;border-radius:${w * 0.12}px;background:${edge};box-shadow:${shade};transform:rotate(${turn}deg);${css}"><img src="${src}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:${w * 0.095}px" alt=""></div>`;
 }
 
-/** A browser window round a screenshot: x, y, w are the picture's. */
-export function win(src, x, y, w, h, { bar = "#fff", dots = ["#e0665a", "#e8b04b", "#5aa874"], r = 18, shade = "0 30px 50px rgba(0,0,0,.28)", url = "" } = {}) {
-  const t = 40;
-  return `<div style="position:absolute;left:${x}px;top:${y - t}px;width:${w}px;height:${h + t}px;border-radius:${r}px;background:${bar};box-shadow:${shade};overflow:hidden"><div style="height:${t}px;display:flex;align-items:center;gap:11px;padding-left:22px">${dots.map((c) => `<i style="width:15px;height:15px;border-radius:50%;background:${c}"></i>`).join("")}${url ? `<b style="margin:0 auto;padding:3px 60px 5px;transform:translateX(-35px);border-radius:14px;background:#eceff7;color:#3f4965;font-size:21px;line-height:1.15">${url}</b>` : ""}</div><img src="${src}" style="display:block;width:100%;height:${h}px;object-fit:cover;object-position:50% 0" alt=""></div>`;
+/** A browser window round part of a screenshot: x, y, w are the picture's. */
+export function win(src, view, x, y, w, { url = "", shade = "0 30px 50px rgba(0,0,0,.28)", r = 18, t = 44 } = {}) {
+  const h = (view[3] * w) / view[2];
+  return (
+    `<div style="position:absolute;left:${x}px;top:${y - t}px;width:${w}px;height:${h + t}px;border-radius:${r}px;background:#fff;box-shadow:${shade};overflow:hidden"><div style="height:${t}px;display:flex;align-items:center;gap:11px;padding-left:22px">${["#e0665a", "#e8b04b", "#5aa874"].map((c) => `<i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>`).join("")}${url ? `<b style="margin:0 auto;padding:4px 60px 6px;transform:translateX(-35px);border-radius:14px;background:#eceff7;color:#3f4965;font-size:23px;line-height:1.15">${url}</b>` : ""}</div>` +
+    crop(src, view, 0, t, w) + "</div>"
+  );
 }
 
 /** Paper grain over everything, fading out at the top and bottom edges so a
     taller frame can carry on in the edge's own colour. */
-export const grain = (alpha = 0.1, freq = 0.7) =>
-  `<svg width="${W}" height="${H}" style="position:absolute;inset:0;mix-blend-mode:multiply;opacity:${alpha};-webkit-mask:linear-gradient(transparent 1%,#000 8% 92%,transparent 99%)"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 -.25"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>`;
+export const grain = (alpha = 0.1, freq = 0.7, w = W, h = H) =>
+  `<svg width="${w}" height="${h}" style="position:absolute;inset:0;mix-blend-mode:multiply;opacity:${alpha};-webkit-mask:linear-gradient(transparent 1%,#000 8% 92%,transparent 99%)"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 -.25"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>`;
 
 /** A jeepney, its wheels on y = 61. */
 export const jeep = path("M-150 30V-34L-122 -78H78L104 -34L148 -22V30Z", "#e0483a") + rect(-150, -4, 298, 14, "#ffc14d") + path("M84 -70L98 -36H66V-70Z", "#cdeefb") + [-112, -66, -20, 26].map((x) => rect(x - 16, -66, 34, 32, "#cdeefb", 5)).join("") + rect(-118, -92, 176, 14, "#28304a", 7) + rect(106, -14, 44, 28, "#dfe3ef", 6) + circle(134, 0, 9, "#ffc14d") + circle(-88, 34, 27, "#28304a") + circle(-88, 34, 11, "#c9cfe0") + circle(82, 34, 27, "#28304a") + circle(82, 34, 11, "#c9cfe0") + `<text x="-20" y="26" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="21" letter-spacing="1" fill="#fff">LEGAZPI</text>`;

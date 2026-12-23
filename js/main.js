@@ -345,8 +345,16 @@
       caption: e.caption || "",
       chip: e.chip !== false,
       whole: e.whole === true,
-      raw: e.raw || ""
+      raw: e.raw || "",
+      tall: e.tall || ""
     };
+  }
+
+  /* On a phone a card shows the close-up of a screen: a whole one would be
+     too small to read there. The viewer always has the whole one. */
+  var narrow = window.matchMedia("(max-width: 640px)");
+  function cardFile(it) {
+    return it.type === "film" ? it.poster : narrow.matches && it.tall ? it.tall : it.src;
   }
 
   /* The bands around a contained picture take the picture's own edge
@@ -443,7 +451,7 @@
     loaded.forEach(function (it, n) {
       var slide = el("div", "carousel__slide", { role: "group", "aria-roledescription": "slide" });
       slide.setAttribute("aria-label", n + 1 + " of " + loaded.length);
-      var file = it.type === "film" ? it.poster : it.src;
+      var file = cardFile(it);
       var attrs = {
         alt: it.alt,
         loading: "lazy",
@@ -455,13 +463,14 @@
       attrs[n < 2 ? "src" : "data-src"] = file;
       if (it.w && it.h) {
         attrs.width = it.w;
-        attrs.height = it.h;
+        attrs.height = file === it.tall ? it.w : it.h;
       }
       var img = el("img", null, attrs);
       if (it.pos) img.style.objectPosition = it.pos; // keep the key line inside the crop
       if (it.whole) img.setAttribute("data-whole", "");
       // The bands around the contained picture take its own edge colours
       img.addEventListener("load", function () {
+        img.__edges = null;
         paintEdges(slide, img);
       });
       img.addEventListener("error", function () {
@@ -492,6 +501,15 @@
       if (img.complete && img.naturalWidth) paintEdges(slide, img);
     });
     if (edgeWatch) edgeWatch.observe(host);
+    // A turned phone or a resized window can change which picture fits
+    if (narrow.addEventListener) {
+      narrow.addEventListener("change", function () {
+        slides.forEach(function (slide, n) {
+          var img = slide.querySelector("img");
+          if (img && loaded[n].tall) img.setAttribute(img.hasAttribute("data-src") ? "data-src" : "src", cardFile(loaded[n]));
+        });
+      });
+    }
 
     function startFilm(slide, it) {
       var v = slide.querySelector("video");

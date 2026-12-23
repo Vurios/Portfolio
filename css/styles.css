@@ -1057,6 +1057,13 @@ a.ext:hover::after {
   pointer-events: none;
   transition: opacity 600ms ease;
 }
+/* on a phone the light reaches past the screen: cut it there, or the whole
+   page (and the picture viewer with it) grows as wide as the light */
+@media (max-width: 640px) {
+  .main {
+    overflow-x: clip;
+  }
+}
 .tv.is-off .tv__glow {
   opacity: 0;
 }
@@ -2424,9 +2431,10 @@ body.is-lightboxed {
 }
 
 /* --------------------------------------------------------------------------
-   Projects: one channel each. The frame keeps the screenshots' own 16:10
-   shape, so they fill it edge to edge, and every picture sits under it as
-   a thumbnail. At wide widths the picture always takes the wider column.
+   Projects: one channel each. The picture takes the whole width of the card,
+   so a screenshot can be read without opening it, with every other picture
+   under it as a thumbnail. On a phone the frame is square and shows a
+   close-up instead (js/images.js, "tall").
    -------------------------------------------------------------------------- */
 .projects {
   container: projects / inline-size;
@@ -2560,41 +2568,41 @@ body.is-lightboxed {
   gap: 0.6rem;
   margin-top: 0.4rem;
 }
-/* Side by side once the card is wide enough for a short text column: half
-   and half at first, with the thumbnails in a grid that fills the column;
-   wider, the picture takes 55% and the thumbnails share one scrolling row */
-@container projects (min-width: 840px) {
-  .project {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
-  .project .carousel-col {
-    border-right: 2px solid rgb(var(--gray-200));
-  }
-  .project:nth-child(even) .carousel-col {
-    order: 2;
-    border-right: 0;
-    border-left: 2px solid rgb(var(--gray-200));
-  }
-  .project__body {
-    padding: 1.25rem 1.5rem 1.35rem;
-    gap: 0.5rem;
-  }
-  .project__tagline {
-    font-size: 15px;
-  }
-  .project__desc {
-    font-size: 14.5px;
-    line-height: 1.58;
+.project__about,
+.project__facts {
+  display: contents;
+}
+@media (max-width: 640px) {
+  .project .carousel {
+    aspect-ratio: 1;
   }
 }
-@container projects (min-width: 980px) {
-  .project {
-    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+/* Wide enough: what it is on the left, what it is made of on the right */
+@container projects (min-width: 760px) {
+  .project .carousel-col {
+    border-bottom: 2px solid rgb(var(--gray-200));
   }
-  .project:nth-child(even) {
-    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  .project__body {
+    display: grid;
+    grid-template-columns: minmax(0, 13fr) minmax(0, 9fr);
+    column-gap: 2.25rem;
+    padding: 1.35rem 1.6rem 1.6rem;
+  }
+  .project__about,
+  .project__facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .project__facts {
+    justify-content: center;
+    gap: 0.9rem;
+    padding-left: 2.25rem;
+    border-left: 2px dashed rgb(var(--gray-200));
+  }
+  .project__name {
+    font-size: 26px;
   }
 }
 

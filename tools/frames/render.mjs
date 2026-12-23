@@ -5,10 +5,10 @@
 //   node tools/frames/render.mjs saro               one project
 //   node tools/frames/render.mjs saro/03-track      one picture (a prefix does)
 //
-// Each project file here lists its scenes as { shot, html }, drawn on a
-// 1920 x 1200 page. Headless Chrome photographs the page and the result goes
-// to assets/images/projects/<project>/framed/<shot>.webp. Run
-// tools/thumbs.py after. Needs Chrome, and Python with Pillow for the WebP;
+// Each project file here lists its scenes as { shot, wide, tall }, drawn on a
+// 1920 x 1200 page and on a 1080 x 1080 one. Headless Chrome photographs both
+// and the results go to assets/images/projects/<project>/framed/, as
+// <shot>.webp and <shot>-tall.webp (the phone's). Run tools/thumbs.py after. Needs Chrome, and Python with Pillow for the WebP;
 // CHROME can name the browser.
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { H, W } from "./kit.mjs";
+import { H, T, W } from "./kit.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -48,23 +48,23 @@ const jobs = [];
 for (const project of PROJECTS) {
   if (want.length && !want.some((a) => a.split("/")[0] === project)) continue;
   const { scenes } = await import(pathToFileURL(join(ROOT, "tools/frames", project + ".mjs")).href);
-  for (const s of scenes) if (!want.length || want.some((a) => `${project}/${s.shot}`.startsWith(a))) jobs.push({ project, ...s });
+  for (const s of scenes) if (!want.length || want.some((a) => `${project}/${s.shot}`.startsWith(a))) jobs.push({ project, name: s.shot, html: s.wide, w: W, h: H }, { project, name: s.shot + "-tall", html: s.tall, w: T, h: T });
 }
 
 const run = promisify(execFile);
 const tmp = mkdtempSync(join(tmpdir(), "frames-"));
 writeFileSync(join(tmp, "fonts.css"), await embed(FONTS));
 
-async function shoot({ project, shot, html }) {
+async function shoot({ project, name: shot, html, w, h }) {
   const name = `${project}-${shot}`;
   const page = join(tmp, name + ".html");
   const png = join(tmp, name + ".png");
   writeFileSync(
     page,
     `<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><base href="${pathToFileURL(ROOT + "/").href}">
-<style>*{box-sizing:border-box;margin:0}body{position:relative;width:${W}px;height:${H}px;overflow:hidden;font-family:"Atkinson Hyperlegible Next",sans-serif}svg{overflow:visible;display:block}</style>${html}`
+<style>*{box-sizing:border-box;margin:0}body{position:relative;width:${w}px;height:${h}px;overflow:hidden;font-family:"Atkinson Hyperlegible Next",sans-serif}svg{overflow:visible;display:block}</style>${html}`
   );
-  await run(CHROME, ["--headless=new", `--user-data-dir=${join(tmp, name)}`, "--no-first-run", "--hide-scrollbars", "--allow-file-access-from-files", `--window-size=${W},${H}`, "--virtual-time-budget=4000", `--screenshot=${png}`, pathToFileURL(page).href]);
+  await run(CHROME, ["--headless=new", `--user-data-dir=${join(tmp, name)}`, "--no-first-run", "--hide-scrollbars", "--allow-file-access-from-files", `--window-size=${w},${h}`, "--virtual-time-budget=4000", `--screenshot=${png}`, pathToFileURL(page).href]);
   const dir = join(ROOT, "assets/images/projects", project, "framed");
   mkdirSync(dir, { recursive: true });
   await run("python", ["-I", "-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2], 'WEBP', quality=86, method=5)", png, join(dir, shot + ".webp")]);

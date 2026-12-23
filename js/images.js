@@ -25,7 +25,8 @@
    The poster is what the plate shows; the film loads only when played.
 
    Every project picture is a real screenshot set in a scene drawn for it
-   (framed/, made by tools/frames/render.mjs); raw is the screenshot itself.
+   (framed/, made by tools/frames/render.mjs); raw is the screenshot itself,
+   and tall is the square close-up that phones show in the card.
 
    Order is the display order: for a project, the picture that introduces it,
    then its film if it has one, then features, with the phone app last. An item
@@ -42,6 +43,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/pieces-of-home/framed/01-title-screen.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/01-title-screen-tall.webp",
           raw: "assets/images/projects/pieces-of-home/01-title-screen.webp",
           w: 1920,
           h: 1200,
@@ -62,6 +64,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/02-dads-workbench.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/02-dads-workbench-tall.webp",
           raw: "assets/images/projects/pieces-of-home/02-dads-workbench.webp",
           w: 1920,
           h: 1200,
@@ -72,6 +75,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/03-dads-journey.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/03-dads-journey-tall.webp",
           raw: "assets/images/projects/pieces-of-home/03-dads-journey.webp",
           w: 1920,
           h: 1200,
@@ -82,6 +86,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/04-tranquility-base.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/04-tranquility-base-tall.webp",
           raw: "assets/images/projects/pieces-of-home/04-tranquility-base.webp",
           w: 1920,
           h: 1200,
@@ -92,6 +97,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/05-opportunity-on-mars.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/05-opportunity-on-mars-tall.webp",
           raw: "assets/images/projects/pieces-of-home/05-opportunity-on-mars.webp",
           w: 1920,
           h: 1200,
@@ -102,6 +108,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/06-ingenuity-true-story.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/06-ingenuity-true-story-tall.webp",
           raw: "assets/images/projects/pieces-of-home/06-ingenuity-true-story.webp",
           w: 1920,
           h: 1200,
@@ -112,6 +119,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/07-dads-notebook.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/07-dads-notebook-tall.webp",
           raw: "assets/images/projects/pieces-of-home/07-dads-notebook.webp",
           w: 1920,
           h: 1200,
@@ -122,6 +130,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/pieces-of-home/framed/08-voyager-finale.webp",
+          tall: "assets/images/projects/pieces-of-home/framed/08-voyager-finale-tall.webp",
           raw: "assets/images/projects/pieces-of-home/08-voyager-finale.webp",
           w: 1920,
           h: 1200,
@@ -137,6 +146,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/devtayo/framed/02-landing.webp",
+          tall: "assets/images/projects/devtayo/framed/02-landing-tall.webp",
           raw: "assets/images/projects/devtayo/02-landing.webp",
           w: 1920,
           h: 1200,
@@ -161,6 +171,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/03-community-feed.webp",
+          tall: "assets/images/projects/devtayo/framed/03-community-feed-tall.webp",
           raw: "assets/images/projects/devtayo/03-community-feed.webp",
           w: 1920,
           h: 1200,
@@ -171,6 +182,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/04-find-teammates.webp",
+          tall: "assets/images/projects/devtayo/framed/04-find-teammates-tall.webp",
           raw: "assets/images/projects/devtayo/04-find-teammates.webp",
           w: 1920,
           h: 1200,
@@ -181,6 +193,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/05-projects-leaderboard.webp",
+          tall: "assets/images/projects/devtayo/framed/05-projects-leaderboard-tall.webp",
           raw: "assets/images/projects/devtayo/05-projects-leaderboard.webp",
           w: 1920,
           h: 1200,
@@ -191,6 +204,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/06-project-page.webp",
+          tall: "assets/images/projects/devtayo/framed/06-project-page-tall.webp",
           raw: "assets/images/projects/devtayo/06-project-page.webp",
           w: 1920,
           h: 1200,
@@ -201,6 +215,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/07-staff-today.webp",
+          tall: "assets/images/projects/devtayo/framed/07-staff-today-tall.webp",
           raw: "assets/images/projects/devtayo/07-staff-today.webp",
           w: 1920,
           h: 1200,
@@ -211,6 +226,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/devtayo/framed/08-mobile-app.webp",
+          tall: "assets/images/projects/devtayo/framed/08-mobile-app-tall.webp",
           raw: "assets/images/projects/devtayo/08-mobile-app.webp",
           w: 1920,
           h: 1200,
@@ -226,6 +242,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/saro/framed/02-operations-hero.webp",
+          tall: "assets/images/projects/saro/framed/02-operations-hero-tall.webp",
           raw: "assets/images/projects/saro/02-operations-hero.webp",
           w: 1920,
           h: 1200,
@@ -236,6 +253,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/03-track-a-report.webp",
+          tall: "assets/images/projects/saro/framed/03-track-a-report-tall.webp",
           raw: "assets/images/projects/saro/03-track-a-report.webp",
           w: 1920,
           h: 1200,
@@ -246,6 +264,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/04-report-detail-and-closure.webp",
+          tall: "assets/images/projects/saro/framed/04-report-detail-and-closure-tall.webp",
           raw: "assets/images/projects/saro/04-report-detail-and-closure.webp",
           w: 1920,
           h: 1200,
@@ -256,6 +275,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/05-mobile-app.webp",
+          tall: "assets/images/projects/saro/framed/05-mobile-app-tall.webp",
           raw: "assets/images/projects/saro/05-mobile-app.webp",
           w: 1920,
           h: 1200,
@@ -266,6 +286,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/saro/framed/06-ai-report-synthesis.webp",
+          tall: "assets/images/projects/saro/framed/06-ai-report-synthesis-tall.webp",
           raw: "assets/images/projects/saro/06-ai-report-synthesis.webp",
           w: 1920,
           h: 1200,
@@ -281,6 +302,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/argusph/framed/02-login.webp",
+          tall: "assets/images/projects/argusph/framed/02-login-tall.webp",
           raw: "assets/images/projects/argusph/02-login.webp",
           w: 1920,
           h: 1200,
@@ -291,6 +313,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/03-station-overview.webp",
+          tall: "assets/images/projects/argusph/framed/03-station-overview-tall.webp",
           raw: "assets/images/projects/argusph/03-station-overview.webp",
           w: 1920,
           h: 1200,
@@ -301,6 +324,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/04-crime-map.webp",
+          tall: "assets/images/projects/argusph/framed/04-crime-map-tall.webp",
           raw: "assets/images/projects/argusph/04-crime-map.webp",
           w: 1920,
           h: 1200,
@@ -311,6 +335,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/05-emergency-broadcast.webp",
+          tall: "assets/images/projects/argusph/framed/05-emergency-broadcast-tall.webp",
           raw: "assets/images/projects/argusph/05-emergency-broadcast.webp",
           w: 1920,
           h: 1200,
@@ -321,6 +346,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/argusph/framed/06-mobile-app.webp",
+          tall: "assets/images/projects/argusph/framed/06-mobile-app-tall.webp",
           raw: "assets/images/projects/argusph/06-mobile-app.webp",
           w: 1920,
           h: 1200,
@@ -336,6 +362,7 @@ var IMAGES = {
       images: [
         {
           src: "assets/images/projects/library-assistant/framed/02-login.webp",
+          tall: "assets/images/projects/library-assistant/framed/02-login-tall.webp",
           raw: "assets/images/projects/library-assistant/02-login.webp",
           w: 1920,
           h: 1200,
@@ -346,6 +373,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/03-book-collection.webp",
+          tall: "assets/images/projects/library-assistant/framed/03-book-collection-tall.webp",
           raw: "assets/images/projects/library-assistant/03-book-collection.webp",
           w: 1920,
           h: 1200,
@@ -356,6 +384,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/04-ai-cover-scan.webp",
+          tall: "assets/images/projects/library-assistant/framed/04-ai-cover-scan-tall.webp",
           raw: "assets/images/projects/library-assistant/04-ai-cover-scan.webp",
           w: 1920,
           h: 1200,
@@ -366,6 +395,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/05-library-assistant-chat.webp",
+          tall: "assets/images/projects/library-assistant/framed/05-library-assistant-chat-tall.webp",
           raw: "assets/images/projects/library-assistant/05-library-assistant-chat.webp",
           w: 1920,
           h: 1200,
@@ -376,6 +406,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/06-collection-analysis.webp",
+          tall: "assets/images/projects/library-assistant/framed/06-collection-analysis-tall.webp",
           raw: "assets/images/projects/library-assistant/06-collection-analysis.webp",
           w: 1920,
           h: 1200,
@@ -386,6 +417,7 @@ var IMAGES = {
         },
         {
           src: "assets/images/projects/library-assistant/framed/07-narrative-report.webp",
+          tall: "assets/images/projects/library-assistant/framed/07-narrative-report-tall.webp",
           raw: "assets/images/projects/library-assistant/07-narrative-report.webp",
           w: 1920,
           h: 1200,
