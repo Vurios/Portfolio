@@ -174,7 +174,8 @@
   function measure() {
     pageW = document.documentElement.clientWidth;
     pageH = Math.max(document.body.offsetHeight, window.innerHeight);
-    inset = topbar ? Math.max(0, topbar.getBoundingClientRect().bottom) : 0;
+    // only a bar that follows the page (phones) takes room from him
+    inset = topbar && getComputedStyle(topbar).position === "fixed" ? topbar.offsetHeight : 0;
   }
   function topInset() {
     return inset;
@@ -325,18 +326,20 @@
   function onEdge(x, top) {
     return { x: x + window.scrollX, y: top + window.scrollY - HALF + Math.round(1.5 * SCALE) };
   }
-  // The top of Kim TV, when it is on screen with room above it for him
+  // The top of a letter in the big name, when it is on screen with room above
+  // it for him. There are two marks; the stylesheet keeps the one that suits
+  // the page's width
   function perchSpot() {
-    var perch = document.querySelector("[data-kuro-perch]");
-    if (!perch) return null;
-    var pr = perch.getBoundingClientRect();
+    var pr = null, marks = document.querySelectorAll("[data-kuro-perch]");
+    for (var i = 0; i < marks.length && !(pr && pr.height); i++) pr = marks[i].getBoundingClientRect();
+    if (!pr || !pr.height) return null;
     if (pr.top < topInset() + CELL || pr.top > window.innerHeight - 8 || pr.left < HALF || pr.left > window.innerWidth - HALF) return null;
     return onEdge(pr.left, pr.top);
   }
   // Cats sit on things. Often he heads for a top edge (a frame, a card, a
-  // framed certificate) or back to the set, instead of open floor; never
+  // framed certificate) or back to the big name, instead of open floor; never
   // where he would cover something to read.
-  var LEDGES = ".frame, .card, .highlight, .service, .thumb--cert";
+  var LEDGES = ".panel, .board, .card, .highlight, .thumb--cert, .last__ledge";
   function pickLedge() {
     var v = viewBounds();
     var cand = [];
@@ -533,7 +536,7 @@
   /* ------------------------------------------------ speech bubble ---- */
   // Short lines, so the bubble stays one line on any screen
   var MESSAGES = [
-    "Hi, I'm Kuro!",
+    "Hi, I'm Kuro, stationmaster.",
     mobile ? "Tap me for tricks!" : "Click me for tricks!",
     "Nice to meet you :)",
     "Drag me anywhere!",
@@ -582,12 +585,17 @@
     },
     contact: function () {
       return "Say hi to Kim! The email copies in one click.";
+    },
+    last: function () {
+      return "Last stop! Mind the gap.";
     }
   };
   var saidAbout = {};
   var nextSectionLineAt = 0;
   function sectionInView() {
     var mid = window.innerHeight * 0.45;
+    var end = document.querySelector(".last");
+    if (end && end.getBoundingClientRect().top <= mid) return "last";
     var secs = document.querySelectorAll("main section[id]");
     for (var i = 0; i < secs.length; i++) {
       var r = secs[i].getBoundingClientRect();
@@ -704,41 +712,6 @@
     say(MESSAGES[msgIndex++ % MESSAGES.length]);
     nextChatter = now + 12000 + Math.random() * 8000;
   }
-
-  // Kim TV (js/pixel.js) says what is on. He has a word for each channel
-  // you pick (once each) when he can see the set, and an opinion about the
-  // power key.
-  var tvSaid = {};
-  var TV_LINES = {
-    kim: "That's Kim. Live!",
-    "pieces-of-home": "Pieces of Home! The Moon machines.",
-    devtayo: "DevTayo. Kim leads it.",
-    saro: "SARO took 3rd at Ibalong.",
-    argusph: "ARGUSPH: reports for the PNP.",
-    "library-assistant": "A library, with AI in it."
-  };
-  function seesTV() {
-    var set = document.querySelector("[data-tv-set]");
-    if (!set) return false;
-    var r = set.getBoundingClientRect();
-    return r.bottom > 0 && r.top < window.innerHeight;
-  }
-  function busyNow() {
-    return mode === "play" || mode === "nap" || held || press || menuOpen || !inView() || !seesTV();
-  }
-  document.addEventListener("kimtv:channel", function (e) {
-    var d = e.detail || {};
-    if (!d.user || tvSaid[d.id] || busyNow()) return;
-    tvSaid[d.id] = true;
-    window.setTimeout(function () {
-      if (!busyNow()) say(TV_LINES[d.id] || "Ooh, channel " + d.ch + ".", 2600);
-    }, 650);
-  });
-  document.addEventListener("kimtv:power", function (e) {
-    var d = e.detail || {};
-    if (!d.user || busyNow()) return;
-    say(d.on ? "We're back on air!" : "Hey, I was watching that.", 2400);
-  });
 
   /* --------------------------------------- sprite alpha (hit test) ---- */
   var sheet = null;
@@ -977,10 +950,10 @@
     { capture: true }
   );
 
-  // He pops in at the left edge of the content (beside the sidebar on
+  // He pops in at the left edge of the content (beside the route map on
   // desktop, the screen edge on phones) with a quick fade, so a long trip
   // never drags him across the navigation
-  var sidebar = document.querySelector(".sidebar");
+  var sidebar = document.querySelector(".rail");
   function enterAt(y) {
     var sr = sidebar && sidebar.getBoundingClientRect();
     var x = sr && sr.width > 0 && sr.right > 0 ? sr.right + window.scrollX + HALF + 8 : HALF + 4;
@@ -1396,7 +1369,7 @@
   /* ------------------------------------------------------ start ---- */
   // Somewhere on screen: where he was on screen last time, if he was on
   // screen then. Otherwise (a first visit, or the page had scrolled away
-  // from him) he sits on top of Kim TV in the hero, or, if the set is not
+  // from him) he sits on top of the big name in the hero, or, if that is not
   // on screen, at the bottom right.
   function placeInView() {
     var v = viewBounds();
@@ -1420,13 +1393,15 @@
 
   // The browser restores the scroll position around load; if that left him
   // behind, bring him back into view (unless he was told to stay)
-  window.addEventListener("load", function () {
+  function settle() {
     measure();
     if (mode !== "stay" && !held && (!inView() || (typeof saved.vx !== "number" && !moving && !press))) {
       placeInView();
       place();
     }
-  });
+  }
+  window.addEventListener("load", settle);
+  document.addEventListener("ride:live", settle); // the name has its final size
   window.addEventListener("resize", function () {
     measure();
     pos = clampTo(pos, pageBounds());
@@ -1446,8 +1421,8 @@
   // He sits and says hello, then explains how to play with him, then
   // goes about his day
   var INTRO = canFollow
-    ? ["Hi, I'm Kuro!", "Click me for tricks: a ball, a nap and more.", "Drag me anywhere. Rest your cursor on me to pet me."]
-    : ["Hi, I'm Kuro!", "Tap me for tricks: a ball and a nap.", "Hold me and I'll purr."];
+    ? ["Hi, I'm Kuro, stationmaster.", "Click me for tricks: a ball, a nap and more.", "Drag me anywhere. Rest your cursor on me to pet me."]
+    : ["Hi, I'm Kuro, stationmaster.", "Tap me for tricks: a ball and a nap.", "Hold me and I'll purr."];
 
   // Reactions to what you do on the page, when he can see you do it
   function react(line, ms) {

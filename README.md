@@ -27,8 +27,8 @@ index.html            # the whole site
 resume.pdf            # shown by "view resume": a viewer dialog on desktop, the file itself on phones
 css/styles.css        # tokens, layout, components, motion
 js/images.js          # the image lists: one entry per project / achievement
-js/main.js            # carousels and their thumbnail strips, lightbox, theme, mobile menu, active nav, reveals, typed name and roles, clock
-js/pixel.js           # the pixel art: Kim TV in the hero, section glyphs, service icons, envelopes, channel 07 in Contact, remote keys
+js/main.js            # carousels and their thumbnail strips, lightbox, theme, mobile menu, the route map and its train, reveals, clocks
+js/ride.js            # the two landscapes: the crossing at the top and the last stop at the foot (WebGL)
 js/kuro.js            # Kuro, the cat: oneko.js sprites/idle logic (MIT) with smooth movement, wander / follow / stay modes, petting, drag, speech bubble, favicon
 assets/
   images/projects/      # one folder per project, numbered in display order
@@ -40,10 +40,12 @@ assets/
   profile/              # portrait (kim.png), Open Graph card
   films/                # Pieces of Home trailer (0:57) and DevTayo launch film (2:54), with posters and subtitles
   kuro/jess.png         # Kuro's sprite sheet: 256x128, 8x4 cells of 32x32, oneko layout
-  tv/                   # Kim TV's frames: Kim at the anchor desk (and a blink) at 192 x 144, one per project at 96 x 72
+  ride/                 # the landscapes' parts (atlas, train and station) and the stills shown without WebGL
   thumbs/               # 208px copies of the project pictures for the thumbnail strips (tools/thumbs.py)
 tools/                # authoring tools, run by hand; the site never needs them
-  tv-frames.py          # makes assets/tv/ from the portrait and the project pictures (needs Pillow)
+  ride/                 # scene.py draws the landscapes' parts (needs Pillow and NumPy); stills.mjs photographs
+                        # the finished pictures and og.png (needs Chrome and Pillow)
+  tv-frames.py          # from the earlier Kim TV design, kept because covers.py uses it
   frames/               # draws the scene each project screenshot sits in: one file per project, a shared
                         # kit, and render.mjs, which saves them to framed/ (needs Chrome and Pillow)
   covers.py             # makes the older title cards (00-cover.webp) (needs Pillow; Segoe UI for one name)
@@ -188,7 +190,7 @@ publish a resized progressive JPEG — under about 150 KB for a cover or card,
 under about 300 KB for a gallery image, longest edge 1200 to 1600 px.
 Certificates are only resized and compressed, never cropped or retouched.
 
-**Portrait**: overwrite `assets/profile/kim.png` (transparent PNG, square). `og.png` is a separate file in the same folder and needs regenerating if the portrait changes. Kim TV's channel 01 is made from it by `tools/tv-frames.py`; only the eyes' boxes (`EYES`, which the blink shuts) are measured on this photo, so a new photo needs them measured again.
+**Portrait**: overwrite `assets/profile/kim.png` (transparent PNG, square), then run `tools/ride/stills.mjs` to retake `og.png`, the card that links to the site show.
 
 ## Deployment
 
@@ -196,10 +198,14 @@ Live on Vercel as a static site with zero configuration. Every push to `main` re
 
 ## Design
 
-Kim TV: a late-night broadcast in pixels, its own look and not a copy of the [GitHub profile](https://github.com/Vurios). A plum-black studio for the dark theme (the default) and the same studio with every light on for the light one: a plain white page, white panels with ink outlines and ink hard shadows, frame tabs in yellow like gaffer tape, and the rail a tinted control panel under a strip of the set's colour bars (`Day: studio lights` in the stylesheet, scoped to the light theme so the night is untouched); ON AIR red for actions, teal for the screen's own text. Jersey 10 for titles, Silkscreen for the screen's labels, Atkinson Hyperlegible Next and Mono to read, all from Google Fonts. Square pixel corners, hard shadows, a colour-bar rule after every section title, and sections that switch on like a set. The theme switch is a circle that opens from the toggle in 640 ms; no colour eases under it (CSS transitions are off while it runs), so the new theme comes in whole, with no card left in the old colours.
+The Kim Line: a scenic railway. The page is a ride with ten stations. At the top the train crosses a lake on its viaduct; at the foot it stands at the last stop, across the water from a city. The light theme rides from morning to dusk and the dark one from the blue hour to a full moon. The theme follows the visitor's system until they choose one.
 
-The hero is a red retro set drawn in code by [js/pixel.js](js/pixel.js). Channel 01 is Kim at the anchor desk of a late-night show. It has twice the screen's density: the canvas behind the 96 x 72 screen is 192 x 144, the set is drawn in 2 x 2 dots like every channel, and Kim in single ones, the photo shrunk into 32 colours with no dither, so the face has the dots to be Kim's and is still pixel art, with a rim of the window's light on the hair. At 96 x 72 the face had 25 dots across, and every way of drawing it came out distorted. It blinks now and then. Behind is the studio window with the city at night and a radio mast whose light blinks; on the desk, a monitor with an editor full of code and a blinking cursor, and a small trophy that glints. The lower third flips through who Kim is. Channels 02 to 06 are the projects, made from their own pictures by [tools/tv-frames.py](tools/tv-frames.py) and centred in the picture above the lower third: Pieces of Home on its title screen (the game's hints painted out), DevTayo as its cover sets it, the mark over Tara, build with tayo. under it, and SARO, ARGUSPH and the library system (as Bicol University) as a centred stack of their mark, their name and one line in pixel type. The same title cards, at full size, are the covers of the project cards ([tools/covers.py](tools/covers.py)). The remote changes channel (with a burst of static), turns the set off (the picture folds to a line, then a dot) and pauses it; the screen's light spills onto the page in the colour of what is on; every project card has a "watch on kim tv" key. Contact ends on channel 07, an empty set waiting for your project. Kuro sits on top of the set on a first visit and likes sitting on the top edges of frames and cards. With reduced motion the set holds still on channel 01.
+Between the two pictures the page is plain: white, or a blue-black. A route map on the left (a line along the top bar on phones) carries a small train that shows where you are. Each section opens with a station sign that names the stop, its number on the line, and the stops on either side, which are links. Kim's name stands in the first landscape as large as its hills, with the lake mirroring it, and Kim's rail pass lies beside it. The bar over the picture is a line map whose train runs to the link you point at. Services are a departures board, and education and internships run along the line. Kuro is the stationmaster.
 
-The NASA Space Apps win is on the page without being the headline: the About trophy card, the Pieces of Home awards and the Achievements section carry it, and the set itself shows no award.
+The page itself is ink on white, or white on ink at night, so the colour comes from the landscapes, the projects and the photographs. Indigo marks links and where you are, and blossom pink is kept for honours. There is no green, orange or red in the page's own design. Mona Sans sets everything: its condensed black cut for the name, signs and titles, its normal width to read. DotGothic16 is for the lit boards only. Both are served from `assets/fonts/` under the Open Font License.
 
-The earlier designs are in the history: the monochrome first version and the pixel mission-control one before this.
+The landscapes are pixel art put together in the browser by [js/ride.js](js/ride.js). [tools/ride/scene.py](tools/ride/scene.py) draws the clouds, hills, woods, city and tree as grey layers, and the train and station as sprites. A shader gives each layer sixteen colours for the time of day, moves the clouds and the train, and mirrors the scene in the water. The colours are the `LIGHT` table at the top of `js/ride.js`. The name is the page's real `h1`: the stylesheet sizes and places it, and the shader draws it in the same spot so the hills can stand in front of it. The pictures rest while they are off screen, and stand still under reduced motion. After changing them, run the two tools in `tools/ride/`.
+
+The NASA Space Apps win is on the page without being the headline: the About card, the Pieces of Home awards and the Achievements section carry it, and the hero does not.
+
+The earlier designs are in the history: the monochrome first version, the pixel mission-control one, and Kim TV.

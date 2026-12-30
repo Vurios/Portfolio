@@ -829,7 +829,8 @@
   }
 
   /* ------------------------------------------------------------------ theme */
-  // Two modes only, dark by default; the choice is stored under "theme".
+  // Two modes, day and night. The system's own to begin with; a choice made
+  // here is stored under "theme".
   var toggles = document.querySelectorAll("[data-theme-toggle]");
 
   function currentTheme() {
@@ -839,7 +840,7 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function setTheme(theme) {
     root.setAttribute("data-theme", theme);
-    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#110e16" : "#ffffff");
+    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#111740" : "#7fb4e8");
     var next = theme === "dark" ? "light" : "dark";
     for (var i = 0; i < toggles.length; i++) {
       toggles[i].setAttribute("aria-label", "Switch to " + next + " mode");
@@ -972,25 +973,67 @@
   }
 
   // Position-based spy: the active section is the last one whose top has
-  // passed a line near the top of the viewport (25%, at most 160px). At the very bottom of the page the
-  // last section wins even if it is shorter than the viewport.
+  // passed a line near the top of the viewport (25%, at most 160px).
+  // The small train on the route map stands at that stop, and part of the
+  // way to the next one as you read; on a phone the line under the bar fills
+  // instead, and the bar names the stop.
+  var bar = document.querySelector("[data-topbar]");
+  var stopName = document.querySelector("[data-stop-name]");
+  var lineDone = document.querySelector("[data-line-done]");
+  var route = document.querySelector("[data-route]");
+  var train = document.querySelector("[data-route-train]");
+  var last = document.querySelector(".last");
   if (sections.length) {
+    var tops = [];
+    var end = 0;
+    var dots = [];
+    var ride = { at: null, name: null, past: null };
+    // where everything is: read when the page's size changes, not on scroll
+    function survey() {
+      tops = sections.map(function (s) {
+        return s.getBoundingClientRect().top + window.scrollY;
+      });
+      end = last ? last.getBoundingClientRect().top + window.scrollY : document.documentElement.scrollHeight;
+      var stops = route ? route.querySelectorAll(".stop") : [];
+      dots = [];
+      for (var i = 0; i < stops.length; i++) dots.push(stops[i].parentNode.offsetTop + stops[i].offsetHeight / 2);
+      updateActive();
+    }
     var spyTicking = false;
     function updateActive() {
       spyTicking = false;
-      var doc = document.documentElement;
-      var atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
       var line = window.scrollY + Math.min(window.innerHeight * 0.25, 160);
-      var current = "";
-      if (atBottom) {
-        current = sections[sections.length - 1].id;
-      } else {
-        for (var i = 0; i < sections.length; i++) {
-          var top = sections[i].getBoundingClientRect().top + window.scrollY;
-          if (top <= line) current = sections[i].id;
-        }
+      var n = -1;
+      while (n + 1 < tops.length && tops[n + 1] <= line) n++;
+      setActive(n < 0 ? "" : sections[n].id);
+
+      // on a phone the bar turns solid as soon as the page moves under it
+      var past = window.scrollY > 12;
+      if (past !== ride.past) {
+        ride.past = past;
+        if (bar) bar.classList.toggle("is-past", past);
       }
-      setActive(current);
+      if (n !== ride.name) {
+        ride.name = n;
+        var here = n < 0 ? null : sections[n].querySelector(".sign__name");
+        if (stopName && here) stopName.textContent = here.textContent;
+        if (train) train.classList.toggle("is-on", n >= 0);
+      }
+      if (n < 0) {
+        if (lineDone) lineDone.style.transform = "scaleX(0)";
+        return;
+      }
+      var from = tops[n];
+      var to = n + 1 < tops.length ? tops[n + 1] : end;
+      var at = n + Math.max(0, Math.min(1, (line - from) / Math.max(1, to - from)));
+      if (at === ride.at) return;
+      ride.at = at;
+      if (lineDone) lineDone.style.transform = "scaleX(" + (at / sections.length).toFixed(4) + ")";
+      if (train && dots.length) {
+        var k = Math.min(dots.length - 1, Math.floor(at));
+        var next = Math.min(dots.length - 1, k + 1);
+        train.style.transform = "translateY(" + (dots[k] + (dots[next] - dots[k]) * (at - k)).toFixed(1) + "px)";
+      }
     }
     window.addEventListener(
       "scroll",
@@ -1002,16 +1045,35 @@
       },
       { passive: true }
     );
-    window.addEventListener("resize", updateActive);
-    window.addEventListener("load", updateActive);
-    updateActive();
+    window.addEventListener("load", survey);
+    if ("ResizeObserver" in window) new ResizeObserver(survey).observe(document.body);
+    else window.addEventListener("resize", survey);
+    survey();
+  }
+
+  /* ----------------------------------------------------- the bar's line map */
+  // Its train runs to the stop you point at, and back to the start after
+  var map = document.querySelector("[data-doormap]");
+  var shuttle = document.querySelector("[data-doormap-train]");
+  if (map && shuttle) {
+    var goTo = function (e) {
+      var stop = e.target.closest("a");
+      if (stop) shuttle.style.setProperty("--to", (stop.offsetLeft + (stop.offsetWidth - shuttle.offsetWidth) / 2).toFixed(1) + "px");
+    };
+    var goBack = function () {
+      shuttle.style.removeProperty("--to");
+    };
+    map.addEventListener("pointerover", goTo);
+    map.addEventListener("focusin", goTo);
+    map.addEventListener("pointerleave", goBack);
+    map.addEventListener("focusout", goBack);
   }
 
   /* ------------------------------------------------------------ scroll reveal */
-  // Section content fades up as it enters; items that arrive together are
-  // staggered a little. Nothing moves under prefers-reduced-motion.
+  // Each station sign draws its line as it comes in, and the larger panels
+  // pull in beside it. Nothing moves under prefers-reduced-motion.
   var revealSelector =
-    ".section__head, .prose, .crew, .highlight, .service, .tl, .skill-group, .card, .cert, .organization, .contact > *, .footer";
+    ".sign, .board, .panel, .highlight, .tl, .card, .organization";
   var revealItems = document.querySelectorAll(revealSelector);
   if (revealItems.length && !reduceMotion.matches && "IntersectionObserver" in window) {
     for (var ri = 0; ri < revealItems.length; ri++) revealItems[ri].classList.add("reveal");
@@ -1072,64 +1134,8 @@
     });
   }
 
-  /* ------------------------------------------------------- portrait develops */
-  // The halftone field behind the photo resolves in once, the first time the
-  // hero is on screen (styles.css, "Developing"). A timer guarantees the
-  // photo shows even if the observer never fires.
-  var portrait = document.querySelector(".portrait");
-  if (portrait) {
-    var develop = function () {
-      portrait.classList.add("is-developed");
-    };
-    if (reduceMotion.matches || !("IntersectionObserver" in window)) {
-      develop();
-    } else {
-      var portraitIO = new IntersectionObserver(
-        function (entries, obs) {
-          if (!entries[0].isIntersecting) return;
-          obs.disconnect();
-          window.setTimeout(develop, 120);
-        },
-        { threshold: 0.3 }
-      );
-      portraitIO.observe(portrait);
-      window.setTimeout(develop, 2500);
-    }
-  }
-
-  /* -------------------------------------------------------------- typed name */
-  // "|" in data-type is a line break
-  var typed = document.querySelector("[data-type]");
-  if (typed && !reduceMotion.matches) {
-    var full = typed.getAttribute("data-type");
-    var showTyped = function (text) {
-      typed.textContent = "";
-      text.split("|").forEach(function (line, i) {
-        if (i) typed.appendChild(document.createElement("br"));
-        typed.appendChild(document.createTextNode(line));
-      });
-    };
-    showTyped("");
-    typed.classList.add("is-typing");
-    var n = 0;
-    var tick = function () {
-      n += 1;
-      showTyped(full.slice(0, n));
-      if (n < full.length) {
-        window.setTimeout(tick, 40 + Math.random() * 30);
-      } else {
-        window.setTimeout(function () {
-          typed.classList.remove("is-typing");
-        }, 1100);
-      }
-    };
-    window.setTimeout(tick, 250);
-  }
-
   /* ------------------------------------------------ rest what is off screen */
-  // Endless decorations (the ON AIR light, the typing cursor, the trophy's
-  // rays, channel 07's number) and the typing itself pause while their
-  // part of the page is off screen
+  // Endless decorations pause while their part of the page is off screen
   if ("IntersectionObserver" in window) {
     var restIO = new IntersectionObserver(
       function (entries) {
@@ -1141,54 +1147,21 @@
     for (var rs = 0; rs < restOn.length; rs++) restIO.observe(restOn[rs]);
   }
 
-  /* ------------------------------------------------------------- typed roles */
-  // The line under the name types each role, holds it, and backspaces it
-  var roles = document.querySelector("[data-roles]");
-  if (roles && !reduceMotion.matches) {
-    var list = roles.getAttribute("data-roles").split("|");
-    var ri = 0;
-    var rn = list[0].length;
-    var deleting = false;
-    var hero = roles.closest(".hero");
-    var step = function () {
-      // nobody is watching: try again in a moment instead of typing
-      if (hero && hero.classList.contains("is-resting")) return window.setTimeout(step, 600);
-      var word = list[ri];
-      if (!deleting) {
-        rn += 1;
-        roles.textContent = word.slice(0, rn);
-        if (rn >= word.length) {
-          deleting = true;
-          return window.setTimeout(step, 2200);
-        }
-        return window.setTimeout(step, 75);
-      }
-      rn -= 1;
-      roles.textContent = word.slice(0, Math.max(0, rn));
-      if (rn <= 0) {
-        deleting = false;
-        ri = (ri + 1) % list.length;
-        return window.setTimeout(step, 400);
-      }
-      window.setTimeout(step, 35);
-    };
-    // the first role is already typed out when the page arrives
-    deleting = true;
-    window.setTimeout(step, 3200);
-  }
-
   /* ------------------------------------------------------------ local time */
-  // Kim's time of day in the sidebar, so a client knows when a reply comes
-  var clock = document.querySelector("[data-clock]");
-  if (clock && typeof Intl !== "undefined") {
+  // Kim's time of day on the lit boards, so a client knows when a reply comes
+  var clocks = document.querySelectorAll("[data-clock]");
+  if (clocks.length && typeof Intl !== "undefined") {
     var fmt = null;
     try {
       fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hour12: false });
     } catch (e) {}
     var showTime = function () {
       if (!fmt) return;
-      clock.textContent = fmt.format(new Date()) + " gmt+8";
-      clock.setAttribute("datetime", new Date().toISOString());
+      var now = new Date();
+      for (var c = 0; c < clocks.length; c++) {
+        clocks[c].textContent = fmt.format(now) + " GMT+8";
+        clocks[c].setAttribute("datetime", now.toISOString());
+      }
     };
     showTime();
     window.setInterval(showTime, 30000);
@@ -1203,10 +1176,10 @@
       var label = btn.querySelector("[data-copy-label]");
       var done = function () {
         btn.classList.add("is-copied");
-        if (label) label.textContent = "copied";
+        if (label) label.textContent = "Copied";
         window.setTimeout(function () {
           btn.classList.remove("is-copied");
-          if (label) label.textContent = "copy";
+          if (label) label.textContent = "Copy";
         }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1229,9 +1202,12 @@
   var toTop = document.querySelector("[data-to-top]");
   if (toTop) {
     var topTicking = false;
+    var lastStop = document.querySelector(".last");
     var updateTop = function () {
       topTicking = false;
-      toTop.classList.toggle("is-shown", window.scrollY > 700);
+      // the footer has a key of its own for this
+      var over = lastStop && lastStop.getBoundingClientRect().top < window.innerHeight * 0.7;
+      toTop.classList.toggle("is-shown", window.scrollY > 700 && !over);
     };
     window.addEventListener(
       "scroll",
