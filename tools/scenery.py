@@ -4,9 +4,9 @@ the closing shot at the foot of the page.
   assets/tv/moon-day.webp       the moon and the cherry branch behind the set,
   assets/tv/moon-night.webp     one dot to a pixel of the set's screen
   assets/scene/close-day.webp   the same set seen from further back, on a
-  assets/scene/close-night.webp wooden porch at the edge of an old town: the
+  assets/scene/close-night.webp wooden porch by a canal in an old town: the
                                 same moon, the same tree, a cushion for Kuro.
-                                800 x 112 dots. The sky is left empty, so the
+                                800 x 84 dots. The sky is left empty, so the
                                 page itself is the sky and the picture has no
                                 upper edge
 
@@ -206,30 +206,30 @@ def pal(*cs):
     return np.stack([rgb(c) for c in cs])
 
 
-# Lacquer black, ivory and ash rose; blossom from plum up to white
+# A cherry night: violet dark, a gold moon, blossom lit from below
 NIGHT = dict(
-    moon=("#54414b", "#735c67", "#957b87", "#b89fa9"),
-    wood=("#2b2027", "#8a6c7a"),
-    bloom=("#6a4b5b", "#a98395", "#dcbdc9", "#f5e6eb", "#ffffff"),
-    haze=("#17131a", "#211a22", "#2d232c"),
-    far=("#372a34", "#4b3a46"), near=("#191419", "#5f4a56"), tower=("#120e13", "#9a7486"), hedge=("#0f0c10", "#1d171d", "#33272f"),
-    lamp=("#f6e7c8", "#f0bccb"),
-    ink="#070508", body="#e6deda", lit="#ffffff", shade="#b3a6a6", deep="#83757a", bezel="#1b161b", rim="#40353d", glass="#1c1218", glow="#fbeff2", key="#f0b8ca",
-    knob="#3b3038", knob2="#8d7a84",
-    board=("#2c232a", "#251d23", "#322830"), seam="#120e12", edge="#5a4852", spill="#6f5663",
-    cushion=("#8e6074", "#b98599", "#5f3f4e"),
+    moon=("#b98aa8", "#e6c67c", "#ffe28c", "#fff4c9"),
+    wood=("#4f2763", "#b677ba"),
+    bloom=("#8a3277", "#d6619c", "#ff94bf", "#ffc9de", "#fff5f9"),
+    haze=("#1f0e2c", "#2e1340", "#451b58", "#64276f"),
+    far=("#43215c", "#74418a"), near=("#221030", "#8d4d9c"), tower=("#1a0b26", "#b9689f"), hedge=("#150820", "#2a1338", "#4b2259"),
+    lamp=("#ffdf80", "#ff94bf"), water=("#2a1244", "#3d1b5c", "#8a4a98"), stone=("#3a2150", "#8668a0"),
+    ink="#0b0412", body="#fff3ea", lit="#ffffff", shade="#d9bfd0", deep="#a184a6", bezel="#1f0f2b", rim="#4a2a5e", glass="#33104a", glow="#fff3f8", key="#ff94bf",
+    panel="#6d3c98", panel2="#4a2470", knob="#ffd66b", knob2="#fff3c4",
+    board=("#3a1d4d", "#311741", "#442458"), seam="#170a21", edge="#9a5aa6", spill="#a04c98",
+    cushion=("#c94f9f", "#ff9ccb", "#82297a"), trim="#ffd66b",
 )
 DAY = dict(
-    moon=("#fbf0f3", "#f8e6eb", "#f4dae2", "#eecbd6"),
-    wood=("#1c1419", "#6f5a65"),
-    bloom=("#a98394", "#d2b0be", "#ecd3dc", "#f9ebf0", "#ffffff"),
-    haze=("#fdfafb", "#f9f1f4", "#f3e7ec"),
-    far=("#dccdd4", "#c4b1ba"), near=("#8d7a84", "#5f4e58"), tower=("#2a2026", "#6f5a65"), hedge=("#3b2f36", "#55464f", "#776570"),
-    lamp=("#ffffff", "#fbe6d0"),
-    ink="#1a1318", body="#f1ebe7", lit="#ffffff", shade="#cfc3c0", deep="#a3959a", bezel="#221b20", rim="#4a3f45", glass="#241820", glow="#fbeff2", key="#e39bb3",
-    knob="#3b3038", knob2="#8d7a84",
-    board=("#efe8e6", "#e7dedc", "#f5f0ee"), seam="#b7a8ab", edge="#1a1318", spill="#ffffff",
-    cushion=("#b07a90", "#d6a7b8", "#7d4f63"),
+    moon=("#ffe48f", "#ffeaa8", "#fff1c4", "#fff7de"),
+    wood=("#34153f", "#8d5a92"),
+    bloom=("#c14f8c", "#ee86b4", "#ffb0cf", "#ffd7e6", "#ffffff"),
+    haze=("#fff9fc", "#fff0f7", "#fde3f0", "#f8d2e8"),
+    far=("#e3c4ea", "#c79bd4"), near=("#a274ba", "#6d4186"), tower=("#3a1a4a", "#8d5a9c"), hedge=("#4d2360", "#7a4390", "#a86cb8"),
+    lamp=("#fff3b8", "#ffffff"), water=("#d9b4ec", "#e9cff5", "#ffffff"), stone=("#b79ac8", "#ffffff"),
+    ink="#24102f", body="#fff7f1", lit="#ffffff", shade="#e0c9d8", deep="#a88bac", bezel="#26132f", rim="#543466", glass="#33104a", glow="#fff3f8", key="#ff7db0",
+    panel="#8450b4", panel2="#5b3088", knob="#ffd24f", knob2="#fff3c4",
+    board=("#f8ebf6", "#f1dff0", "#fdf4fb"), seam="#c9a5cf", edge="#24102f", spill="#fffbe6",
+    cushion=("#c94f9f", "#ff9ccb", "#82297a"), trim="#ffd24f",
 )
 
 
@@ -239,7 +239,7 @@ def bayer(w, h):
 
 
 def moon(im, cx, cy, R, c, night):
-    """A low moon, the colour of ash roses, so the pale set stands off it."""
+    """A gold moon, mauve at the foot where the night air gets at it."""
     h, w = im.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     d = np.hypot(xx - cx, yy - cy)
@@ -248,9 +248,9 @@ def moon(im, cx, cy, R, c, night):
         k = 62 / R
         seas = fbm((xx - cx) * k / 17 + 9, (yy - cy) * k / 17 + 15, 41, 5, 0.62)
         fall = clamp((yy - (cy - R)) / (2 * R))
-        lum = 1.02 - 0.62 * fall - 0.30 * step(seas, 0.44, 0.62)
+        lum = 1.05 - 0.62 * fall - 0.24 * step(seas, 0.44, 0.62)
     else:
-        lum = clamp((yy - (cy - R)) / (2 * R)) * 0.95
+        lum = 1 - clamp((yy - (cy - R)) / (2 * R)) * 0.95
     k = np.clip(np.floor(clamp(lum) * (len(disc) - 1) + bayer(w, h)), 0, len(disc) - 1).astype(int)
     on = d < R
     im[on, :3], im[on, 3] = disc[k][on], 255
@@ -317,11 +317,11 @@ def behind(night, w=236, h=190):
 
 
 # ------------------------------------------------------ the closing shot
-W, H = 800, 112
-DECK = 95  # the porch's far edge
-# PLACE, in dots: the pagoda's middle, the set's left, the cushion's left,
-# the foot of the tree. The cushion's top is where Kuro sleeps
-PAGODA, SET, CUSHION, TRUNK = 416, 462, 514, 578
+W, H = 800, 84
+BANK, DECK = 60, 69  # the far bank of the canal, and the porch's far edge
+# PLACE, in dots: the bridge's middle, the pagoda's, the set's left, the
+# cushion's left, the foot of the tree. The cushion's top is where Kuro sleeps
+BRIDGE, PAGODA, SET, CUSHION, TRUNK = 306, 412, 462, 514, 578
 
 
 def close(night):
@@ -335,27 +335,27 @@ def close(night):
         if x1 > x0 and y1 > y0:
             im[y0:y1, x0:x1, :3], im[y0:y1, x0:x1, 3] = rgb(col), 255
 
-    # haze over the town: it thins out dot by dot until only the page is left
-    for y in range(40, DECK):
-        t = (y - 40) / (DECK - 40)
-        lvl = t**1.5 * 3
-        i = np.clip(np.floor(lvl + bay[y]), 0, 3).astype(int)
+    # the glow over the town: it thins out dot by dot until only the page is
+    # left
+    for y in range(3, BANK):
+        lvl = ((y - 3) / (BANK - 3)) ** 1.35 * len(c["haze"])
+        i = np.clip(np.floor(lvl + bay[y]), 0, len(c["haze"])).astype(int)
         on = i > 0
         im[y, on, :3], im[y, on, 3] = pal(*c["haze"])[i[on] - 1], 255
-    moon(im, PAGODA + 6, 46, 32, c, night)
+    moon(im, PAGODA + 8, 33, 25, c, night)
 
     def antenna(x, y, col):
         """The aerial on every roof in town: they are all watching."""
-        R(x, y - 7, 1, 7, col), R(x - 3, y - 7, 7, 1, col), R(x - 2, y - 5, 5, 1, col)
+        R(x, y - 6, 1, 6, col), R(x - 3, y - 6, 7, 1, col), R(x - 2, y - 4, 5, 1, col)
 
     def house(cx, base, half, wall, tall, body, edge, lit, air):
-        R(cx - half + 2, base - wall, 2 * half - 4, wall + 40, body)
+        R(cx - half + 2, base - wall, 2 * half - 4, wall + 30, body)
         x = cx - half + 4
         while x < cx + half - 6:
             n = int(r.integers(3, 6))
             if r.random() < lit:
-                R(x, base - wall + 2, n, wall - 4, c["lamp"][int(r.random() < 0.45)])
-                R(x + n // 2, base - wall + 2, 1, wall - 4, body)
+                R(x, base - wall + 2, n, wall - 3, c["lamp"][int(r.random() < 0.4)])
+                R(x + n // 2, base - wall + 2, 1, wall - 3, body)
             x += n + 2
         ridge = max(2, half - tall - 1)
         for k in range(tall):
@@ -371,57 +371,96 @@ def close(night):
     x = -6
     while x < W + 6:  # the far row, up the slope
         half = int(r.integers(9, 15))
-        house(x + half, 80 + round(3 * math.sin(x / 47)) + int(r.integers(-2, 3)), half, int(r.integers(6, 9)), int(r.integers(4, 7)), *c["far"], 0.28, r.random() < 0.5)
+        house(x + half, 48 + round(3 * math.sin(x / 47)) + int(r.integers(-2, 3)), half, int(r.integers(6, 9)), int(r.integers(4, 7)), *c["far"], 0.42, r.random() < 0.5)
         x += 2 * half + int(r.integers(0, 5))
 
     # the pagoda: five storeys, each a little smaller, and its spire
     body, edge = c["tower"]
-    y = 92
+    y = 57
     for i in range(5):
-        half, eave = round(9 - i), round(17 - 1.6 * i)
-        R(PAGODA - half, y - 7, 2 * half + 1, 8, body)
+        half, eave = round(8 - i * 0.9), round(15 - 1.5 * i)
+        R(PAGODA - half, y - 5, 2 * half + 1, 6, body)
         for wx in range(-half + 2, half - 1, 4):
-            R(PAGODA + wx, y - 6, 2, 4, c["lamp"][0])
-        R(PAGODA - half - 1, y - 2, 2 * half + 3, 1, edge)
-        for k in range(5):
-            hw = round(half - 2 + (eave - half + 2) * ((k + 1) / 5) ** 1.7)
-            R(PAGODA - hw, y - 12 + k, 2 * hw + 1, 1, body)
-        R(PAGODA - eave, y - 7, 2 * eave + 1, 1, edge)
-        for s in (-1, 1):
-            R(PAGODA + s * eave - (s < 0), y - 8, 2, 1, edge), R(PAGODA + s * (eave + 1), y - 9, 1, 1, edge)
-        y -= 12
-    R(PAGODA, y - 13, 1, 14, body)
-    for k in range(4):
-        R(PAGODA - 1, y - 4 - k * 2, 3, 1, body)
+            R(PAGODA + wx, y - 4, 2, 3, c["lamp"][0])
+        for k in range(4):
+            hw = round(half - 2 + (eave - half + 2) * ((k + 1) / 4) ** 1.7)
+            R(PAGODA - hw, y - 9 + k, 2 * hw + 1, 1, body)
+        R(PAGODA - eave, y - 5, 2 * eave + 1, 1, edge)
+        for side in (-1, 1):
+            R(PAGODA + side * eave - (side < 0), y - 6, 2, 1, edge), R(PAGODA + side * (eave + 1), y - 7, 1, 1, edge)
+        y -= 9
+    R(PAGODA, y - 9, 1, 10, body)
+    for k in range(3):
+        R(PAGODA - 1, y - 2 - k * 2, 3, 1, body)
 
     x = -12
     while x < W + 12:  # the near row
         half = int(r.integers(11, 18))
-        if not PAGODA - 26 < x + half < PAGODA + 26:
-            house(x + half, 91 + int(r.integers(-1, 2)), half, int(r.integers(8, 10)), int(r.integers(6, 9)), *c["near"], 0.5, r.random() < 0.75)
+        if not PAGODA - 24 < x + half < PAGODA + 24:
+            house(x + half, 57 + int(r.integers(-1, 2)), half, int(r.integers(8, 10)), int(r.integers(6, 9)), *c["near"], 0.62, r.random() < 0.75)
         x += 2 * half + int(r.integers(2, 12))
 
-    # the garden's hedge
+    # the hedge along the far bank
     p = Puffs(W, H, 101, crumple=0.5, grain=4)
     x = 0.0
     while x < W - 3:
-        p.heap(x, 91 + 3 * math.sin(x / 23) + r.uniform(-1, 1.5), 0, r.uniform(3, 6), 1, 6)
+        p.heap(x, 58 + 2 * math.sin(x / 23) + r.uniform(-1, 1.5), 0, r.uniform(2, 4.6), 1, 6)
         x += r.uniform(2.5, 5)
     t, a = p.shade((2, 5), 0.4)
     k = np.clip(np.floor(clamp(t * 1.2) * 2 + bay), 0, 2).astype(int)
     m = a > 0
     im[m, :3], im[m, 3] = pal(*c["hedge"])[k][m], 255
 
-    # the tree in the garden, leaning over the set
-    spine = [(TRUNK + 6, 100, 11.0), (TRUNK + 3, 86, 8.2), (TRUNK - 2, 72, 6.8), (TRUNK + 1, 58, 5.8), (TRUNK - 6, 46, 5.0), (TRUNK - 18, 37, 4.0)]
+    # the canal, with what is over it lying broken on the water
+    above = im[:BANK].copy()
+    R(0, BANK, W, DECK - BANK, c["water"][0])
+    for y in range(BANK, DECK):
+        d = y - BANK
+        for _ in range(90):
+            R(r.integers(0, W), y, r.integers(3, 12), 1, c["water"][1])
+        src = above[max(0, BANK - 3 - d * 5), :, :]  # a squashed reflection
+        for x in range(W):
+            q = tuple(src[(x + (d % 2) * 2) % W, :3])
+            if q in ((*rgb(c["lamp"][0]),), (*rgb(c["lamp"][1]),)) and (x + d) % 3:
+                im[y, x, :3] = q
+        half = max(2, 20 - d) - (d % 3) * 3  # the moon's road
+        for x in range(PAGODA + 8 - half, PAGODA + 9 + half):
+            if (x * 7 + d * 5) % 11 < 7 - d % 2 * 2:
+                im[y, x, :3] = rgb(c["moon"][2 if night else 1])
+    R(0, BANK, W, 1, c["hedge"][0]), R(0, BANK + 1, W, 1, c["water"][2])
+
+    # a round bridge over it
+    for x in range(-26, 27):
+        rise = round(13 * math.cos(x / 26 * math.pi / 2) ** 0.8) if abs(x) < 26 else 0
+        top = DECK - 2 - rise
+        R(BRIDGE + x, top, 1, 3, c["cushion"][0]), R(BRIDGE + x, top, 1, 1, c["cushion"][1]), R(BRIDGE + x, top + 3, 1, 1, c["cushion"][2])
+        R(BRIDGE + x, top - 6, 1, 1, c["cushion"][1])
+        if x % 6 == 0:
+            R(BRIDGE + x, top - 6, 1, 6, c["cushion"][0])
+        if x in (-24, 0, 24):
+            R(BRIDGE + x - 1, top - 9, 3, 2, c["trim"])
+
+    # stone lanterns on the near bank, lit
+    def stone(x):
+        R(x - 1, DECK - 17, 3, 2, c["stone"][1])
+        for k in range(3):
+            R(x - 2 - 2 * k, DECK - 15 + k, 5 + 4 * k, 1, c["stone"][int(k == 0)])
+        R(x - 3, DECK - 12, 7, 5, c["stone"][0]), R(x - 2, DECK - 12, 5, 4, c["lamp"][0]), R(x, DECK - 12, 1, 4, c["stone"][0])
+        R(x - 4, DECK - 7, 9, 1, c["stone"][1]), R(x - 1, DECK - 6, 3, 6, c["stone"][0]), R(x + 1, DECK - 6, 1, 6, c["stone"][1]), R(x - 3, DECK - 1, 7, 1, c["stone"][1])
+
+    for x in (212, 372, 640, 730, 90):
+        stone(x)
+
+    # the tree, leaning over the set
+    spine = [(TRUNK + 6, 73, 11.0), (TRUNK + 3, 64, 8.4), (TRUNK - 2, 55, 6.8), (TRUNK + 1, 47, 5.8), (TRUNK - 6, 39, 5.0), (TRUNK - 18, 33, 4.0)]
     tree(im, [
-        (TRUNK - 18, 37, 172, 3.2, 44, 1), (TRUNK - 6, 46, 120, 2.8, 30, 1), (TRUNK + 1, 58, 52, 3.2, 40, 1),
-        (TRUNK - 2, 60, 28, 2.6, 36, 2), (TRUNK - 14, 40, 208, 2.2, 30, 2),
-    ], c, 45, (2.4, 4.6), spine, 0.36)
+        (TRUNK - 18, 33, 186, 3.2, 44, 1), (TRUNK - 6, 39, 150, 2.8, 24, 1), (TRUNK + 1, 47, 30, 3.2, 38, 1),
+        (TRUNK - 2, 49, 8, 2.6, 40, 2), (TRUNK - 14, 35, 214, 2.4, 22, 2), (TRUNK - 4, 39, 66, 2.4, 13, 2),
+    ], c, 45, (2.6, 4.6), spine, 0.4)
 
     # the porch: long boards, the light from the screen lying across them
-    rows = [0, 3, 7, 12, H - DECK]
-    for j in range(4):
+    rows = [0, 3, 7, H - DECK]
+    for j in range(3):
         R(0, DECK + rows[j], W, rows[j + 1] - rows[j], c["board"][j % 3])
         R(0, DECK + rows[j], W, 1, c["edge"] if j == 0 else c["seam"])
         x = -int(r.integers(0, 60))
@@ -429,18 +468,18 @@ def close(night):
             R(x, DECK + rows[j], 1, rows[j + 1] - rows[j], c["seam"])
             x += int(r.integers(54, 96))
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
-    pool = 1 - np.hypot((xx - SET - 20) / 46, (yy - 107) / 9)
+    pool = 1 - np.hypot((xx - SET - 20) / 46, (yy - H + 4) / 9)
     m = (pool * 0.85 > bay) & (yy > DECK)
     im[m, :3] = rgb(c["spill"])
 
     # Kim TV, from further back
-    s, top = SET, 60
+    s, top = SET, 32
     d = Image.fromarray(im, "RGBA")
     pen = ImageDraw.Draw(d)
     col = lambda k: tuple(int(v) for v in rgb(c[k])) + (255,)
     for a, b in (((s + 19, top + 5), (s + 9, top - 8)), ((s + 25, top + 5), (s + 33, top - 9))):
-        pen.line([a, b], fill=col("deep"))
-        pen.point([b], fill=col("lit"))
+        pen.line([a, b], fill=col("shade" if night else "deep"))
+        pen.point([b], fill=col("knob"))
     im = np.array(d)
     R(s + 6, top + 42, 6, 4, c["ink"]), R(s + 34, top + 42, 6, 4, c["ink"])  # feet
     R(s + 16, top + 4, 12, 3, c["ink"])
@@ -448,11 +487,11 @@ def close(night):
     R(s + 1, top + 7, 44, 35, c["body"]), R(s + 2, top + 7, 42, 1, c["lit"]), R(s + 1, top + 40, 44, 2, c["shade"])
     R(s + 3, top + 9, 32, 30, c["ink"]), R(s + 4, top + 10, 30, 28, c["bezel"])
     R(s + 5, top + 11, 28, 26, c["glass"]), R(s + 4, top + 10, 1, 1, c["rim"])
-    R(s + 36, top + 9, 8, 30, c["shade"])
+    R(s + 36, top + 9, 8, 30, c["panel"])
     for ky in (11, 18):
         R(s + 38, top + ky, 4, 5, c["ink"]), R(s + 37, top + ky + 1, 6, 3, c["ink"]), R(s + 38, top + ky + 1, 4, 3, c["knob"]), R(s + 39, top + ky + 1, 1, 1, c["knob2"])
     for ky in range(26, 34, 2):
-        R(s + 37, top + ky, 6, 1, c["deep"])
+        R(s + 37, top + ky, 6, 1, c["panel2"])
     R(s + 38, top + 36, 4, 2, c["ink"]), R(s + 39, top + 36, 2, 1, c["key"])
     # its card: to be continued, in small letters of its own
     kana = (
@@ -469,17 +508,18 @@ def close(night):
         x += len(g[0])
     R(s + 12, top + 30, 14, 1, c["key"])
 
-    # Kuro's cushion
+    # Kuro's cushion, with gold at its corners
     a, b, e = c["cushion"]
-    R(CUSHION + 1, 102, 26, 6, c["ink"]), R(CUSHION, 103, 28, 4, c["ink"])
-    R(CUSHION + 2, 102, 24, 1, b), R(CUSHION + 1, 103, 26, 2, a), R(CUSHION + 1, 105, 26, 1, e), R(CUSHION + 2, 106, 24, 1, e)
-    R(CUSHION + 13, 103, 2, 1, b)
+    y = H - 10
+    R(CUSHION + 1, y, 26, 6, c["ink"]), R(CUSHION, y + 1, 28, 4, c["ink"])
+    R(CUSHION + 2, y, 24, 1, b), R(CUSHION + 1, y + 1, 26, 2, a), R(CUSHION + 1, y + 3, 26, 1, e), R(CUSHION + 2, y + 4, 24, 1, e)
+    R(CUSHION + 13, y + 1, 2, 1, c["trim"]), R(CUSHION, y + 1, 1, 3, c["trim"]), R(CUSHION + 27, y + 1, 1, 3, c["trim"])
     # the remote, where it was put down
-    R(CUSHION - 6, 108, 7, 3, c["ink"]), R(CUSHION - 5, 108, 5, 2, c["body"]), R(CUSHION - 4, 108, 1, 1, c["key"])
-    # petals on the boards
-    for _ in range(60):
-        x, y = int(r.normal(TRUNK - 22, 46)), int(r.integers(DECK + 2, H - 1))
-        if 0 <= x < W and not (SET - 1 < x < CUSHION + 30 and y < 108):
+    R(CUSHION - 6, H - 4, 7, 3, c["ink"]), R(CUSHION - 5, H - 4, 5, 2, c["body"]), R(CUSHION - 4, H - 4, 1, 1, c["key"])
+    # petals on the boards and the water
+    for _ in range(110):
+        x, y = int(r.normal(TRUNK - 22, 60)), int(r.integers(BANK + 2, H - 1))
+        if 0 <= x < W and not (SET - 1 < x < CUSHION + 30 and y < H - 4):
             R(x, y, int(r.integers(1, 3)), 1, c["bloom"][int(r.integers(2, 5))])
     return Image.fromarray(im, "RGBA")
 

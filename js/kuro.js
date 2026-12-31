@@ -1521,7 +1521,7 @@
   INTRO.forEach(function (line, i) {
     window.setTimeout(function () {
       // the welcome never talks over a trick you started
-      if (!held && !press && !menuOpen && mode === base && inView()) say(line, 3400);
+      if (!held && !press && !menuOpen && mode === base && inView() && !(seat && seat.kind === "bed")) say(line, 3400);
     }, 700 + i * 4000);
   });
   nextChatter = performance.now() + 700 + INTRO.length * 4000 + 9000;

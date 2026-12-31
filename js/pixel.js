@@ -300,7 +300,7 @@
   /* =================================================== envelopes on email */
   // An envelope with its flap closed: the folds in ink, the lower half in
   // the paper's own shade
-  var MAIL_MAP = { K: "#1e151b", W: "#ffffff", L: "#f3dfe6" };
+  var MAIL_MAP = { K: "#24102f", W: "#ffffff", L: "#ffd0e2" };
   var MAIL = art(`
     KKKKKKKKKKKKKKKK
     KKWWWWWWWWWWWWKK
@@ -356,9 +356,9 @@
     ...ZZZZZ................ZZZZZ...
   `);
   var TV07_MAP = {
-    K: "#171115", R: "#ebe4df", h: "#ffffff", s: "#cbbfbd", Z: "#453a41", M: "#3a2f37", W: "#ffffff",
-    w: "#f1ebe7", y: "#ecd9a4", c: "#f0b8ca", g: "#bd7f99", m: "#a896c4", r: "#6b4a68", b: "#2e242b",
-    n: "#3b2936", p: "#54404d", k: "#0b080a"
+    K: "#1a0b24", R: "#fbeee6", h: "#ffffff", s: "#7a45a8", Z: "#55336a", M: "#ffd66b", W: "#ffffff",
+    w: "#fff4ec", y: "#ffd66b", c: "#ff9cc2", g: "#d94f93", m: "#b58aff", r: "#6a3fb5", b: "#2b1240",
+    n: "#4a1f66", p: "#8a4a98", k: "#0b0412"
   };
   var OSD07 = art(`
     GGG.GGG
@@ -370,7 +370,7 @@
   var tvSlots = document.querySelectorAll("[data-px-tv07]");
   for (var tj = 0; tj < tvSlots.length; tj++) {
     tvSlots[tj].appendChild(
-      svgEl(draw(TV07, 0, 0, TV07_MAP) + '<g class="tv07__osd">' + draw(OSD07, 15, 10, { G: "#fbeff2" }) + "</g>", {
+      svgEl(draw(TV07, 0, 0, TV07_MAP) + '<g class="tv07__osd">' + draw(OSD07, 15, 10, { G: "#fff3f8" }) + "</g>", {
         class: "px-tv07",
         viewBox: "0 0 32 28",
         width: 128,
@@ -409,7 +409,7 @@
     .....BbbbbbbbbbbbB.....
     ....BBBBBBBBBBBBBBB....
   `);
-  var TROPHY_MAP = { Y: "#ecd07a", H: "#fff8dc", y: "#cdb05c", s: "#ab8f45", S: "#fffbea", B: "#2a1f27", b: "#4b3a45", W: "#f3e9ec" };
+  var TROPHY_MAP = { Y: "#ffd66b", H: "#fff8dc", y: "#e0b450", s: "#bd9142", S: "#fffbea", B: "#2b1240", b: "#6a3fb5", W: "#ffe3ef" };
   var cups = document.querySelectorAll("[data-px-trophy]");
   for (var ci = 0; ci < cups.length; ci++) cups[ci].appendChild(icon(TROPHY, "px-trophy", 3, TROPHY_MAP));
 
@@ -486,6 +486,80 @@
     var rows = SERVICE[slots[sj].getAttribute("data-px-icon")];
     if (rows) slots[sj].appendChild(icon(rows, "px-service", 3, SERVICE_MAP));
   }
+
+  /* ============================================== the footer's lanterns */
+  // Each hangs from the cord and carries its channel's number
+  var LANTERN = art(`
+    .......CC.......
+    .......CC.......
+    ....CKKKKKKC....
+    ....KKKKKKKK....
+    ...PPPPPPPPPP...
+    ..PHPPPPPPPPSP..
+    .PHHPPPPPPPPPSP.
+    .RRRRRRRRRRRRRR.
+    PHHPPPPPPPPPPPSP
+    PHHPPPPPPPPPPPSP
+    PHPPPPPPPPPPPPSP
+    PHPPPPPPPPPPPPSP
+    PHPPPPPPPPPPPPSP
+    PHPPPPPPPPPPPPSP
+    .RRRRRRRRRRRRRR.
+    .PHPPPPPPPPPPSP.
+    ..PPPPPPPPPPSP..
+    ...PPPPPPPPPP...
+    ....KKKKKKKK....
+    .......TT.......
+    ......T.TT......
+    .......TT.......
+  `);
+  var DIGITS = {
+    0: ["###", "#.#", "#.#", "#.#", "###"],
+    2: ["###", "..#", "###", "#..", "###"],
+    3: ["###", "..#", ".##", "..#", "###"],
+    4: ["#.#", "#.#", "###", "..#", "..#"],
+    5: ["###", "#..", "###", "..#", "###"],
+    6: ["###", "#..", "###", "#.#", "###"]
+  };
+  var lamps = document.querySelectorAll("[data-px-lantern]");
+  for (var li = 0; li < lamps.length; li++) {
+    var lamp = new Pixels(16, 22);
+    lamp.sprite(0, 0, LANTERN, { C: "lamp-c", K: "lamp-k", P: "lamp-p", H: "lamp-h", S: "lamp-s", R: "lamp-r", T: "lamp-t" });
+    var num = lamps[li].getAttribute("data-px-lantern");
+    for (var dn = 0; dn < num.length; dn++) lamp.sprite(4 + dn * 4 + (dn ? 1 : 0), 8, DIGITS[num[dn]], { "#": "lamp-k" });
+    lamps[li].appendChild(
+      svgEl(lamp.paths(), { class: "lamp", viewBox: "0 0 16 22", width: 48, height: 66, "shape-rendering": "crispEdges", "aria-hidden": "true", focusable: "false" })
+    );
+  }
+
+  // The cord: hooked where the lanterns hang, slack in between, in whole
+  // dots of the lanterns' own size
+  function hangCord(list) {
+    var old = list.querySelector(".lanterns__cord");
+    var lamp = list.querySelector(".lamp");
+    var w = list.clientWidth;
+    if (!lamp || !w) return;
+    var dot = lamp.getBoundingClientRect().width / 16;
+    var n = list.querySelectorAll(".lamp").length, step = w / n, d = "";
+    for (var x = 0; x * dot < w; x++) {
+      var t = (x * dot) / step - 0.5; // 0, 1, 2 ... at the hooks
+      var f = t - Math.floor(t);
+      var y = Math.round(4 * 5 * f * (1 - f));
+      d += "M" + x + " " + y + "h1v1h-1z";
+    }
+    var cols = Math.ceil(w / dot);
+    var cord = svgEl('<path d="' + d + '"/>', { class: "lanterns__cord", viewBox: "0 0 " + cols + " 8", preserveAspectRatio: "none", "shape-rendering": "crispEdges", "aria-hidden": "true", focusable: "false" });
+    cord.style.width = cols * dot + "px";
+    cord.style.height = 8 * dot + "px";
+    if (old) list.replaceChild(cord, old);
+    else list.insertBefore(cord, list.firstChild);
+  }
+  var cords = document.querySelectorAll("[data-px-cord]");
+  for (var cj = 0; cj < cords.length; cj++) hangCord(cords[cj]);
+  if (cords.length)
+    window.addEventListener("resize", function () {
+      for (var k = 0; k < cords.length; k++) hangCord(cords[k]);
+    });
 
   /* ===================================================== remote keys */
   var KEYS = {
@@ -570,23 +644,25 @@
 
     /* ------------------------------------------------------ the set */
     var W = 132, H = 126;
-    // ivory, with a black face and black knobs, so the picture is the
-    // brightest thing on it and a black cat can sit on top
+    // ivory outside, a violet panel, gold knobs: a black cat can sit on it
+    // and the picture is still the brightest thing about it
     var C = {
-      o: "#171115", // outline
-      b: "#ebe4df", // body
+      o: "#1a0b24", // outline
+      b: "#fbeee6", // body
       h: "#ffffff", // lit edge
       hh: "#ffffff", // glint
-      s: "#cbbfbd", // shade
-      ss: "#9a8c90", // deep shade
-      z: "#221b20", // bezel
-      zr: "#453a41", // bezel rim
-      m: "#3a2f37", // the knobs
-      mh: "#94818b", // knobs, lit
-      ms: "#1e171c", // knobs, in shade
-      e: "#8f8088", // the ears
-      eh: "#d6cace", // the ears, lit
-      g: "#a89a9c" // the grille's waves
+      s: "#dcc0d0", // shade
+      ss: "#a987ae", // deep shade
+      z: "#24122f", // bezel
+      zr: "#55336a", // bezel rim
+      p: "#7a45a8", // the panel
+      ph: "#a673d2", // the panel, lit
+      pd: "#4d2673", // the panel, in shade, and the grille's waves
+      m: "#ffd66b", // the knobs
+      mh: "#fff6d5", // knobs, lit
+      ms: "#cf9f4c", // knobs, in shade
+      e: "#a987ae", // the ears
+      eh: "#f3dfe8" // the ears, lit
     };
     var body = new Pixels(W, H);
     // feet
@@ -611,11 +687,11 @@
     body.rect(10, 38, 96, 72, "#05040a");
     // a badge under the glass
     body.rect(52, 113, 12, 2, C.o);
-    body.rect(53, 113, 10, 1, "#f0b8ca");
+    body.rect(53, 113, 10, 1, C.m);
     // the control panel: two knobs, the grille, the power key
-    body.rect(111, 37, 15, 76, C.s);
-    body.rect(111, 37, 15, 1, C.ss);
-    body.rect(111, 37, 1, 76, C.ss);
+    body.rect(111, 37, 15, 76, C.p);
+    body.rect(111, 37, 15, 1, C.ph);
+    body.rect(111, 37, 1, 76, C.pd);
     [47, 63].forEach(function (cy) {
       body.disc(118, cy, 5.2, C.o);
       body.disc(118, cy, 4.2, C.m);
@@ -627,7 +703,7 @@
       });
     });
     // the grille is cut in waves, the old pattern for calm water
-    body.rect(113, 74, 11, 25, C.s);
+    body.rect(113, 74, 11, 25, C.p);
     for (var wr = 0; wr < 10; wr++)
       for (var wk = 0; wk < 4; wk++) {
         var wx = (wr % 2 ? 0 : -3) + wk * 6 + 2.5, wy = wr * 3 + 2;
@@ -635,7 +711,7 @@
           for (var xx = Math.floor(wx) - 3; xx < wx + 4; xx++) {
             if (xx < 0 || xx >= 11 || yy < 0 || yy >= 25) continue;
             var wd = Math.sqrt((xx - wx) * (xx - wx) + (yy - wy) * (yy - wy));
-            if (wd < 3.4) body.set(113 + xx, 74 + yy, wd > 2.3 || wd < 1 ? C.g : C.b);
+            if (wd < 3.4) body.set(113 + xx, 74 + yy, wd > 2.3 || wd < 1 ? C.pd : C.ph);
           }
       }
     body.rect(113, 103, 11, 6, C.o);
@@ -661,7 +737,7 @@
     var art0 =
       '<g class="tv__ears">' + ears.paths() + "</g>" +
       body.paths() +
-      '<rect class="tv__pointer" x="117" y="43" width="2" height="2" fill="#f0b8ca"/>' +
+      '<rect class="tv__pointer" x="117" y="43" width="2" height="2" fill="#4d1a3a"/>' +
       '<rect class="tv__led" x="119" y="105" width="2" height="2"/>' +
       '<rect class="tv__knob-hit" x="112" y="41" width="13" height="13" fill="transparent"/>';
     var svg = svgEl(art0, {
@@ -775,13 +851,13 @@
           b += d[i + 2];
           n++;
         }
-        if (!n) return [240, 214, 222];
+        if (!n) return [255, 200, 230];
         // lifted towards white: light, not paint
         return [r / n, gg / n, b / n].map(function (v) {
           return Math.round(v * 0.6 + 255 * 0.4);
         });
       } catch (e) {
-        return [240, 214, 222];
+        return [255, 200, 230];
       }
     }
 
@@ -803,15 +879,15 @@
         var f = frames[blink ? "kim-blink" : "kim"] || frames.kim;
         if (f) ctx.drawImage(f, 0, 0, 96, 72);
         else {
-          ctx.fillStyle = "#1c141a";
+          ctx.fillStyle = "#1f0e2c";
           ctx.fillRect(0, 0, 96, 72);
         }
         if (cursorOn) {
-          ctx.fillStyle = "#f0b8ca";
+          ctx.fillStyle = "#ffd66b";
           ctx.fillRect(CURSOR[0], CURSOR[1], CURSOR[2], CURSOR[3]);
         }
         if (!mastOn) {
-          ctx.fillStyle = "#171115";
+          ctx.fillStyle = "#1f0d27";
           ctx.fillRect(MAST[0], MAST[1], 1, 1);
         }
         if (glint) {
@@ -851,7 +927,7 @@
     }
     // A test card, while the set warms up
     function bars() {
-      var top = ["#f1ebe7", "#ecd9a4", "#f0b8ca", "#bd7f99", "#a896c4", "#6b4a68", "#2e242b"];
+      var top = ["#fff4ec", "#ffd66b", "#ff9cc2", "#d94f93", "#b58aff", "#6a3fb5", "#2b1240"];
       var w = 96 / 7;
       for (var i = 0; i < 7; i++) {
         ctx.fillStyle = top[i];
@@ -859,11 +935,11 @@
         ctx.fillStyle = top[6 - i];
         ctx.fillRect(Math.round(i * w), 50, Math.ceil(w), 7);
       }
-      ctx.fillStyle = "#3b2936";
+      ctx.fillStyle = "#4a1f66";
       ctx.fillRect(0, 57, 24, 15);
       ctx.fillStyle = "#f7f2eb";
       ctx.fillRect(24, 57, 24, 15);
-      ctx.fillStyle = "#54404d";
+      ctx.fillStyle = "#8a4a98";
       ctx.fillRect(48, 57, 24, 15);
       ctx.fillStyle = "#05040a";
       ctx.fillRect(72, 57, 24, 15);
@@ -976,7 +1052,7 @@
         load(CHANNELS[ch].id === "kim" ? "kim" : CHANNELS[ch].id, function () {
           if (channel !== ch || !power) return;
           paint(ch);
-          glow(ambient[ch === 0 ? "kim" : CHANNELS[ch].id] || [240, 214, 222]);
+          glow(ambient[ch === 0 ? "kim" : CHANNELS[ch].id] || [255, 200, 230]);
         });
         paint(ch);
       };
@@ -1004,7 +1080,7 @@
       if (powerBtn) powerBtn.setAttribute("aria-label", on ? "Turn Kim TV off" : "Turn Kim TV on");
       if (user && liveEl) liveEl.textContent = on ? "Kim TV is on." : "Kim TV is off.";
       document.dispatchEvent(new CustomEvent("kimtv:power", { detail: { on: on, user: !!user } }));
-      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [240, 214, 222]);
+      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [255, 200, 230]);
       if (!on) {
         schedule();
         return;
@@ -1181,7 +1257,7 @@
     document.addEventListener("visibilitychange", sync);
     // the theme changes how the light falls on the page
     new MutationObserver(function () {
-      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [240, 214, 222]);
+      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [255, 200, 230]);
     }).observe(docEl, { attributes: true, attributeFilter: ["data-theme"] });
     blinkLater();
     tickLater();

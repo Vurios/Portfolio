@@ -19,7 +19,7 @@ Constraints: plain HTML/CSS/JS, zero build, Vercel static. Visual world: Kim TV,
 
 THESIS: Kim TV. The developer is the show: channel 01 is Kim at the anchor desk, and every other channel is something Kim shipped. Playful in the set and the motion, plain and readable in the content.
 
-OWN-WORLD: lacquer black, ivory, a little sakura. Night (default) #0e0c0f / surface #171318 / ink #faf5f3, blossom #f0b8ca, pale wisteria #cec0e0, pale gold #f3e2b2; day (studio lights): plain white page and surfaces, ink #1a1318 outlines and hard shadows, plum #843658, blossom #f6d5df tabs, a tinted rail under colour bars. The main button is solid ink; blossom marks small things only. No orange, red, green or blue. Jersey 10 (10px grid) for titles, Silkscreen (8px grid) for on-screen labels and keys, DotGothic16 (16px grid) for Japanese, Atkinson Hyperlegible Next for reading, Atkinson Hyperlegible Mono for labels. Square corners, 2px outlines, hard offset shadows, label tabs on frame edges, colour-bar rules, faint scanlines at night.
+OWN-WORLD: a cherry-blossom night. Night (default) #170b20 / surface #251333 / ink #fff7fa, blossom #ff94bf, gold #ffd66b, wisteria #c8acff; day (studio lights): plain white page and surfaces, ink #24102f outlines and hard shadows, magenta #b02070, violet #6238b0, gold #ffd24f, blossom #ffc4db tabs, a tinted rail under colour bars. Gold is lit or pressable, blossom is where you are, violet is the dark; sections take turns with the three. No orange, red, green or blue. Jersey 10 (10px grid) for titles, Silkscreen (8px grid) for on-screen labels and keys, DotGothic16 (16px grid) for Japanese, Atkinson Hyperlegible Next for reading, Atkinson Hyperlegible Mono for labels. Square corners, 2px outlines, hard offset shadows, label tabs on frame edges, colour-bar rules, faint scanlines at night.
 
 STORY: visitor meets Kim's face on the set, reads the name and roles, flips through the projects on the remote (or watches it surf), finds the NASA Space Apps win in About and Achievements (never the headline), and leaves through the email key to channel 07, the empty set waiting for their project, and the closing shot: the same set from further back, to be continued, with Kuro asleep beside it.
 
@@ -27,7 +27,7 @@ FIRST VIEWPORT: fixed sidebar nav (>=1024px) with the ON AIR status, Philippine 
 
 FORM: numbered long scroll; project cards carry their channel, open on that channel's title card at full size (a centred stack: mark, name, one line in pixel type), a thumbnail strip of every picture and a "watch on kim tv" key back to the set.
 
-CLOSING SHOT: the footer, in the page's own column beside the rail, about 360px tall (tools/scenery.py). No sky and no upper edge: the town rises out of the page's colour. Words at the left, pagoda and moon in the middle, Kim TV and Kuro's cushion right of it, the hero's cherry tree at the right. The TV says つづく.
+CLOSING SHOT: the footer, in the page's own column beside the rail, about 380px tall (tools/scenery.py). No sky and no upper edge: the town rises out of the page's colour. Words at the left, a cord of five lanterns at the right that link to the projects; under them a canal with a bridge, pagoda and gold moon in the middle, Kim TV and Kuro's cushion right of it, the hero's cherry tree at the right. The TV says つづく.
 
 KURO: a seat in every section, on the top edge of the frame, card or certificate; the set in the hero; the cushion in the footer. Never on words. His bubble opens beside him.
 

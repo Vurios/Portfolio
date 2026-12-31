@@ -1,11 +1,11 @@
 /* ==========================================================================
    Adrian Kim P. De Guzman — portfolio
-   Kim TV: the last show of the night, in pixels. Lacquer black, ivory and a
-   little cherry blossom; the light theme is the same studio with every light
-   on, white as paper. The page opens close on an ivory set with a low moon
-   and a cherry branch behind it, and closes on the same set from further
-   back: a porch at the edge of an old town, the same moon, the same tree,
-   and Kuro asleep on his cushion.
+   Kim TV: the last show of the night, in pixels, under a gold moon and a
+   cherry tree in bloom. Violet for the dark, gold for what is lit and what to
+   press, blossom pink for where you are; the light theme is the same studio
+   with every light on, white as paper. The page opens close on an ivory set
+   and closes on the same set from further back, on a porch by a canal, with
+   a cord of lanterns over it and Kuro asleep on his cushion.
    Jersey 10 for titles, Silkscreen for the screen's labels, DotGothic16 for
    the Japanese, Atkinson Hyperlegible to read. Square pixel corners and hard
    shadows throughout.
@@ -54,39 +54,40 @@
 :root {
   color-scheme: light;
 
-  /* Day: the studio with every light on. Ink and greys lean plum */
+  /* Day: the studio with every light on. Ink and greys lean violet */
   --bg: 255 255 255;
   --surface: 255 255 255;
-  --surface-top: 252 250 251;
-  --ink: 26 19 24;
-  --gray-50: 250 247 248;
-  --gray-100: 245 240 242; /* chips, wells */
-  --gray-200: 231 223 227; /* hairlines */
-  --gray-300: 201 188 195; /* card and key edges */
-  --gray-400: 107 92 101; /* dates and labels: 6.3:1 on white */
-  --gray-500: 90 76 85; /* muted text */
-  --gray-600: 62 51 58; /* body text */
-  --gray-700: 48 38 44;
-  --gray-800: 38 30 35;
-  --gray-900: 31 23 28;
-  --accent: 132 54 88; /* plum, the blossom's own dark: 8.4:1 on white */
-  --accent-deep: 84 32 55;
+  --surface-top: 253 250 255;
+  --ink: 36 16 47;
+  --gray-50: 251 246 254;
+  --gray-100: 245 236 252; /* chips, wells */
+  --gray-200: 230 214 241; /* hairlines */
+  --gray-300: 201 174 218; /* card and key edges */
+  --gray-400: 112 84 130; /* dates and labels: 6.3:1 on white */
+  --gray-500: 95 69 112; /* muted text */
+  --gray-600: 67 45 82; /* body text */
+  --gray-700: 53 32 67;
+  --gray-800: 44 24 57;
+  --gray-900: 39 19 51;
+  --accent: 176 32 112; /* blossom's own dark: 6.4:1 on white */
+  --accent-deep: 112 16 72;
   --accent-ink: 255 255 255;
-  --fuji: 95 76 130; /* wisteria */
-  --gold: 236 212 150;
-  --bloom: 246 213 223; /* blossom */
-  --live: 132 54 88;
-  --edge: 40 30 36; /* frame outlines */
-  --drop: 26 19 24; /* hard shadows: ink, as the studio lights throw them */
+  --fuji: 98 56 176; /* wisteria */
+  --gold: 255 210 79;
+  --gold-deep: 176 120 190;
+  --bloom: 255 196 219; /* blossom */
+  --live: 176 32 112;
+  --edge: 48 24 62; /* frame outlines */
+  --drop: 36 16 47; /* hard shadows: ink, as the studio lights throw them */
   --px-fill: 255 255 255;
-  --name-shadow: 240 199 211;
+  --name-shadow: 255 170 205;
 
   /* the day's page is plain white, like paper (Kim did not want a
      dotted floor); the panels' ink outlines and shadows give it its depth */
   --texture: none;
   --shadow-rest: 4px 4px 0 rgb(var(--drop));
   --shadow-hover: 6px 6px 0 rgb(var(--drop));
-  --bars: linear-gradient(90deg, #f1ebe7 0 14.29%, #ecd9a4 0 28.57%, #f0b8ca 0 42.86%, #bd7f99 0 57.14%, #a896c4 0 71.43%, #6b4a68 0 85.71%, #2e242b 0);
+  --bars: linear-gradient(90deg, #fff4ec 0 14.29%, #ffd66b 0 28.57%, #ff9cc2 0 42.86%, #d94f93 0 57.14%, #b58aff 0 71.43%, #6a3fb5 0 85.71%, #2b1240 0);
 
   --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -103,32 +104,33 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Night: the studio after hours, black as lacquer */
-  --bg: 14 12 15;
-  --surface: 23 19 24;
-  --surface-top: 33 28 34;
-  --ink: 250 245 243;
-  --gray-50: 18 15 19;
-  --gray-100: 37 31 38;
-  --gray-200: 54 46 55;
-  --gray-300: 84 72 84;
-  --gray-400: 168 154 163; /* 6.6:1 on the cards */
-  --gray-500: 195 183 191;
-  --gray-600: 219 210 215;
-  --gray-700: 229 221 225;
-  --gray-800: 237 230 233;
-  --gray-900: 244 238 240;
-  --accent: 240 184 202;
-  --accent-deep: 138 84 106;
-  --accent-ink: 30 14 22;
-  --fuji: 206 192 224;
-  --gold: 243 226 178;
-  --bloom: 246 213 223;
-  --live: 240 184 202;
-  --edge: 84 72 84;
-  --drop: 5 4 6;
-  --px-fill: 74 62 74;
-  --name-shadow: 128 78 99;
+  /* Night: the sky over the cherry trees */
+  --bg: 23 11 32;
+  --surface: 37 19 51;
+  --surface-top: 52 28 71;
+  --ink: 255 247 250;
+  --gray-50: 30 15 42;
+  --gray-100: 55 30 74;
+  --gray-200: 79 46 102;
+  --gray-300: 118 72 146;
+  --gray-400: 190 164 208; /* 7:1 on the cards */
+  --gray-500: 208 187 222;
+  --gray-600: 229 214 238;
+  --gray-700: 236 223 243;
+  --gray-800: 243 233 247;
+  --gray-900: 249 241 250;
+  --accent: 255 148 191;
+  --accent-deep: 168 52 118;
+  --accent-ink: 46 8 32;
+  --fuji: 200 172 255;
+  --gold: 255 214 107;
+  --gold-deep: 150 84 160;
+  --bloom: 255 196 219;
+  --live: 255 214 107;
+  --edge: 118 72 146;
+  --drop: 10 3 16;
+  --px-fill: 92 52 120;
+  --name-shadow: 176 58 128;
 
   /* scanlines, faint */
   --texture: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 4px);
@@ -418,24 +420,28 @@ a.ext:hover::after {
   width: 1rem;
   height: 1rem;
 }
-/* the one that matters is solid ink (ivory at night), and blushes */
+/* the one that matters is lit: gold, with the violet of the night under it */
 .btn--primary {
-  background: rgb(var(--ink));
-  border-color: rgb(var(--ink));
+  background: rgb(var(--gold));
+  border-color: rgb(var(--gold));
   box-shadow:
-    inset -2px -3px 0 rgb(var(--gray-400) / 0.55),
-    0 3px 0 rgb(var(--accent-deep));
-  color: rgb(var(--bg));
+    inset -2px -3px 0 rgb(var(--gold-deep) / 0.42),
+    inset 2px 2px 0 rgb(255 255 255 / 0.55),
+    0 3px 0 rgb(var(--drop));
+  color: #2b1040;
+}
+:root[data-theme="light"] .btn--primary {
+  border-color: rgb(var(--edge));
 }
 .btn--primary:hover {
   background: rgb(var(--bloom));
-  border-color: rgb(var(--bloom));
-  color: #1e0e16;
+  color: #2b1040;
 }
 .btn--primary:active {
   box-shadow:
-    inset -2px -1px 0 rgb(var(--gray-400) / 0.55),
-    0 0 0 rgb(var(--accent-deep));
+    inset -2px -1px 0 rgb(var(--gold-deep) / 0.42),
+    inset 2px 2px 0 rgb(255 255 255 / 0.55),
+    0 0 0 rgb(var(--drop));
 }
 .btn--sm {
   min-height: 2.4rem;
@@ -878,6 +884,12 @@ a.ext:hover::after {
   order: 2;
   white-space: nowrap;
 }
+/* a long title and its note do not fit side by side on a narrow desktop */
+@media (max-width: 1199px) {
+  .section__aside {
+    display: none;
+  }
+}
 @media (max-width: 639px) {
   .section {
     padding-top: 3.75rem;
@@ -905,6 +917,28 @@ a.ext:hover::after {
   .section__title {
     font-size: 30px;
   }
+}
+/* The parts of the page take turns: blossom, gold, wisteria. The number, the
+   glyph, the tab, the dates and the marks in a part all follow. By day gold
+   is too pale to read on white, so blossom and wisteria share it */
+:root[data-theme="dark"] .section:nth-of-type(3n + 2) {
+  --accent: 255 214 107;
+  --accent-deep: 150 84 160;
+  --accent-ink: 43 16 64;
+}
+:root[data-theme="dark"] .section:nth-of-type(3n) {
+  --accent: 200 172 255;
+  --accent-deep: 106 63 181;
+  --accent-ink: 33 12 58;
+}
+:root[data-theme="light"] .section:nth-of-type(even) {
+  --accent: 98 56 176;
+  --accent-deep: 58 28 116;
+  --bloom: 222 204 255;
+}
+:root[data-theme="dark"] .section .frame__label {
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
 }
 .prose {
   color: rgb(var(--gray-600));
@@ -1137,8 +1171,8 @@ a.ext:hover::after {
   top: calc((var(--y) - 24) * var(--u));
   width: calc(2 * var(--u));
   height: var(--u);
-  background: #f8e4ea;
-  box-shadow: var(--u) var(--u) 0 #e3c0cd;
+  background: #ffc9de;
+  box-shadow: var(--u) var(--u) 0 #ff94bf;
   opacity: 0;
   pointer-events: none;
   animation: petal var(--t) linear var(--w) infinite;
@@ -1172,7 +1206,7 @@ a.ext:hover::after {
   width: calc(96 * var(--u));
   height: calc(72 * var(--u));
   overflow: hidden;
-  background: #0b080a;
+  background: #0b0412;
   cursor: pointer;
   /* the glass's rounded corners, in steps */
   clip-path: polygon(
@@ -1216,8 +1250,8 @@ a.ext:hover::after {
   font-size: calc(8 * var(--u));
   line-height: 1;
   text-transform: uppercase;
-  color: #fbeff2;
-  text-shadow: var(--u) var(--u) 0 #0b080a;
+  color: #fff3f8;
+  text-shadow: var(--u) var(--u) 0 #0b0412;
   opacity: 0;
 }
 .tv__osd.is-on {
@@ -1240,8 +1274,8 @@ a.ext:hover::after {
   display: flex;
   align-items: center;
   padding: 0 calc(3 * var(--u));
-  background: #2a1f26;
-  color: #f8d3de;
+  background: #c94f9f;
+  color: #ffffff;
 }
 .tv__line {
   flex: 1;
@@ -1250,8 +1284,8 @@ a.ext:hover::after {
   align-items: center;
   padding: 6px 10px;
   overflow: hidden;
-  background: rgb(252 248 246 / 0.95);
-  color: #1e151b;
+  background: rgb(255 249 252 / 0.95);
+  color: #24102f;
   line-height: 1.3;
 }
 .tv__line-in {
@@ -1271,10 +1305,10 @@ a.ext:hover::after {
   animation: tv-on 420ms steps(7, end);
 }
 .tv__led {
-  fill: #f0b8ca;
+  fill: #4d1a3a;
 }
 .tv.is-off .tv__led {
-  fill: #4a3f45;
+  fill: #a987ae;
 }
 .tv__ears {
   transform-box: view-box;
@@ -2282,7 +2316,7 @@ a.ext:hover::after {
 .lightbox__backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(10 7 10 / 0.92);
+  background: rgb(13 5 20 / 0.92);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transform: translateZ(0);
@@ -2328,9 +2362,9 @@ a.ext:hover::after {
   max-width: 90vw;
   max-height: min(85vh, 100%);
   object-fit: contain;
-  border: 2px solid rgb(240 184 202 / 0.35);
+  border: 2px solid rgb(255 148 191 / 0.35);
   border-radius: 0;
-  background: rgb(29 23 29);
+  background: rgb(37 19 51);
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -2347,19 +2381,19 @@ a.ext:hover::after {
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(219 205 212 / 0.8);
+  color: rgb(222 204 234 / 0.8);
 }
 .lightbox__title {
-  color: rgb(240 184 202);
+  color: rgb(255 148 191);
 }
 .lightbox__count {
-  color: rgb(219 205 212 / 0.6);
+  color: rgb(222 204 234 / 0.6);
 }
 .lightbox__plain {
   padding: 0.3rem 0.7rem 0.25rem;
-  border: 2px solid rgb(219 205 212 / 0.35);
+  border: 2px solid rgb(222 204 234 / 0.35);
   border-radius: 0;
-  background: rgb(29 23 29 / 0.85);
+  background: rgb(37 19 51 / 0.85);
   color: rgb(250 245 243);
   font: inherit;
   letter-spacing: inherit;
@@ -2368,8 +2402,8 @@ a.ext:hover::after {
   transition: border-color 200ms ease, color 200ms ease;
 }
 .lightbox__plain:hover {
-  border-color: rgb(240 184 202);
-  color: rgb(240 184 202);
+  border-color: rgb(255 148 191);
+  color: rgb(255 148 191);
 }
 .lightbox__cap [hidden] {
   display: none;
@@ -2396,7 +2430,7 @@ a.ext:hover::after {
   flex: none;
   width: 4rem;
   height: 3rem;
-  border: 2px solid rgb(219 205 212 / 0.2);
+  border: 2px solid rgb(222 204 234 / 0.2);
   border-radius: 0;
   overflow: hidden;
   opacity: 0.55;
@@ -2429,7 +2463,7 @@ a.ext:hover::after {
 }
 .lightbox__thumb[aria-current="true"] {
   opacity: 1;
-  border-color: rgb(240 184 202);
+  border-color: rgb(255 148 191);
 }
 .lightbox__close,
 .lightbox__btn {
@@ -2441,15 +2475,15 @@ a.ext:hover::after {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0;
-  border: 2px solid rgb(219 205 212 / 0.3);
-  background: rgb(29 23 29 / 0.85);
+  border: 2px solid rgb(222 204 234 / 0.3);
+  background: rgb(37 19 51 / 0.85);
   color: rgb(250 245 243);
   transition: border-color 200ms ease, color 200ms ease;
 }
 .lightbox__close:hover,
 .lightbox__btn:hover {
-  border-color: rgb(240 184 202);
-  color: rgb(240 184 202);
+  border-color: rgb(255 148 191);
+  color: rgb(255 148 191);
 }
 .lightbox__close {
   top: 1rem;
@@ -3092,6 +3126,16 @@ body.is-lightboxed {
     grid-template-columns: 7rem 1fr;
   }
 }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .contact__row {
+    grid-template-columns: 5.25rem 1fr;
+    column-gap: 0.75rem;
+  }
+  .contact__row a,
+  .contact__row .val {
+    font-size: 14px;
+  }
+}
 @media (min-width: 900px) {
   .contact {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -3107,8 +3151,9 @@ body.is-lightboxed {
 /* --------------------------------------------------------------------------
    The closing shot (tools/scenery.py): the page's own column runs on, and the
    town comes up out of the page's own colour, so there is no edge to cross.
-   One dot is one pixel of the set in the hero, and --at is the dot of the
-   picture that stands in the middle of the column.
+   A cord of lanterns hangs over it, one for each channel, and each is a way
+   back to its project. One dot is one pixel of the set in the hero, and --at
+   is the dot of the picture that stands in the middle of the column.
    -------------------------------------------------------------------------- */
 .foot {
   --dot: 2px;
@@ -3126,7 +3171,7 @@ body.is-lightboxed {
   left: calc(50% - var(--at) * var(--dot));
   bottom: var(--bar);
   width: calc(800 * var(--dot));
-  height: calc(112 * var(--dot));
+  height: calc(84 * var(--dot));
   background: url("../assets/scene/close-day.webp") 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
@@ -3137,15 +3182,17 @@ body.is-lightboxed {
 .foot__cushion {
   position: absolute;
   left: calc(514 * var(--dot));
-  top: calc(103 * var(--dot));
+  top: calc(75 * var(--dot));
   width: calc(28 * var(--dot));
   height: 1px;
 }
 .foot__words {
+  display: grid;
+  gap: 1.5rem 3.5rem;
   width: 100%;
   max-width: var(--measure);
   margin: 0 auto;
-  padding-bottom: calc(104 * var(--dot));
+  padding-bottom: calc(80 * var(--dot));
 }
 .foot__title {
   font-family: var(--font-display);
@@ -3154,11 +3201,87 @@ body.is-lightboxed {
   line-height: 0.9;
   letter-spacing: 0.01em;
   color: rgb(var(--ink));
+  text-shadow: 0.06em 0.06em 0 rgb(var(--name-shadow));
 }
 .foot__sub {
   max-width: 24rem;
-  margin-top: 0.6rem;
+  margin-top: 0.8rem;
   color: rgb(var(--gray-600));
+}
+/* the lanterns: lit paper, brighter when you reach for one */
+.lanterns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.cord {
+  position: relative;
+  align-self: start;
+}
+.lanterns__cord {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20px;
+  width: 100%;
+  overflow: visible;
+  fill: rgb(var(--gray-300));
+}
+.lantern {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2px 0.15rem 0.35rem;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration-color: transparent;
+  color: rgb(var(--ink));
+}
+.lantern:hover {
+  text-decoration-color: rgb(var(--gold));
+}
+.lantern [data-px-lantern] {
+  min-height: 44px;
+}
+.lamp {
+  display: block;
+  width: 32px;
+  height: 44px;
+  transform-origin: 50% 0;
+}
+.lantern:hover .lamp,
+.lantern:focus-visible .lamp {
+  animation: sway 900ms steps(6, end);
+}
+@keyframes sway {
+  25% {
+    transform: rotate(9deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+}
+.lamp-c { fill: rgb(var(--gray-300)); }
+.lamp-k { fill: #3a1450; }
+.lamp-p { fill: #ffdf80; }
+.lamp-h { fill: #fff6d5; }
+.lamp-s { fill: #e9b76a; }
+.lamp-r { fill: #d58fb4; }
+.lamp-t { fill: #c94f9f; }
+.lanterns li:nth-child(even) .lamp-p { fill: #ff9ccb; }
+.lanterns li:nth-child(even) .lamp-h { fill: #ffe3ef; }
+.lanterns li:nth-child(even) .lamp-s { fill: #d767a8; }
+.lanterns li:nth-child(even) .lamp-r { fill: #b24c9c; }
+.lanterns li:nth-child(even) .lamp-t { fill: #ffd66b; }
+.lantern:hover .lamp-p,
+.lantern:focus-visible .lamp-p { fill: #fff0b8; }
+.lanterns li:nth-child(even) .lantern:hover .lamp-p,
+.lanterns li:nth-child(even) .lantern:focus-visible .lamp-p { fill: #ffc9de; }
+@media (max-width: 359px) {
+  .lantern {
+    font-size: 13px;
+  }
 }
 /* the front of the porch */
 .foot__bar {
@@ -3200,7 +3323,7 @@ body.is-lightboxed {
 }
 @media (max-width: 639px) {
   .foot {
-    --bar: 5.75rem;
+    --bar: 5.5rem;
   }
   .foot__row {
     flex-direction: column-reverse;
@@ -3216,25 +3339,38 @@ body.is-lightboxed {
   .foot__title {
     font-size: 50px;
   }
+  .lamp {
+    width: 48px;
+    height: 66px;
+  }
+  .lantern [data-px-lantern] {
+    min-height: 66px;
+  }
 }
 @media (min-width: 1024px) {
   .foot {
-    --dot: 3px;
-    --at: 474;
     margin-left: var(--sidebar-w);
   }
   .foot,
   .foot__bar {
-    padding-inline: 4rem;
+    padding-inline: 2.5rem;
   }
 }
-/* wide enough for the words to stand beside the moon, over the low roofs */
+/* wide enough for the words and the lanterns to share the sky */
 @media (min-width: 1280px) {
   .foot {
+    --dot: 3px;
     --at: 404;
   }
   .foot__words {
-    padding-bottom: calc(70 * var(--dot));
+    grid-template-columns: 22rem minmax(0, 1fr);
+    padding-bottom: calc(75 * var(--dot));
+  }
+}
+@media (min-width: 1440px) {
+  .foot,
+  .foot__bar {
+    padding-inline: 4rem;
   }
 }
 @media (min-width: 2600px) {
@@ -3547,7 +3683,7 @@ html.kuro-held * {
   animation: resume-in 260ms var(--ease-out);
 }
 .resume::backdrop {
-  background: rgb(10 7 10 / 0.6);
+  background: rgb(13 5 20 / 0.6);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -3706,7 +3842,7 @@ html.kuro-held * {
 }
 
 :root[data-theme="dark"] .kuro__sprite {
-  filter: drop-shadow(0 0 1px rgb(250 236 241 / 0.85)) drop-shadow(0 0 5px rgb(240 184 202 / 0.22));
+  filter: drop-shadow(0 0 1px rgb(250 236 241 / 0.85)) drop-shadow(0 0 5px rgb(255 148 191 / 0.22));
 }
 .kuro-bubble {
   font-size: 13px;
