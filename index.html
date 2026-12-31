@@ -9,7 +9,7 @@
       content="Adrian Kim P. De Guzman — full-stack developer, mobile developer, and QA tester from Ligao City, Albay, Philippines. BSIT student building web, mobile, and civic tech systems."
     />
     <meta name="author" content="Adrian Kim P. De Guzman" />
-    <meta name="theme-color" content="#0b0f1e" />
+    <meta name="theme-color" content="#0e0c0f" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Adrian Kim P. De Guzman" />
@@ -22,7 +22,7 @@
     <meta property="og:image" content="https://kim-deguzman.vercel.app/assets/profile/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Adrian Kim P. De Guzman on Kim TV, a blue pixel television under the moon and a cherry branch" />
+    <meta property="og:image:alt" content="Adrian Kim P. De Guzman on Kim TV, an ivory pixel television in front of a low moon and a cherry branch" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Adrian Kim P. De Guzman — Full-Stack Developer" />
     <meta name="twitter:image" content="https://kim-deguzman.vercel.app/assets/profile/og.png" />
@@ -1051,66 +1051,29 @@
           </section>
           </div>
         </main>
-    </div>
 
-    <!-- ================================================================ The end card -->
-    <!-- js/scene.js draws the town, the lake and the set on the shore; its
-         screen says つづく, "to be continued" -->
-    <footer class="foot" data-scene aria-labelledby="foot-title">
-      <canvas class="foot__scene" data-scene-canvas aria-hidden="true"></canvas>
-      <div class="foot__sky">
-        <div class="foot__lead" data-scene-words>
-          <h2 class="foot__title" id="foot-title"><span>To be</span> <span>continued</span></h2>
-          <p class="foot__sub">Thanks for watching. The next episode is still being written, and it could be about your project.</p>
-          <div class="foot__do">
-            <a class="btn btn--primary btn--lg" href="mailto:deguzmanadriankim@gmail.com?subject=New%20project%20for%20Kim" data-px-mail>
-              <svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>
-              Send an email
-            </a>
-            <a class="btn btn--lg" href="#top">
-              <svg class="icon" aria-hidden="true"><use href="#i-arrow-up" /></svg>
-              Watch again
-            </a>
+      <!-- ============================================================== The closing shot -->
+      <!-- The set, the moon and the tree of the hero, seen from further back
+           (tools/scenery.py). The set says つづく, "to be continued" -->
+      <footer class="foot" id="foot" aria-labelledby="foot-title">
+        <div class="foot__scene" aria-hidden="true"><span class="foot__cushion" data-kuro-bed></span></div>
+        <div class="foot__words">
+          <h2 class="foot__title" id="foot-title">To be continued</h2>
+          <p class="foot__sub">Thanks for watching. The next episode could be about your project.</p>
+        </div>
+        <div class="foot__bar">
+          <div class="foot__row">
+            <p>&copy; <span data-year>2026</span> Adrian Kim P. De Guzman</p>
+            <nav class="foot__links" aria-label="Footer">
+              <a href="resume.pdf" target="_blank" rel="noopener" data-resume-open>Resume</a>
+              <a href="https://github.com/Vurios" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+              <a href="https://www.linkedin.com/in/adrian-kim-de-guzman/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>
+              <a href="#top">Watch again <svg class="icon" aria-hidden="true"><use href="#i-arrow-up" /></svg></a>
+            </nav>
           </div>
         </div>
-        <nav class="foot__lists" aria-label="Footer" data-scene-words>
-          <div class="foot__list">
-            <h3>Programme</h3>
-            <ul>
-              <li><a href="#about">About</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#skills">Skills</a></li>
-              <li><a href="#internships">Internships</a></li>
-              <li><a href="#achievements">Achievements</a></li>
-            </ul>
-          </div>
-          <div class="foot__list">
-            <h3>Channels</h3>
-            <ul>
-              <li><a href="#project-pieces-of-home">Pieces of Home</a></li>
-              <li><a href="#project-devtayo">DevTayo</a></li>
-              <li><a href="#project-saro">SARO</a></li>
-              <li><a href="#project-argusph">ARGUSPH</a></li>
-              <li><a href="#project-library-assistant">Library Assistant</a></li>
-            </ul>
-          </div>
-          <div class="foot__list">
-            <h3>Elsewhere</h3>
-            <ul>
-              <li><a href="https://github.com/Vurios" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-              <li><a href="https://www.linkedin.com/in/adrian-kim-de-guzman/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-              <li><a href="https://www.facebook.com/kim.pdeguzman/" target="_blank" rel="noopener noreferrer">Facebook<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-              <li><a href="resume.pdf" target="_blank" rel="noopener" data-resume-open>Resume</a></li>
-            </ul>
-          </div>
-        </nav>
-      </div>
-      <span class="foot__ledge" aria-hidden="true"></span>
-      <div class="foot__ground" data-scene-ground>
-        <p>&copy; <span data-year>2026</span> Adrian Kim P. De Guzman</p>
-        <p><span class="only-night">Kuro is on night watch</span><span class="only-day">Kuro is napping in the sun</span></p>
-      </div>
-    </footer>
+      </footer>
+    </div>
 
     <button class="to-top" type="button" data-to-top aria-label="Back to top">
       <svg class="icon" aria-hidden="true"><use href="#i-arrow-up" /></svg>
@@ -1143,7 +1106,6 @@
     <script src="js/images.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/pixel.js" defer></script>
-    <script src="js/scene.js" defer></script>
     <script src="js/kuro.js" defer></script>
   </body>
 </html>

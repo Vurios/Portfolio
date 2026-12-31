@@ -839,7 +839,7 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function setTheme(theme) {
     root.setAttribute("data-theme", theme);
-    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#0b0f1e" : "#ffffff");
+    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#0e0c0f" : "#ffffff");
     var next = theme === "dark" ? "light" : "dark";
     for (var i = 0; i < toggles.length; i++) {
       toggles[i].setAttribute("aria-label", "Switch to " + next + " mode");
@@ -1231,7 +1231,8 @@
     var topTicking = false;
     var updateTop = function () {
       topTicking = false;
-      toTop.classList.toggle("is-shown", window.scrollY > 700);
+      // not at the very end: the footer has its own way back up
+      toTop.classList.toggle("is-shown", window.scrollY > 700 && window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 120);
     };
     window.addEventListener(
       "scroll",

@@ -300,7 +300,7 @@
   /* =================================================== envelopes on email */
   // An envelope with its flap closed: the folds in ink, the lower half in
   // the paper's own shade
-  var MAIL_MAP = { K: "#121a36", W: "#ffffff", L: "#dbe3f5" };
+  var MAIL_MAP = { K: "#1e151b", W: "#ffffff", L: "#f3dfe6" };
   var MAIL = art(`
     KKKKKKKKKKKKKKKK
     KKWWWWWWWWWWWWKK
@@ -352,13 +352,13 @@
     KhKKKKKKKKKKKKKKKKKKKKKKRssssssK
     KssssssssssssssssssssssssssssssK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-    ...KKKKK................KKKKK...
-    ...KKKKK................KKKKK...
+    ...ZZZZZ................ZZZZZ...
+    ...ZZZZZ................ZZZZZ...
   `);
   var TV07_MAP = {
-    K: "#0c1228", R: "#3157a8", h: "#6d93dd", s: "#23407f", Z: "#35426f", M: "#dbe1f0", W: "#ffffff",
-    w: "#c9d3ec", y: "#efd98a", c: "#8fd3dc", g: "#5b8fd6", m: "#f0b5c7", r: "#7d74b8", b: "#2c4a9e",
-    n: "#0e1640", p: "#1b2a63", k: "#05070f"
+    K: "#171115", R: "#ebe4df", h: "#ffffff", s: "#cbbfbd", Z: "#453a41", M: "#3a2f37", W: "#ffffff",
+    w: "#f1ebe7", y: "#ecd9a4", c: "#f0b8ca", g: "#bd7f99", m: "#a896c4", r: "#6b4a68", b: "#2e242b",
+    n: "#3b2936", p: "#54404d", k: "#0b080a"
   };
   var OSD07 = art(`
     GGG.GGG
@@ -370,7 +370,7 @@
   var tvSlots = document.querySelectorAll("[data-px-tv07]");
   for (var tj = 0; tj < tvSlots.length; tj++) {
     tvSlots[tj].appendChild(
-      svgEl(draw(TV07, 0, 0, TV07_MAP) + '<g class="tv07__osd">' + draw(OSD07, 15, 10, { G: "#dbe8ff" }) + "</g>", {
+      svgEl(draw(TV07, 0, 0, TV07_MAP) + '<g class="tv07__osd">' + draw(OSD07, 15, 10, { G: "#fbeff2" }) + "</g>", {
         class: "px-tv07",
         viewBox: "0 0 32 28",
         width: 128,
@@ -409,7 +409,7 @@
     .....BbbbbbbbbbbbB.....
     ....BBBBBBBBBBBBBBB....
   `);
-  var TROPHY_MAP = { Y: "#ecd07a", H: "#fff8dc", y: "#cdb05c", s: "#ab8f45", S: "#fffbea", B: "#1a2244", b: "#2c3a6b", W: "#dfe6f6" };
+  var TROPHY_MAP = { Y: "#ecd07a", H: "#fff8dc", y: "#cdb05c", s: "#ab8f45", S: "#fffbea", B: "#2a1f27", b: "#4b3a45", W: "#f3e9ec" };
   var cups = document.querySelectorAll("[data-px-trophy]");
   for (var ci = 0; ci < cups.length; ci++) cups[ci].appendChild(icon(TROPHY, "px-trophy", 3, TROPHY_MAP));
 
@@ -570,27 +570,30 @@
 
     /* ------------------------------------------------------ the set */
     var W = 132, H = 126;
-    // indigo lacquer
+    // ivory, with a black face and black knobs, so the picture is the
+    // brightest thing on it and a black cat can sit on top
     var C = {
-      o: "#0c1228", // outline
-      b: "#3157a8", // body
-      h: "#6d93dd", // lit edge
-      hh: "#cfdefc", // glint
-      s: "#23407f", // shade
-      ss: "#14275a", // deep shade
-      z: "#18203c", // bezel
-      zr: "#35426f", // bezel rim
-      m: "#dbe1f0", // metal
-      mh: "#ffffff", // metal, lit
-      ms: "#8f9abd", // metal, in shade
-      g: "#14275a" // the grille's waves
+      o: "#171115", // outline
+      b: "#ebe4df", // body
+      h: "#ffffff", // lit edge
+      hh: "#ffffff", // glint
+      s: "#cbbfbd", // shade
+      ss: "#9a8c90", // deep shade
+      z: "#221b20", // bezel
+      zr: "#453a41", // bezel rim
+      m: "#3a2f37", // the knobs
+      mh: "#94818b", // knobs, lit
+      ms: "#1e171c", // knobs, in shade
+      e: "#8f8088", // the ears
+      eh: "#d6cace", // the ears, lit
+      g: "#a89a9c" // the grille's waves
     };
     var body = new Pixels(W, H);
     // feet
     [16, 104].forEach(function (x) {
       body.rect(x, 115, 12, 8, C.o);
       body.rect(x + 1, 116, 10, 6, C.zr);
-      body.rect(x + 1, 116, 10, 1, C.ms);
+      body.rect(x + 1, 116, 10, 1, C.mh);
     });
     // the cabinet, lit from the upper left
     body.round(2, 32, 128, 86, [3, 2, 1, 1], C.o);
@@ -607,8 +610,8 @@
     body.rect(9, 37, 98, 74, C.zr);
     body.rect(10, 38, 96, 72, "#05040a");
     // a badge under the glass
-    body.rect(52, 113, 12, 2, C.m);
-    body.rect(52, 113, 12, 1, C.mh);
+    body.rect(52, 113, 12, 2, C.o);
+    body.rect(53, 113, 10, 1, "#f0b8ca");
     // the control panel: two knobs, the grille, the power key
     body.rect(111, 37, 15, 76, C.s);
     body.rect(111, 37, 15, 1, C.ss);
@@ -637,18 +640,18 @@
       }
     body.rect(113, 103, 11, 6, C.o);
     body.rect(114, 104, 9, 4, C.zr);
-    body.rect(114, 104, 9, 1, C.ms);
+    body.rect(114, 104, 9, 1, C.mh);
 
     // the rabbit ears, on a base of their own (they wobble on a channel change)
     var ears = new Pixels(W, 34);
-    ears.line(61, 27, 35, 4, C.ms);
-    ears.line(60, 27, 34, 4, C.m);
-    ears.line(71, 27, 89, 2, C.ms);
-    ears.line(72, 27, 90, 2, C.m);
+    ears.line(61, 27, 35, 4, C.e);
+    ears.line(60, 27, 34, 4, C.eh);
+    ears.line(71, 27, 89, 2, C.e);
+    ears.line(72, 27, 90, 2, C.eh);
     ears.disc(34, 3, 1.6, C.o);
-    ears.set(34, 3, C.mh);
+    ears.set(34, 3, C.h);
     ears.disc(90, 2, 1.6, C.o);
-    ears.set(90, 2, C.mh);
+    ears.set(90, 2, C.h);
     ears.round(50, 26, 32, 7, [2, 1], C.o);
     ears.round(51, 27, 30, 5, [1], C.z);
     ears.rect(53, 27, 26, 1, C.zr);
@@ -658,7 +661,7 @@
     var art0 =
       '<g class="tv__ears">' + ears.paths() + "</g>" +
       body.paths() +
-      '<rect class="tv__pointer" x="117" y="43" width="2" height="2" fill="#0c1228"/>' +
+      '<rect class="tv__pointer" x="117" y="43" width="2" height="2" fill="#f0b8ca"/>' +
       '<rect class="tv__led" x="119" y="105" width="2" height="2"/>' +
       '<rect class="tv__knob-hit" x="112" y="41" width="13" height="13" fill="transparent"/>';
     var svg = svgEl(art0, {
@@ -772,13 +775,13 @@
           b += d[i + 2];
           n++;
         }
-        if (!n) return [150, 180, 255];
+        if (!n) return [240, 214, 222];
         // lifted towards white: light, not paint
         return [r / n, gg / n, b / n].map(function (v) {
           return Math.round(v * 0.6 + 255 * 0.4);
         });
       } catch (e) {
-        return [150, 180, 255];
+        return [240, 214, 222];
       }
     }
 
@@ -800,15 +803,15 @@
         var f = frames[blink ? "kim-blink" : "kim"] || frames.kim;
         if (f) ctx.drawImage(f, 0, 0, 96, 72);
         else {
-          ctx.fillStyle = "#111a35";
+          ctx.fillStyle = "#1c141a";
           ctx.fillRect(0, 0, 96, 72);
         }
         if (cursorOn) {
-          ctx.fillStyle = "#8fd3dc";
+          ctx.fillStyle = "#f0b8ca";
           ctx.fillRect(CURSOR[0], CURSOR[1], CURSOR[2], CURSOR[3]);
         }
         if (!mastOn) {
-          ctx.fillStyle = "#0a1129";
+          ctx.fillStyle = "#171115";
           ctx.fillRect(MAST[0], MAST[1], 1, 1);
         }
         if (glint) {
@@ -848,7 +851,7 @@
     }
     // A test card, while the set warms up
     function bars() {
-      var top = ["#c9d3ec", "#efd98a", "#8fd3dc", "#5b8fd6", "#f0b5c7", "#7d74b8", "#2c4a9e"];
+      var top = ["#f1ebe7", "#ecd9a4", "#f0b8ca", "#bd7f99", "#a896c4", "#6b4a68", "#2e242b"];
       var w = 96 / 7;
       for (var i = 0; i < 7; i++) {
         ctx.fillStyle = top[i];
@@ -856,11 +859,11 @@
         ctx.fillStyle = top[6 - i];
         ctx.fillRect(Math.round(i * w), 50, Math.ceil(w), 7);
       }
-      ctx.fillStyle = "#0e1640";
+      ctx.fillStyle = "#3b2936";
       ctx.fillRect(0, 57, 24, 15);
       ctx.fillStyle = "#f7f2eb";
       ctx.fillRect(24, 57, 24, 15);
-      ctx.fillStyle = "#1b2a63";
+      ctx.fillStyle = "#54404d";
       ctx.fillRect(48, 57, 24, 15);
       ctx.fillStyle = "#05040a";
       ctx.fillRect(72, 57, 24, 15);
@@ -973,7 +976,7 @@
         load(CHANNELS[ch].id === "kim" ? "kim" : CHANNELS[ch].id, function () {
           if (channel !== ch || !power) return;
           paint(ch);
-          glow(ambient[ch === 0 ? "kim" : CHANNELS[ch].id] || [150, 180, 255]);
+          glow(ambient[ch === 0 ? "kim" : CHANNELS[ch].id] || [240, 214, 222]);
         });
         paint(ch);
       };
@@ -1001,7 +1004,7 @@
       if (powerBtn) powerBtn.setAttribute("aria-label", on ? "Turn Kim TV off" : "Turn Kim TV on");
       if (user && liveEl) liveEl.textContent = on ? "Kim TV is on." : "Kim TV is off.";
       document.dispatchEvent(new CustomEvent("kimtv:power", { detail: { on: on, user: !!user } }));
-      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [150, 180, 255]);
+      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [240, 214, 222]);
       if (!on) {
         schedule();
         return;
@@ -1178,7 +1181,7 @@
     document.addEventListener("visibilitychange", sync);
     // the theme changes how the light falls on the page
     new MutationObserver(function () {
-      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [150, 180, 255]);
+      glow(ambient[channel === 0 ? "kim" : CHANNELS[channel].id] || [240, 214, 222]);
     }).observe(docEl, { attributes: true, attributeFilter: ["data-theme"] });
     blinkLater();
     tickLater();

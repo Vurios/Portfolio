@@ -161,27 +161,27 @@ MULLIONS = (23, 72)
 
 
 def studio(scale=1):
-    c = Canvas(W, H, "#0c1130", scale)
+    c = Canvas(W, H, "#181216", scale)
     x0, y0, x1, y1 = GLASS
 
     # the wall around the window, darker towards the floor
-    vgrad(c, 0, 0, W, H, [(0, "#080c22"), (30, "#0c1130"), (46, "#161d48"), (54, "#202860")])
+    vgrad(c, 0, 0, W, H, [(0, "#110d0f"), (30, "#181216"), (46, "#271e23"), (54, "#352930")])
 
-    # the night through the window: deep blue overhead, warm city glow low
+    # the night through the window: near black overhead, the city's glow low
     vgrad(c, x0, y0, x1, y1, [
-        (y0, "#070d28"), (13, "#0d1740"), (21, "#152357"),
-        (28, "#1f336f"), (34, "#2d4788"), (40, "#4360a0"), (y1, "#6480b8"),
+        (y0, "#130d11"), (13, "#21171d"), (21, "#30232b"),
+        (28, "#43313c"), (34, "#594451"), (40, "#725d6a"), (y1, "#9a7585"),
     ])
     # a softer pool of light behind Kim's head, so the hair stands off it
     for y in range(y0, y1):
         for x in range(x0, x1):
             d = ((x - 48) / 24) ** 2 + ((y - 22) / 20) ** 2
             if d < 1 and (1 - d) * 0.9 > bayer(x, y):
-                lift(c, x, y, (10, 14, 22))
+                lift(c, x, y, (18, 13, 16))
     rnd = random.Random(7)
     for _ in range(26):
         sx, sy = rnd.randrange(x0, x1), rnd.randrange(y0, 24)
-        c.set(sx, sy, rnd.choice(["#8d96e8", "#b7bdf4", "#ffffff", "#6f76c9"]))
+        c.set(sx, sy, rnd.choice(["#bf8ea3", "#d9b8c6", "#ffffff", "#9d6f83"]))
 
     # the city: a far row of towers, a near row with lit windows, a mast
     def towers(seed, top, bottom, body, lit, rate, wmin, wmax):
@@ -207,10 +207,10 @@ def studio(scale=1):
         for x in range(px - 9, px + 10):
             d = math.hypot(x - px, y - py)
             if d < 8.6 and x < x1:
-                c.set(x, y, "#f2f5ff" if (1.1 - d / 9) > bayer(x, y) else "#cfdaf6")
-    towers(3, 27, 35, "#1a2a60", ["#3f5496", "#7f95d8", "#b9b48e"], 0.22, 4, 8)
-    towers(11, 33, 41, "#0e1636", ["#ffe9a8", "#fff3cf", "#ffe9a8", "#bfe3ff", "#f3d3de"], 0.34, 5, 10)
-    dark = "#0a1129"
+                c.set(x, y, "#faf3f6" if (1.1 - d / 9) > bayer(x, y) else "#e8d5dd")
+    towers(3, 27, 35, "#382932", ["#66535e", "#b58b9d", "#b9b48e"], 0.22, 4, 8)
+    towers(11, 33, 41, "#1e161b", ["#ffe9a8", "#fff3cf", "#ffe9a8", "#efd8e1", "#f3d3de"], 0.34, 5, 10)
+    dark = "#171115"
     y = 45
     for i in range(5):  # five storeys, each smaller than the one below
         eave, half = 8 - i, max(2, 5 - i)
@@ -219,45 +219,45 @@ def studio(scale=1):
             c.set(wx, y - 2, "#ffe9a8")
         c.rect(px - eave + 1, y - 4, 2 * eave - 1, 1, dark)
         c.rect(px - eave, y - 5, 1, 1, dark), c.rect(px + eave, y - 5, 1, 1, dark)
-        c.rect(px - eave + 2, y - 5, 2 * eave - 3, 1, "#22346e")
+        c.rect(px - eave + 2, y - 5, 2 * eave - 3, 1, "#43333d")
         y -= 5
     mx, my = MAST
     c.rect(mx, my, 1, y - my, dark)
     c.set(mx, my, "#ffe9a8")
 
     # the frame: a top rail, two mullions and the sill
-    c.rect(x0 - 1, y0 - 1, x1 - x0 + 2, 1, "#060918")
-    c.rect(x0 - 1, y0, 1, y1 - y0, "#060918")
-    c.rect(x1, y0, 1, y1 - y0, "#060918")
+    c.rect(x0 - 1, y0 - 1, x1 - x0 + 2, 1, "#0d090b")
+    c.rect(x0 - 1, y0, 1, y1 - y0, "#0d090b")
+    c.rect(x1, y0, 1, y1 - y0, "#0d090b")
     for mxl in MULLIONS:
-        c.rect(mxl, y0, 2, y1 - y0, "#070a1c")
-        c.rect(mxl, y0, 1, y1 - y0, "#1c2350")  # lit from the city
-    c.rect(x0 - 1, y1, x1 - x0 + 2, 1, "#3a4585")
-    c.rect(x0 - 1, y1 + 1, x1 - x0 + 2, 1, "#1b2148")
+        c.rect(mxl, y0, 2, y1 - y0, "#0e0a0c")
+        c.rect(mxl, y0, 1, y1 - y0, "#2e242a")  # lit from the city
+    c.rect(x0 - 1, y1, x1 - x0 + 2, 1, "#564650")
+    c.rect(x0 - 1, y1 + 1, x1 - x0 + 2, 1, "#2b2227")
 
     # the rig across the top, with three warm lamps
-    c.rect(0, 0, W, 2, "#05070f")
+    c.rect(0, 0, W, 2, "#090708")
     for lx in (12, 48, 84):
-        c.rect(lx - 2, 2, 5, 1, "#252b48")
+        c.rect(lx - 2, 2, 5, 1, "#332b30")
         c.rect(lx - 1, 3, 3, 1, "#fff3cf")
 
     # the sign, lit, hanging in front of the window: on air, in Japanese, its
     # letters in single dots like Kim
     ox, oy = 3, 7
-    c.rect(ox - 1, oy - 1, 31, 14, "#16245a")  # a faint halo
-    c.rect(ox, oy, 29, 12, "#060b20")
-    c.rect(ox + 1, oy + 1, 27, 10, "#2f56b8")
-    c.rect(ox + 1, oy + 1, 27, 1, "#6f97ea")
-    c.rect(ox + 1, oy + 10, 27, 1, "#1f3c88")
+    c.rect(ox - 1, oy - 1, 31, 14, "#31242c")  # a faint halo
+    c.rect(ox, oy, 29, 12, "#100b0e")
+    c.rect(ox + 1, oy + 1, 27, 10, "#705264")
+    c.rect(ox + 1, oy + 1, 27, 1, "#c0879f")
+    c.rect(ox + 1, oy + 10, 27, 1, "#503a47")
     if scale > 1:
         face = ImageFont.truetype(str(ROOT / "tools" / "fonts" / "DotGothic16.ttf"), 16)
         word = Image.new("1", (48, 18), 0)
         ImageDraw.Draw(word).text((0, 0), "\u653e\u9001\u4e2d", font=face, fill=1)
         word = word.crop(word.getbbox())
         at = ((ox + 1) * scale + (27 * scale - word.width) // 2, (oy + 1) * scale + (10 * scale - word.height) // 2)
-        c.im.paste(rgb("#f4f8ff"), at, word)
-    c.rect(ox + 6, oy - 3, 1, 2, "#252b48")  # its wires
-    c.rect(ox + 22, oy - 3, 1, 2, "#252b48")
+        c.im.paste(rgb("#fbf6f9"), at, word)
+    c.rect(ox + 6, oy - 3, 1, 2, "#332b30")  # its wires
+    c.rect(ox + 22, oy - 3, 1, 2, "#332b30")
     return c
 
 
@@ -266,13 +266,13 @@ def props(c):
     # the monitor: an editor filling the screen, a few lines of code in
     # colour, the cursor (drawn by the page) after the closing brace
     bx, by, bw, bh = 5, 39, 22, 12
-    c.rect(bx, by, bw, bh, "#05070f")
+    c.rect(bx, by, bw, bh, "#090708")
     sx, sy, sw, sh = bx + 1, by + 1, bw - 2, bh - 2
-    c.rect(sx, sy, sw, sh, "#111a3a")
-    c.rect(sx, sy, sw, 1, "#27305e")  # the title bar, with its three dots
-    for i, col in enumerate(("#8fa3d8", "#c9d6f5", "#5b7cc8")):
+    c.rect(sx, sy, sw, sh, "#221a1f")
+    c.rect(sx, sy, sw, 1, "#3c3138")  # the title bar, with its three dots
+    for i, col in enumerate(("#bc9aa9", "#e5d0d9", "#a06e83")):
         c.set(sx + 1 + i * 2, sy, col)
-    kw, name, plain, text, brace = "#f0b5c7", "#8fd3dc", "#c9d3ee", "#a9c4ff", "#f3e3a2"
+    kw, name, plain, text, brace = "#f0b5c7", "#d6c0c9", "#e0cfd6", "#e2b8ca", "#f3e3a2"
     code = [
         (2, [(3, 4, kw), (8, 3, name), (12, 1, plain), (14, 1, brace)]),  # const kim = {
         (4, [(5, 4, plain), (10, 7, text)]),  # build: 'web, mobile'
@@ -280,11 +280,11 @@ def props(c):
         (8, [(3, 1, brace)]),  # }
     ]
     for row, tokens in code:
-        c.set(sx + 1, sy + row, "#3a4472")  # the line number
+        c.set(sx + 1, sy + row, "#51444c")  # the line number
         for x, n, col in tokens:
             c.rect(sx + x, sy + row, n, 1, col)
-    c.rect(bx + 9, by + bh, 4, 2, "#141a36")  # its neck
-    c.rect(bx + 6, by + bh + 2, 10, 1, "#252b48")  # and foot, on the desk
+    c.rect(bx + 9, by + bh, 4, 2, "#211a1e")  # its neck
+    c.rect(bx + 6, by + bh + 2, 10, 1, "#332b30")  # and foot, on the desk
 
     # the trophy at the end of the desk, in its own small light
     tx, ty = 80, 42
@@ -306,27 +306,27 @@ def props(c):
         ".BWWWWWB.",
         ".BBBBBBB.",
         "..BBBBB..",
-    ], {"Y": "#ecd07a", "H": "#fff8dc", "s": "#b39548", "B": "#1a2244", "W": "#dfe6f6"})
+    ], {"Y": "#ecd07a", "H": "#fff8dc", "s": "#b39548", "B": "#2b2227", "W": "#eee3e8"})
 
 
 def desk(c):
     """The anchor desk, in front of Kim; mostly behind the lower third."""
     y0 = VISIBLE
-    c.rect(0, y0, W, 2, "#dfe6f6")
-    c.rect(0, y0 + 2, W, 1, "#1f3570")
-    c.rect(0, y0 + 3, W, H - y0 - 3, "#2f4f9f")
+    c.rect(0, y0, W, 2, "#eee3e8")
+    c.rect(0, y0 + 2, W, 1, "#45333e")
+    c.rect(0, y0 + 3, W, H - y0 - 3, "#654c5b")
     for x in range(0, W, 12):
-        c.rect(x, y0 + 3, 1, H - y0 - 3, "#26427f")
-    c.rect(0, H - 3, W, 3, "#182a5a")
+        c.rect(x, y0 + 3, 1, H - y0 - 3, "#533e4b")
+    c.rect(0, H - 3, W, 3, "#372831")
     # the stripe in the station's colours, under the lower third
-    bars = ["#efd98a", "#8fd3dc", "#5b8fd6", "#f0b5c7", "#7d74b8", "#c9d6f5"]
+    bars = ["#efd98a", "#d6c0c9", "#b17c92", "#f0b5c7", "#947381", "#e5d0d9"]
     for i, col in enumerate(bars):
         c.rect(30 + i * 6, H - 5, 6, 1, col)
 
 
 # --------------------------------------------------------------- Kim
-BACK = (26, 40, 92)  # about the window behind Kim's head, for the edge dots
-RIM = (92, 112, 170)  # the window's light on the top of the hair
+BACK = (58, 42, 52)  # about the window behind Kim's head, for the edge dots
+RIM = (168, 124, 142)  # the window's light on the top of the hair
 
 
 def kim_cutout():

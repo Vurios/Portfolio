@@ -1,12 +1,16 @@
 /* Adrian Kim P. De Guzman — portfolio
-   Kuro: a black cat who lives on the page. He sits on the page itself, so
-   he scrolls with it. Clicking (tapping) him opens his tricks: a ball to
-   play with, a nap, and his three ways of being around: roam (strolls to quiet spots on his own, never onto text
-   or links, and catches up when you scroll away from him), follow (chases
-   the cursor) and stay (sits put). Dropping him after a drag also means
-   "stay here". Rest the cursor on him to pet him, fling it past him to
-   startle him. He comments on the section you are reading and on what you
-   do (play a film, switch the theme, copy the email).
+   Kuro: a black cat who lives on the page. Every part of it has a seat for
+   him, always on top of something and never on the words: the set in the
+   hero, the top edge of the frame or card you have reached, and at the foot
+   of the page his own cushion, where he goes to sleep. When his seat scrolls
+   away he hops onto the next one, and now and then he walks a little way
+   along the edge he is on. Clicking (tapping) him opens his tricks: a ball
+   to play with, a nap, and his three ways of being around: keep me company
+   (the seats), follow (chases the cursor) and stay (sits put). Dropping him
+   after a drag also means "stay here". Rest the cursor on him to pet him,
+   fling it past him to startle him. He comments on the section you are
+   reading and on what you do (play a film, switch the theme, copy the
+   email).
 
    The idle / sleep / scratch behaviour and the sprite layout come from
    oneko.js by adryd (https://github.com/adryd325/oneko.js). Movement here
@@ -52,7 +56,7 @@
   var CELL = 32 * SCALE;
   var HALF = CELL / 2;
   var canFollow = !mobile && !reduceMotion; // following needs a hovering cursor
-  var WANDER_SPEED = mobile ? 90 : 135; // px per second
+  var WANDER_SPEED = mobile ? 60 : 80; // px per second
   var FOLLOW_SPEED = 200;
   var PLAY_SPEED = mobile ? 220 : 290;
   var BALL_R = mobile ? 9 : 10;
@@ -61,7 +65,7 @@
   // A click (tap) moves him on to the next mode
   var MODES = canFollow ? ["wander", "follow", "stay"] : ["wander", "stay"];
   var MODE_LINES = {
-    wander: "Off exploring!",
+    wander: "I'll find a good seat.",
     follow: "Following you!",
     stay: "I'll stay here."
   };
@@ -138,6 +142,9 @@
   var moving = false;
   var wanderTarget = null;
   var wanderAt = performance.now() + 14000; // set again below, once the intro is timed
+  var seat = null; // what he is sitting on: { el, kind: tv | ledge | bed, dx }
+  var leap = null; // the hop he is in the middle of
+  var seatAt = 0;
   var ticks = 0;
   var idleTime = 0;
   var idleAnimation = null;
@@ -147,7 +154,6 @@
   var cell = [3, 3]; // current sprite cell (column, row), for hit-testing
   var walkClock = 0;
   var hoverMs = 0;
-  var nearMs = 0;
   var petAt = -Infinity;
   var startleAt = 0;
   var held = null;
@@ -160,9 +166,9 @@
   var napUntil = 0;
   var menuOpen = false;
   var hovering = false;
-  var outSince = 0;
   var lastScrollAt = 0;
-  var catchUps = 0;
+  var lastScrollY = window.scrollY;
+  var goingUp = false;
 
   /* ------------------------------------------------------ geometry ---- */
   // He lives in page coordinates, so he scrolls with the page and stays
@@ -267,6 +273,16 @@
       return;
     }
 
+    // on his cushion he says his line, yawns and goes to sleep
+    if (mode === "wander" && seat && seat.kind === "bed") {
+      if (idleTime < 24) {
+        setSprite("idle", 0);
+        maybeChatter();
+      } else if (idleTime < 34) setSprite("tired", 0);
+      else setSprite("sleeping", Math.floor(idleTime / 6));
+      return;
+    }
+
     // every ~20 seconds
     if (idleTime > 10 && Math.floor(Math.random() * 200) === 0 && idleAnimation == null) {
       var b = viewBounds();
@@ -325,90 +341,138 @@
   function onEdge(x, top) {
     return { x: x + window.scrollX, y: top + window.scrollY - HALF + Math.round(1.5 * SCALE) };
   }
-  // The top of Kim TV, when it is on screen with room above it for him
-  function perchSpot() {
-    var perch = document.querySelector("[data-kuro-perch]");
-    if (!perch) return null;
-    var pr = perch.getBoundingClientRect();
-    if (pr.top < topInset() + CELL || pr.top > window.innerHeight - 8 || pr.left < HALF || pr.left > window.innerWidth - HALF) return null;
-    return onEdge(pr.left, pr.top);
+
+  /* -------------------------------------------------- his seats ---- */
+  var PERCH = document.querySelector("[data-kuro-perch]");
+  var BED = document.querySelector("[data-kuro-bed]");
+  var LEDGES = ".frame, .card, .highlight, .service, .organization, .thumb--cert, .thumb--cert-lg";
+  // Is this top edge on screen, with room above it for him?
+  function roomAbove(r, low) {
+    return r.width >= 0 && r.top >= topInset() + CELL * 0.8 && r.top <= window.innerHeight * low;
   }
-  // Cats sit on things. Often he heads for a top edge (a frame, a card, a
-  // framed certificate) or back to the set, instead of open floor; never
-  // where he would cover something to read.
-  var LEDGES = ".frame, .card, .highlight, .service, .thumb--cert, .foot__ledge";
-  function pickLedge() {
-    var v = viewBounds();
-    var cand = [];
-    var p = perchSpot();
-    if (p) cand.push(p, p, p); // his favourite
+  // The places to try along an edge, from its right end: the left end has
+  // the frame's tab on it
+  function alongEdge(r) {
+    var xs = [];
+    var end = Math.min(r.right, window.innerWidth) - HALF - (mobile ? 2 : 12);
+    for (var i = 0; i < 5; i++) {
+      var x = end - i * CELL * 0.75;
+      if (x > r.left + HALF) xs.push(x);
+    }
+    return xs;
+  }
+  // The best seat on screen now: his cushion, the set, or the top edge of
+  // the frame or card you are reading. Reading downwards he takes the lowest
+  // edge, upwards the highest, so he can stay on it longest
+  function findSeat() {
+    var r;
+    if (BED) {
+      r = BED.getBoundingClientRect();
+      if (roomAbove(r, 1)) return { el: BED, kind: "bed", dx: r.width / 2 };
+    }
+    if (PERCH) {
+      r = PERCH.getBoundingClientRect();
+      if (roomAbove(r, 0.96) && r.left > HALF && r.left < window.innerWidth - HALF) return { el: PERCH, kind: "tv", dx: 0 };
+    }
     var els = document.querySelectorAll(LEDGES);
+    var cand = [];
     for (var i = 0; i < els.length; i++) {
-      var r = els[i].getBoundingClientRect();
-      if (r.width < CELL * 1.5 || r.top < topInset() + CELL || r.top > window.innerHeight - 24) continue;
-      cand.push(onEdge(r.left + HALF + Math.random() * (r.width - CELL), r.top));
+      r = els[i].getBoundingClientRect();
+      if (r.width >= CELL * 1.5 && r.left < window.innerWidth && roomAbove(r, 0.74)) cand.push({ el: els[i], r: r });
     }
-    for (var k = cand.length - 1; k > 0; k--) {
-      var j = Math.floor(Math.random() * (k + 1));
-      var t = cand[k];
-      cand[k] = cand[j];
-      cand[j] = t;
-    }
+    cand.sort(function (a, b) {
+      return (goingUp ? a.r.top - b.r.top : b.r.top - a.r.top) || b.r.right - a.r.right;
+    });
     // hit-testing a spot is the costly part: a few tries per look, and he
     // looks again in a moment if none was free
     var tries = 0;
-    for (var n = 0; n < cand.length && tries < 6; n++) {
-      var c = cand[n];
-      var inside = clampTo(c, v);
-      if (inside.x !== c.x || inside.y !== c.y) continue;
-      if (Math.hypot(c.x - pos.x, c.y - pos.y) < 90) continue;
-      tries++;
-      if (spotBusy(c)) continue;
-      return c;
+    for (var k = 0; k < cand.length; k++) {
+      var xs = alongEdge(cand[k].r);
+      for (var j = 0; j < xs.length; j++) {
+        if (tries++ > 12) return null;
+        if (!spotBusy(onEdge(xs[j], cand[k].r.top))) return { el: cand[k].el, kind: "ledge", dx: xs[j] - cand[k].r.left };
+      }
     }
     return null;
   }
-  // A stroll to a quiet spot on screen: not on text, links or images, and
-  // not near your cursor. Null when there is nowhere good right now.
-  function pickWander() {
-    if (Math.random() < 0.6) {
-      var ledge = pickLedge();
-      if (ledge) return ledge;
+  function seatSpot(s) {
+    var r = s.el.getBoundingClientRect();
+    return onEdge(r.left + s.dx, r.top);
+  }
+  function sitOn(s) {
+    seat = s;
+    var to = seatSpot(s);
+    wanderTarget = null;
+    moving = false;
+    idleTime = 0;
+    petTicks = 0;
+    resetIdleAnimation();
+    if (inView() && el.classList.contains("is-ready")) {
+      // near enough to see: one hop, over whatever lies between
+      var d = Math.hypot(to.x - pos.x, to.y - pos.y);
+      if (d < 3) return;
+      leap = { x0: pos.x, y0: pos.y, to: to, t: 0, ms: 300 + Math.min(260, d * 0.45), h: 34 + Math.min(90, d * 0.16) };
+    } else {
+      // out of sight: he drops onto the edge from just above it
+      leap = { x0: to.x + (to.x + 40 < pageW - HALF ? 26 : -26), y0: to.y - 22, to: to, t: 0, ms: 280, h: 12 };
+      pos = { x: leap.x0, y: leap.y0 };
+      place();
+      el.classList.remove("is-ready");
+      void el.offsetWidth; // restart the fade-in
+      el.classList.add("is-ready");
     }
-    var b = viewBounds();
-    var cp = cursor.x === null ? null : cursorPage();
-    var reach = mobile ? 320 : 600;
-    var tries = 0;
-    for (var i = 0; i < 24 && tries < 6; i++) {
-      var p = { x: b.x0 + Math.random() * (b.x1 - b.x0), y: b.y0 + Math.random() * (b.y1 - b.y0) };
-      var d = Math.hypot(p.x - pos.x, p.y - pos.y);
-      if (d < 100 || d > reach) continue;
-      if (cp && Math.hypot(p.x - cp.x, p.y - cp.y) < 180) continue;
-      tries++;
+    hideBubble();
+    wake();
+  }
+  function stepLeap(dt) {
+    leap.t = Math.min(1, leap.t + (dt * 1000) / leap.ms);
+    var t = leap.t;
+    var dx = leap.to.x - leap.x0;
+    pos.x = leap.x0 + dx * t;
+    pos.y = leap.y0 + (leap.to.y - leap.y0) * t - Math.sin(Math.PI * t) * leap.h;
+    setSprite((t < 0.5 ? "N" : "S") + (dx < 0 ? "W" : "E"), t < 0.3 ? 0 : 1);
+    place();
+    if (t < 1) return;
+    pos = { x: leap.to.x, y: leap.to.y };
+    leap = null;
+    place();
+    alertTicks = 2; // lands, looks up for a beat
+    setSprite("alert", 0);
+    wanderAt = performance.now() + 14000 + Math.random() * 14000;
+  }
+  // A new seat when his own has scrolled away, or when his cushion is in
+  // sight; and he stays with his seat if the page shifts under him
+  function keepSeat(now) {
+    if (now < seatAt || now - lastScrollAt < 260) return;
+    seatAt = now + 400;
+    var r = seat && seat.el.getBoundingClientRect();
+    var good = r && r.top >= topInset() + CELL * 0.5 && r.top <= window.innerHeight - 6;
+    if (good && !(BED && seat.kind !== "bed" && roomAbove(BED.getBoundingClientRect(), 1))) {
+      var at = seatSpot(seat);
+      if (!moving && (Math.abs(at.x - pos.x) > 1 || Math.abs(at.y - pos.y) > 1)) {
+        pos = clampTo(at, pageBounds());
+        place();
+      }
+      return;
+    }
+    var s = findSeat();
+    if (s) sitOn(s);
+    else seatAt = now + 900;
+  }
+  // A few steps along the edge he is on, if there is a clear place to sit
+  function pickStroll() {
+    if (!seat || seat.kind !== "ledge") return null;
+    var r = seat.el.getBoundingClientRect();
+    if (r.width < CELL * 4) return null;
+    for (var i = 0; i < 5; i++) {
+      var dx = r.width - HALF - 12 - Math.random() * Math.min(r.width * 0.5, 320);
+      if (Math.abs(dx - seat.dx) < CELL) continue;
+      var p = onEdge(r.left + dx, r.top);
       if (spotBusy(p)) continue;
+      seat.dx = dx;
       return p;
     }
     return null;
-  }
-  // Sitting on text or a link while your cursor works nearby: after a
-  // moment he gets up and moves somewhere quieter. Heading straight for
-  // him (to click or pet him) is quick enough that he stays.
-  function keepOutOfTheWay() {
-    if (cursor.x === null || petTicks || !inView()) {
-      nearMs = 0;
-      return;
-    }
-    var cp = cursorPage();
-    var near = Math.hypot(cp.x - pos.x, cp.y - pos.y) < 150 && !overKuro(cursor.x, cursor.y);
-    nearMs = near ? nearMs + 500 : 0;
-    if (nearMs < 1500) return;
-    nearMs = 0;
-    if (!spotBusy(pos)) return;
-    var p = pickWander();
-    if (p) {
-      wanderTarget = p;
-      resetIdleAnimation();
-    }
   }
 
   /* ------------------------------------ logic tick (oneko cadence) ---- */
@@ -444,7 +508,11 @@
       setSprite(ticks % 40 < 8 ? "tired" : "sleeping", Math.floor(ticks / 5));
       return;
     }
-    if (mode === "wander" && catchUp(now)) return;
+    if (mode === "wander") {
+      if (leap) return;
+      keepSeat(now);
+      if (leap) return;
+    }
 
     var t = currentTarget();
     var dist = t ? Math.hypot(pos.x - t.x, pos.y - t.y) : 0;
@@ -461,30 +529,14 @@
       moving = false;
       if (wanderTarget) {
         wanderTarget = null;
-        wanderAt = now + 8000 + Math.random() * 8000;
+        wanderAt = now + 16000 + Math.random() * 16000;
       }
       idle();
-      if (mode === "wander" && idleAnimation == null && petTicks === 0) {
-        if (now > wanderAt) {
-          wanderAt = now + 1500; // try again soon if nowhere is free
-          if (inView()) wanderTarget = pickWander();
-        } else if (ticks % 5 === 0) {
-          keepOutOfTheWay();
-        }
+      if (mode === "wander" && idleAnimation == null && petTicks === 0 && now > wanderAt) {
+        wanderAt = now + 9000; // try again later if there is no room
+        if (inView()) wanderTarget = pickStroll();
       }
       return;
-    }
-
-    // wandering toward where your cursor now is: pick somewhere else
-    if (mode === "wander" && cursor.x !== null && ticks % 5 === 0) {
-      var cp = cursorPage();
-      if (Math.hypot(cp.x - t.x, cp.y - t.y) < 140) {
-        wanderTarget = pickWander();
-        if (!wanderTarget) {
-          moving = false;
-          return;
-        }
-      }
     }
 
     resetIdleAnimation();
@@ -502,6 +554,10 @@
 
   /* --------------------------------- smooth movement (every frame) ---- */
   function step(dt) {
+    if (leap && mode === "wander" && !held && !settling && !press && !menuOpen && !window.__themeTransitioning) {
+      stepLeap(dt);
+      return;
+    }
     if (!moving || held || settling || press || menuOpen || window.__themeTransitioning) return;
     var t = currentTarget();
     if (!t) {
@@ -552,39 +608,39 @@
   }
   var SECTION_LINES = {
     about: function () {
-      return "This is Kim: BSIT at Bicol University Polangui.";
+      return mobile ? "This is Kim!" : "This is Kim: BSIT at Bicol University Polangui.";
     },
     services: function () {
-      return "Need one of these? Email Kim. I'll do the QA.";
+      return mobile ? "I'll do the QA." : "Need one of these? Email Kim. I'll do the QA.";
     },
     education: function () {
-      return "President's & Dean's Lister since 2023.";
+      return mobile ? "Good grades, too." : "President's & Dean's Lister since 2023.";
     },
     skills: function () {
       var n = count("#skills .pill");
-      return n ? n + " tools and skills, grouped by kind." : "Tools and skills, grouped by kind.";
+      return (n ? n + " tools and skills" : "Tools and skills") + (mobile ? "." : ", grouped by kind.");
     },
     internships: function () {
-      return "Newest first. Kim led a remote intern team.";
+      return mobile ? "Newest first." : "Newest first. Kim led a remote intern team.";
     },
     organizations: function () {
-      return "Kim leads DevTayo for Bicol University students.";
+      return mobile ? "Kim leads DevTayo." : "Kim leads DevTayo for Bicol University students.";
     },
     projects: function () {
       var n = count("#projects .project");
-      return (n ? n + " projects. " : "") + "The first two have films. Press play!";
+      return (n ? n + " projects. " : "") + (mobile ? "Press play!" : "The first two have films. Press play!");
     },
     achievements: function () {
-      return "Grand Champion, NASA Space Apps Legazpi!";
+      return mobile ? "Grand Champion!" : "Grand Champion, NASA Space Apps Legazpi!";
     },
     certificates: function () {
-      return "Click a certificate to read the whole thing.";
+      return mobile ? "Tap one to read it." : "Click a certificate to read the whole thing.";
     },
     contact: function () {
-      return "Say hi to Kim! The email copies in one click.";
+      return mobile ? "Say hi to Kim!" : "Say hi to Kim! The email copies in one click.";
     },
     foot: function () {
-      return "The TV says tsuzuku: to be continued.";
+      return mobile ? "Tsuzuku!" : "Tsuzuku. To be continued!";
     }
   };
   var saidAbout = {};
@@ -596,45 +652,45 @@
       var r = secs[i].getBoundingClientRect();
       if (r.top <= mid && r.bottom >= mid) return secs[i].id;
     }
-    var foot = document.querySelector(".foot");
-    if (foot && foot.getBoundingClientRect().top <= mid) return "foot";
     return null;
   }
 
   function coversText(x, top, bw, bh) {
-    var pts = [
-      [x + 4, top + 4],
-      [x + bw - 4, top + 4],
-      [x + 4, top + bh - 4],
-      [x + bw - 4, top + bh - 4],
-      [x + bw / 2, top + bh / 2]
-    ];
-    for (var i = 0; i < pts.length; i++) {
-      if (hits(pts[i][0], pts[i][1], TEXTY)) return true;
+    for (var i = 0; i <= 4; i++) {
+      for (var j = 0; j <= 2; j++) {
+        if (hits(x + 4 + ((bw - 8) * i) / 4, top + 3 + ((bh - 6) * j) / 2, TEXTY)) return true;
+      }
     }
     return false;
   }
 
-  var side = { at: 0, below: false, hidden: false, seen: "" };
-  // Above him by default; below him near the top of the screen or when the
-  // upper spot would sit on text. If both would, it stays hidden rather
-  // than cover what you are reading. Always kept 6px inside the page width
-  // so the border is never cut off.
-  var shown = { on: false, below: null, tail: "", transform: "" };
+  // On an edge he speaks sideways, along it, where there is only the space
+  // between the heading and the frame. Anywhere else the bubble goes above
+  // him, or below near the top of the screen or when the upper spot would sit
+  // on text. If none is clear it stays hidden rather than cover what you are
+  // reading. Always kept 6px inside the page width so the border is never cut
+  var side = { at: 0, way: "above", hidden: false, seen: "" };
+  var shown = { on: false, way: "above", tail: "", transform: "" };
   var bubbleSize = { w: 0, h: 0 };
   function showBubble(on) {
     if (shown.on === on) return;
     shown.on = on;
     bubble.classList.toggle("is-on", on);
   }
+  function bubbleAt(way) {
+    var bw = bubbleSize.w, bh = bubbleSize.h, margin = 6;
+    if (way === "left" || way === "right")
+      return { x: way === "left" ? pos.x - HALF - bw - 4 : pos.x + HALF + 4, y: pos.y + HALF - bh - Math.round(3.5 * SCALE) };
+    return {
+      x: Math.max(margin, Math.min(pageW - bw - margin, pos.x - bw / 2)),
+      y: way === "above" ? pos.y - HALF - bh - 10 : pos.y + HALF + 10
+    };
+  }
   function placeBubble() {
     var bw = bubbleSize.w, bh = bubbleSize.h;
     var forced = bubbleForced;
     var margin = 6;
     var sx = window.scrollX, sy = window.scrollY;
-    var x = Math.max(margin, Math.min(pageW - bw - margin, pos.x - bw / 2));
-    var above = pos.y - HALF - bh - 10;
-    var below = pos.y + HALF + 10;
     var top = sy + topInset() + margin;
     var bottom = sy + window.innerHeight - margin;
     var now = performance.now();
@@ -644,28 +700,32 @@
     if (now >= side.at && seen !== side.seen) {
       side.at = now + 250;
       side.seen = seen;
-      side.hidden = false;
-      side.below = above < top || (!forced && coversText(x - sx, above - sy, bw, bh));
-      if (!forced && side.below && (below + bh > bottom || coversText(x - sx, below - sy, bw, bh))) {
-        // neither side is clear of text: stay above if it fits at all
-        side.below = above < top;
-        side.hidden = side.below;
+      side.hidden = true;
+      var ways = mode === "wander" && seat && seat.kind === "ledge" ? ["left", "right"] : ["above", "below"];
+      for (var i = 0; i < ways.length && side.hidden; i++) {
+        var p = bubbleAt(ways[i]);
+        if (p.y < top || p.y + bh > bottom || p.x < margin || p.x + bw > pageW - margin) continue;
+        if (!forced && coversText(p.x - sx, p.y - sy, bw, bh)) continue;
+        side.hidden = false;
+        side.way = ways[i];
       }
     }
     if (side.hidden) {
       showBubble(false);
       return;
     }
-    if (shown.below !== side.below) {
-      shown.below = side.below;
-      bubble.classList.toggle("is-below", side.below);
+    if (shown.way !== side.way) {
+      bubble.classList.remove("is-" + shown.way);
+      bubble.classList.add("is-" + side.way);
+      shown.way = side.way;
     }
-    var tail = Math.round(Math.max(10, Math.min(bw - 10, pos.x - x))) + "px";
+    var at = bubbleAt(side.way);
+    var tail = Math.round(Math.max(10, Math.min(bw - 10, pos.x - at.x))) + "px";
     if (tail !== shown.tail) {
       shown.tail = tail;
       bubble.style.setProperty("--tail-x", tail);
     }
-    var transform = "translate3d(" + Math.round(x) + "px, " + Math.round(side.below ? below : above) + "px, 0)";
+    var transform = "translate3d(" + Math.round(at.x) + "px, " + Math.round(at.y) + "px, 0)";
     if (transform !== shown.transform) {
       shown.transform = transform;
       bubble.style.transform = transform;
@@ -678,6 +738,7 @@
     bubble.textContent = text;
     bubbleForced = !!forced;
     bubble.classList.toggle("is-forced", bubbleForced);
+    bubble.classList.toggle("is-wide", !!(mode === "wander" && seat && seat.kind !== "tv"));
     bubbleSize.w = bubble.offsetWidth; // once per line, not every frame
     bubbleSize.h = bubble.offsetHeight;
     bubbleUntil = performance.now() + (ms || 3000);
@@ -690,24 +751,25 @@
     bubbleUntil = 0;
     showBubble(false);
   }
-  // A new line every 12-20s while he sits idle on screen
   // The part of the page you have just reached gets a line of its own (once
-  // each, a few seconds apart); otherwise a new line every 12-20s
+  // each, a few seconds apart); otherwise a new line every half minute or so
   function maybeChatter() {
     if (mode === "play" || mode === "nap") return;
     var now = performance.now();
     if (bubbleUntil || !inView()) return;
-    var id = sectionInView();
+    // the part of the page his seat belongs to, or the one being read
+    var part = seat && seat.kind === "ledge" && mode === "wander" && seat.el.closest("section[id]");
+    var id = seat && seat.kind === "bed" ? "foot" : part ? part.id : sectionInView();
     if (id && SECTION_LINES[id] && !saidAbout[id] && now > nextSectionLineAt) {
       saidAbout[id] = true;
       nextSectionLineAt = now + 7000;
-      nextChatter = now + 12000 + Math.random() * 8000;
+      nextChatter = now + 26000 + Math.random() * 16000;
       say(SECTION_LINES[id](), 3600);
       return;
     }
     if (now < nextChatter) return;
     say(MESSAGES[msgIndex++ % MESSAGES.length]);
-    nextChatter = now + 12000 + Math.random() * 8000;
+    nextChatter = now + 26000 + Math.random() * 16000;
   }
 
   // Kim TV (js/pixel.js) says what is on. He has a word for each channel
@@ -878,8 +940,10 @@
     }
     mode = next;
     wanderTarget = null;
-    // "Off exploring!": he sets off right after saying so
-    wanderAt = performance.now() + (next === "wander" ? 1500 : 6000);
+    seat = null; // back from a trick, he looks for one
+    leap = null;
+    seatAt = performance.now() + (next === "wander" ? 900 : 0);
+    wanderAt = performance.now() + 20000;
     idleTime = 0;
     moving = false;
     save();
@@ -913,7 +977,7 @@
       items.push(["follow me", function () { setMode("follow"); say(MODE_LINES.follow, 2400); }]);
     }
     if (base !== "wander" || mode !== "wander") {
-      items.push(["roam around", function () { setMode("wander"); say(MODE_LINES.wander, 2200); }]);
+      items.push(["keep me company", function () { setMode("wander"); say(MODE_LINES.wander, 2200); }]);
     }
     if (base !== "stay" || mode !== "stay") {
       items.push(["stay here", function () { setMode("stay"); say(MODE_LINES.stay, 2200); }]);
@@ -981,20 +1045,6 @@
     },
     { capture: true }
   );
-
-  // He pops in at the left edge of the content (beside the sidebar on
-  // desktop, the screen edge on phones) with a quick fade, so a long trip
-  // never drags him across the navigation
-  var sidebar = document.querySelector(".sidebar");
-  function enterAt(y) {
-    var sr = sidebar && sidebar.getBoundingClientRect();
-    var x = sr && sr.width > 0 && sr.right > 0 ? sr.right + window.scrollX + HALF + 8 : HALF + 4;
-    pos = { x: x, y: y };
-    place();
-    el.classList.remove("is-ready");
-    void el.offsetWidth; // restart the fade-in
-    el.classList.add("is-ready");
-  }
 
   function clearTricks() {
     pounceTicks = 0;
@@ -1107,31 +1157,6 @@
     moving = false;
     resetIdleAnimation();
     say(mobile ? "Zzz... (tap to wake me)" : "Zzz... (click to wake me)", 2600, true);
-  }
-
-  /* ------------------------------------------------ catching up ---- */
-  // Roaming, he never gets left behind: a couple of seconds after you have
-  // scrolled away from him, he runs in from the edge of the screen
-  var CATCH_LINES = ["Wait for me!", "Found you!", "Coming!", "Don't leave me behind!"];
-  function catchUp(now) {
-    if (inView()) {
-      outSince = 0;
-      return false;
-    }
-    if (!outSince) outSince = now;
-    if (now - outSince < 2200 || now - lastScrollAt < 700) return false;
-    outSince = 0;
-    var v = viewBounds();
-    enterAt(v.y0 + (v.y1 - v.y0) * (0.3 + Math.random() * 0.5));
-    var spot = null;
-    for (var i = 0; i < 4 && !spot; i++) spot = pickWander();
-    wanderTarget = spot || { x: HALF + 60 + Math.random() * 140, y: pos.y };
-    idleTime = 0;
-    resetIdleAnimation();
-    petTicks = 0;
-    catchUps += 1;
-    if (catchUps <= 2 || Math.random() < 0.3) say(CATCH_LINES[(catchUps - 1) % CATCH_LINES.length], 1800);
-    return false;
   }
 
   if (!reduceMotion) {
@@ -1399,19 +1424,11 @@
   }
 
   /* ------------------------------------------------------ start ---- */
-  // Somewhere on screen: where he was on screen last time, if he was on
-  // screen then. Otherwise (a first visit, or the page had scrolled away
-  // from him) he sits on top of Kim TV in the hero, or, if the set is not
-  // on screen, at the bottom right.
+  // He starts on the best seat on screen: a first visit finds him on top of
+  // Kim TV. With no seat to be had he waits out of sight for one
   function placeInView() {
-    var v = viewBounds();
-    if (typeof saved.vx === "number" && typeof saved.vy === "number" && saved.vy > 0 && saved.vy < 1) {
-      pos = clampTo({ x: saved.vx * pageW, y: window.scrollY + saved.vy * window.innerHeight }, v);
-      return;
-    }
-    var perch = perchSpot();
-    if (perch) pos = clampTo(perch, v);
-    else pos = clampTo({ x: pageW - (mobile ? 64 : 180), y: window.scrollY + window.innerHeight - (mobile ? 150 : 130) }, v);
+    seat = findSeat();
+    pos = seat ? clampTo(seatSpot(seat), pageBounds()) : { x: HALF, y: -2 * CELL };
   }
   measure();
   if (mode === "stay" && typeof saved.px === "number" && typeof saved.py === "number") {
@@ -1427,13 +1444,14 @@
   // behind, bring him back into view (unless he was told to stay)
   window.addEventListener("load", function () {
     measure();
-    if (mode !== "stay" && !held && (!inView() || (typeof saved.vx !== "number" && !moving && !press))) {
+    if (mode !== "stay" && !held && !moving && !press && !leap) {
       placeInView();
       place();
     }
   });
   window.addEventListener("resize", function () {
     measure();
+    if (mode === "wander" && seat && !moving) pos = seatSpot(seat);
     pos = clampTo(pos, pageBounds());
     place();
   });
@@ -1442,7 +1460,7 @@
   if (reduceMotion) {
     // Sits still and says hello once; no animation loop at all
     window.setTimeout(function () {
-      say(MESSAGES[0], 3500);
+      if (inView()) say(MESSAGES[0], 3500);
     }, 600);
     window.setTimeout(hideBubble, 4100);
     return;
@@ -1487,7 +1505,12 @@
     "scroll",
     function () {
       lastScrollAt = performance.now();
-      if (menuOpen) placeMenu();
+      if (Math.abs(window.scrollY - lastScrollY) > 4) {
+        goingUp = window.scrollY < lastScrollY;
+        lastScrollY = window.scrollY;
+      }
+      if (menuOpen && !inView()) closeMenu(); // left behind: he comes along
+      else if (menuOpen) placeMenu();
     },
     { passive: true }
   );
@@ -1502,7 +1525,7 @@
     }, 700 + i * 4000);
   });
   nextChatter = performance.now() + 700 + INTRO.length * 4000 + 9000;
-  wanderAt = performance.now() + 700 + INTRO.length * 4000 + 3000; // sits still until he has said his piece
+  wanderAt = performance.now() + 700 + INTRO.length * 4000 + 9000; // sits still until he has said his piece
 
   var last = performance.now();
   var tickAcc = 0;
@@ -1511,7 +1534,7 @@
   // the pointer; ten times a second otherwise, which the idle animations
   // need and nothing more
   function busy() {
-    return moving || held || settling || press || hovering || !!bubbleUntil || (ball && ball.el.classList.contains("is-on"));
+    return moving || leap || held || settling || press || hovering || !!bubbleUntil || (ball && ball.el.classList.contains("is-on"));
   }
   function wake() {
     if (!sleeping) return;
