@@ -1,6 +1,9 @@
 /* Adrian Kim P. De Guzman — portfolio
-   Carousels (with the two films) and lightbox, theme toggle, overlay menu,
-   the bar and its current chapter, split flaps, resume viewer, copy button. */
+   Carousels (with the two films) and lightbox, theme toggle, overlay menu, active nav, scroll
+   reveal, typed name, copy button, back-to-top.
+   Image lists live in js/images.js (loaded first).
+   No dependencies. The page is usable without this file. */
+
 (function () {
   "use strict";
 
@@ -826,8 +829,7 @@
   }
 
   /* ------------------------------------------------------------------ theme */
-  // Two modes, day and night. The system's own to begin with; a choice made
-  // here is stored under "theme".
+  // Two modes only, dark by default; the choice is stored under "theme".
   var toggles = document.querySelectorAll("[data-theme-toggle]");
 
   function currentTheme() {
@@ -837,7 +839,7 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function setTheme(theme) {
     root.setAttribute("data-theme", theme);
-    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#111740" : "#7fb4e8");
+    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#0b0f1e" : "#ffffff");
     var next = theme === "dark" ? "light" : "dark";
     for (var i = 0; i < toggles.length; i++) {
       toggles[i].setAttribute("aria-label", "Switch to " + next + " mode");
@@ -969,41 +971,27 @@
     }
   }
 
-  // Position-based spy: the current chapter is the last one whose top has
-  // passed a line near the top of the window (25%, at most 160px). The bar
-  // hangs over the picture at the very top and docks once the page moves.
-  var bar = document.querySelector("[data-topbar]");
-  var stopName = document.querySelector("[data-stop-name]");
+  // Position-based spy: the active section is the last one whose top has
+  // passed a line near the top of the viewport (25%, at most 160px). At the very bottom of the page the
+  // last section wins even if it is shorter than the viewport.
   if (sections.length) {
-    var tops = [];
-    var docked = null;
-    // where everything is: read when the page's size changes, not on scroll
-    var survey = function () {
-      tops = sections.map(function (s) {
-        return s.getBoundingClientRect().top + window.scrollY;
-      });
-      updateActive();
-    };
     var spyTicking = false;
-    var updateActive = function () {
+    function updateActive() {
       spyTicking = false;
+      var doc = document.documentElement;
+      var atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
       var line = window.scrollY + Math.min(window.innerHeight * 0.25, 160);
-      var n = -1;
-      while (n + 1 < tops.length && tops[n + 1] <= line) n++;
-      // the last chapter can be too short to reach the line
-      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) n = tops.length - 1;
-      var id = n < 0 ? "" : sections[n].id;
-      if (id !== activeId) {
-        var link = id && document.querySelector('.stops a[href="#' + id + '"] .stop__name');
-        if (stopName) stopName.textContent = link ? link.textContent : "";
+      var current = "";
+      if (atBottom) {
+        current = sections[sections.length - 1].id;
+      } else {
+        for (var i = 0; i < sections.length; i++) {
+          var top = sections[i].getBoundingClientRect().top + window.scrollY;
+          if (top <= line) current = sections[i].id;
+        }
       }
-      setActive(id);
-      var on = window.scrollY > 24;
-      if (on !== docked) {
-        docked = on;
-        if (bar) bar.classList.toggle("is-docked", on);
-      }
-    };
+      setActive(current);
+    }
     window.addEventListener(
       "scroll",
       function () {
@@ -1014,63 +1002,42 @@
       },
       { passive: true }
     );
-    window.addEventListener("load", survey);
-    if ("ResizeObserver" in window) new ResizeObserver(survey).observe(document.body);
-    else window.addEventListener("resize", survey);
-    survey();
+    window.addEventListener("resize", updateActive);
+    window.addEventListener("load", updateActive);
+    updateActive();
   }
 
-  /* --------------------------------------------------------------- the flaps */
-  // Words on split flaps: each letter gets a tile, and the tiles run through
-  // a few others before they settle, once, as the page opens. The word itself
-  // stays for screen readers, and for the docked bar.
-  var FLAPS = "ABCDEFGHIKLMNOPRSTUVXY";
-  function cutFlaps(el) {
-    var word = el.textContent.trim();
-    var said = document.createElement("span");
-    said.className = "visually-hidden";
-    said.textContent = word;
-    var tiles = [];
-    el.textContent = "";
-    el.appendChild(said);
-    for (var i = 0; i < word.length; i++) {
-      var tile = document.createElement("span");
-      tile.setAttribute("aria-hidden", "true");
-      tile.className = "flap__tile" + (word[i] === " " ? " flap__tile--gap" : "");
-      if (word[i] !== " ") {
-        var letter = document.createElement("b");
-        letter.textContent = word[i];
-        letter.setAttribute("data-to", word[i]);
-        tile.appendChild(letter);
-        tiles.push(letter);
+  /* ------------------------------------------------------------ scroll reveal */
+  // Section content fades up as it enters; items that arrive together are
+  // staggered a little. Nothing moves under prefers-reduced-motion.
+  var revealSelector =
+    ".section__head, .prose, .crew, .highlight, .service, .tl, .skill-group, .card, .cert, .organization, .contact > *";
+  var revealItems = document.querySelectorAll(revealSelector);
+  if (revealItems.length && !reduceMotion.matches && "IntersectionObserver" in window) {
+    for (var ri = 0; ri < revealItems.length; ri++) revealItems[ri].classList.add("reveal");
+    var revealIO = new IntersectionObserver(
+      function (entries, obs) {
+        var k = 0;
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) continue;
+          entries[i].target.style.animationDelay = Math.min(k * 70, 420) + "ms";
+          entries[i].target.classList.add("is-visible");
+          obs.unobserve(entries[i].target);
+          k += 1;
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    for (var rj = 0; rj < revealItems.length; rj++) revealIO.observe(revealItems[rj]);
+    // Anything already on screen shows at once
+    window.requestAnimationFrame(function () {
+      for (var rk = 0; rk < revealItems.length; rk++) {
+        if (revealItems[rk].getBoundingClientRect().top < window.innerHeight * 0.9) {
+          revealItems[rk].classList.add("is-visible");
+        }
       }
-      el.appendChild(tile);
-    }
-    return tiles;
-  }
-  function runFlaps(tiles) {
-    if (reduceMotion.matches || !tiles.length || tiles.busy) return;
-    tiles.busy = true;
-    var left = tiles.map(function (t, i) {
-      return 4 + i + Math.floor(Math.random() * 3);
     });
-    var timer = window.setInterval(function () {
-      var going = false;
-      for (var i = 0; i < tiles.length; i++) {
-        if (!left[i]) continue;
-        left[i]--;
-        going = true;
-        tiles[i].textContent = left[i] ? FLAPS[Math.floor(Math.random() * FLAPS.length)] : tiles[i].getAttribute("data-to");
-        if (tiles[i].animate) tiles[i].animate([{ transform: "rotateX(80deg)" }, { transform: "none" }], { duration: 60, easing: "ease-out" });
-      }
-      if (!going) {
-        window.clearInterval(timer);
-        tiles.busy = false;
-      }
-    }, 62);
   }
-  var flaps = document.querySelectorAll("[data-flap]");
-  for (var fl = 0; fl < flaps.length; fl++) runFlaps(cutFlaps(flaps[fl]));
 
   /* ----------------------------------------------------------- resume viewer */
   // "view resume" opens the PDF in a dialog on screens with a pointer; on
@@ -1105,21 +1072,123 @@
     });
   }
 
+  /* ------------------------------------------------------- portrait develops */
+  // The halftone field behind the photo resolves in once, the first time the
+  // hero is on screen (styles.css, "Developing"). A timer guarantees the
+  // photo shows even if the observer never fires.
+  var portrait = document.querySelector(".portrait");
+  if (portrait) {
+    var develop = function () {
+      portrait.classList.add("is-developed");
+    };
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+      develop();
+    } else {
+      var portraitIO = new IntersectionObserver(
+        function (entries, obs) {
+          if (!entries[0].isIntersecting) return;
+          obs.disconnect();
+          window.setTimeout(develop, 120);
+        },
+        { threshold: 0.3 }
+      );
+      portraitIO.observe(portrait);
+      window.setTimeout(develop, 2500);
+    }
+  }
+
+  /* -------------------------------------------------------------- typed name */
+  // "|" in data-type is a line break
+  var typed = document.querySelector("[data-type]");
+  if (typed && !reduceMotion.matches) {
+    var full = typed.getAttribute("data-type");
+    var showTyped = function (text) {
+      typed.textContent = "";
+      text.split("|").forEach(function (line, i) {
+        if (i) typed.appendChild(document.createElement("br"));
+        typed.appendChild(document.createTextNode(line));
+      });
+    };
+    showTyped("");
+    typed.classList.add("is-typing");
+    var n = 0;
+    var tick = function () {
+      n += 1;
+      showTyped(full.slice(0, n));
+      if (n < full.length) {
+        window.setTimeout(tick, 40 + Math.random() * 30);
+      } else {
+        window.setTimeout(function () {
+          typed.classList.remove("is-typing");
+        }, 1100);
+      }
+    };
+    window.setTimeout(tick, 250);
+  }
+
+  /* ------------------------------------------------ rest what is off screen */
+  // Endless decorations (the ON AIR light, the typing cursor, the trophy's
+  // rays, channel 07's number) and the typing itself pause while their
+  // part of the page is off screen
+  if ("IntersectionObserver" in window) {
+    var restIO = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i++) entries[i].target.classList.toggle("is-resting", !entries[i].isIntersecting);
+      },
+      { rootMargin: "120px 0px" }
+    );
+    var restOn = document.querySelectorAll(".hero, main section");
+    for (var rs = 0; rs < restOn.length; rs++) restIO.observe(restOn[rs]);
+  }
+
+  /* ------------------------------------------------------------- typed roles */
+  // The line under the name types each role, holds it, and backspaces it
+  var roles = document.querySelector("[data-roles]");
+  if (roles && !reduceMotion.matches) {
+    var list = roles.getAttribute("data-roles").split("|");
+    var ri = 0;
+    var rn = list[0].length;
+    var deleting = false;
+    var hero = roles.closest(".hero");
+    var step = function () {
+      // nobody is watching: try again in a moment instead of typing
+      if (hero && hero.classList.contains("is-resting")) return window.setTimeout(step, 600);
+      var word = list[ri];
+      if (!deleting) {
+        rn += 1;
+        roles.textContent = word.slice(0, rn);
+        if (rn >= word.length) {
+          deleting = true;
+          return window.setTimeout(step, 2200);
+        }
+        return window.setTimeout(step, 75);
+      }
+      rn -= 1;
+      roles.textContent = word.slice(0, Math.max(0, rn));
+      if (rn <= 0) {
+        deleting = false;
+        ri = (ri + 1) % list.length;
+        return window.setTimeout(step, 400);
+      }
+      window.setTimeout(step, 35);
+    };
+    // the first role is already typed out when the page arrives
+    deleting = true;
+    window.setTimeout(step, 3200);
+  }
+
   /* ------------------------------------------------------------ local time */
-  // Kim's time of day, so a client knows when a reply comes
-  var clocks = document.querySelectorAll("[data-clock]");
-  if (clocks.length && typeof Intl !== "undefined") {
+  // Kim's time of day in the sidebar, so a client knows when a reply comes
+  var clock = document.querySelector("[data-clock]");
+  if (clock && typeof Intl !== "undefined") {
     var fmt = null;
     try {
       fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hour12: false });
     } catch (e) {}
     var showTime = function () {
       if (!fmt) return;
-      var now = new Date();
-      for (var c = 0; c < clocks.length; c++) {
-        clocks[c].textContent = fmt.format(now) + " GMT+8";
-        clocks[c].setAttribute("datetime", now.toISOString());
-      }
+      clock.textContent = fmt.format(new Date()) + " gmt+8";
+      clock.setAttribute("datetime", new Date().toISOString());
     };
     showTime();
     window.setInterval(showTime, 30000);
@@ -1134,10 +1203,10 @@
       var label = btn.querySelector("[data-copy-label]");
       var done = function () {
         btn.classList.add("is-copied");
-        if (label) label.textContent = "Copied";
+        if (label) label.textContent = "copied";
         window.setTimeout(function () {
           btn.classList.remove("is-copied");
-          if (label) label.textContent = "Copy";
+          if (label) label.textContent = "copy";
         }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1154,6 +1223,30 @@
         done();
       }
     });
+  }
+
+  /* -------------------------------------------------------------- back to top */
+  var toTop = document.querySelector("[data-to-top]");
+  if (toTop) {
+    var topTicking = false;
+    var updateTop = function () {
+      topTicking = false;
+      toTop.classList.toggle("is-shown", window.scrollY > 700);
+    };
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!topTicking) {
+          topTicking = true;
+          window.requestAnimationFrame(updateTop);
+        }
+      },
+      { passive: true }
+    );
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    });
+    updateTop();
   }
 
   /* -------------------------------------------------------------- footer year */

@@ -4,8 +4,8 @@ The screen is 96 x 72 (4:3). The page lays its lower third over rows 54 to
 66, so each picture is composed for the 54 rows above it.
 
   channel 01   Kim at the anchor desk of a late-night show: the studio
-               window behind, with the city at night in it, the ON AIR
-               sign, a monitor on the desk with code on it and a small
+               window behind, with the city at night in it, the moon and a
+               pagoda, the sign that says the show is on air, a monitor on the desk with code on it and a small
                trophy at the end of the desk (kim.png, and kim-blink.png).
                This channel has twice the density, 192 x 144: the set is
                drawn in 2 x 2 dots like every other channel, and Kim, from
@@ -17,17 +17,18 @@ The screen is 96 x 72 (4:3). The page lays its lower third over rows 54 to
                pictures and centred in the picture above the lower third
 
 The page draws a little on top: the cursor on the monitor, the light on
-the radio mast, and now and then a glint on the trophy (js/pixel.js).
+the pagoda's spire, and now and then a glint on the trophy (js/pixel.js).
 Run from the repository root:
 
     python -I tools/tv-frames.py
 
 Needs Pillow.
 """
+import math
 import random
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "tv"
@@ -46,7 +47,7 @@ EYES = [(176, 160, 222, 182), (259, 160, 309, 182)]
 
 # What the page draws on top (js/pixel.js keeps the same numbers)
 CURSOR = (11, 47, 1, 3)  # after the closing brace on the desk monitor
-MAST = (87, 13)  # the red light on top of the radio mast
+MAST = (82, 12)  # the light on top of the pagoda
 GLINT = (82, 43)  # where the trophy's rim catches the light
 
 
@@ -168,15 +169,15 @@ def studio(scale=1):
 
     # the night through the window: deep blue overhead, warm city glow low
     vgrad(c, x0, y0, x1, y1, [
-        (y0, "#090f30"), (13, "#111746"), (21, "#1b1d5a"),
-        (28, "#2b2367"), (34, "#422870"), (40, "#5c3075"), (y1, "#6f3a78"),
+        (y0, "#070d28"), (13, "#0d1740"), (21, "#152357"),
+        (28, "#1f336f"), (34, "#2d4788"), (40, "#4360a0"), (y1, "#6480b8"),
     ])
     # a softer pool of light behind Kim's head, so the hair stands off it
     for y in range(y0, y1):
         for x in range(x0, x1):
             d = ((x - 48) / 24) ** 2 + ((y - 22) / 20) ** 2
             if d < 1 and (1 - d) * 0.9 > bayer(x, y):
-                lift(c, x, y, (14, 10, 22))
+                lift(c, x, y, (10, 14, 22))
     rnd = random.Random(7)
     for _ in range(26):
         sx, sy = rnd.randrange(x0, x1), rnd.randrange(y0, 24)
@@ -200,16 +201,29 @@ def studio(scale=1):
                         c.set(xx, yy, r.choice(lit))
             x += w + r.choice([0, 0, 1])
 
-    towers(3, 25, 34, "#1f2457", ["#3f4690", "#8a73c8", "#c39a5c"], 0.22, 4, 8)
-    towers(11, 31, 40, "#121637", ["#ffd27a", "#ffb35c", "#ffd27a", "#7fe3d4", "#ff8fb0"], 0.34, 5, 10)
-    # the radio mast on the right, with its light on top (the page blinks it)
+    # the moon, with the pagoda in front of it
+    px, py = 82, 20
+    for y in range(py - 9, py + 10):
+        for x in range(px - 9, px + 10):
+            d = math.hypot(x - px, y - py)
+            if d < 8.6 and x < x1:
+                c.set(x, y, "#f2f5ff" if (1.1 - d / 9) > bayer(x, y) else "#cfdaf6")
+    towers(3, 27, 35, "#1a2a60", ["#3f5496", "#7f95d8", "#b9b48e"], 0.22, 4, 8)
+    towers(11, 33, 41, "#0e1636", ["#ffe9a8", "#fff3cf", "#ffe9a8", "#bfe3ff", "#f3d3de"], 0.34, 5, 10)
+    dark = "#0a1129"
+    y = 45
+    for i in range(5):  # five storeys, each smaller than the one below
+        eave, half = 8 - i, max(2, 5 - i)
+        c.rect(px - half, y - 3, 2 * half + 1, 3, dark)
+        for wx in range(px - half + 1, px + half, 2):
+            c.set(wx, y - 2, "#ffe9a8")
+        c.rect(px - eave + 1, y - 4, 2 * eave - 1, 1, dark)
+        c.rect(px - eave, y - 5, 1, 1, dark), c.rect(px + eave, y - 5, 1, 1, dark)
+        c.rect(px - eave + 2, y - 5, 2 * eave - 3, 1, "#22346e")
+        y -= 5
     mx, my = MAST
-    c.rect(mx - 1, my + 2, 3, y1 - my - 2, "#121637")
-    for yy in range(my + 3, y1, 3):
-        c.set(mx - 1, yy, "#1f2457")
-        c.set(mx + 1, yy + 1, "#1f2457")
-    c.rect(mx, my + 1, 1, 1, "#121637")
-    c.set(mx, my, "#ff5a4f")
+    c.rect(mx, my, 1, y - my, dark)
+    c.set(mx, my, "#ffe9a8")
 
     # the frame: a top rail, two mullions and the sill
     c.rect(x0 - 1, y0 - 1, x1 - x0 + 2, 1, "#060918")
@@ -225,16 +239,23 @@ def studio(scale=1):
     c.rect(0, 0, W, 2, "#05070f")
     for lx in (12, 48, 84):
         c.rect(lx - 2, 2, 5, 1, "#252b48")
-        c.rect(lx - 1, 3, 3, 1, "#ffe1a0")
+        c.rect(lx - 1, 3, 3, 1, "#fff3cf")
 
-    # ON AIR, lit, hanging in front of the window
-    ox, oy = 3, 8
-    c.rect(ox - 1, oy - 1, 31, 11, "#3a1220")  # a faint halo
-    c.rect(ox, oy, 29, 9, "#22080c")
-    c.rect(ox + 1, oy + 1, 27, 7, "#b3242a")
-    c.rect(ox + 1, oy + 1, 27, 1, "#d8463f")
-    c.rect(ox + 1, oy + 7, 27, 1, "#8f1b20")
-    c.text(ox + 3, oy + 2, "ON AIR", "#fff0e8")
+    # the sign, lit, hanging in front of the window: on air, in Japanese, its
+    # letters in single dots like Kim
+    ox, oy = 3, 7
+    c.rect(ox - 1, oy - 1, 31, 14, "#16245a")  # a faint halo
+    c.rect(ox, oy, 29, 12, "#060b20")
+    c.rect(ox + 1, oy + 1, 27, 10, "#2f56b8")
+    c.rect(ox + 1, oy + 1, 27, 1, "#6f97ea")
+    c.rect(ox + 1, oy + 10, 27, 1, "#1f3c88")
+    if scale > 1:
+        face = ImageFont.truetype(str(ROOT / "tools" / "fonts" / "DotGothic16.ttf"), 16)
+        word = Image.new("1", (48, 18), 0)
+        ImageDraw.Draw(word).text((0, 0), "\u653e\u9001\u4e2d", font=face, fill=1)
+        word = word.crop(word.getbbox())
+        at = ((ox + 1) * scale + (27 * scale - word.width) // 2, (oy + 1) * scale + (10 * scale - word.height) // 2)
+        c.im.paste(rgb("#f4f8ff"), at, word)
     c.rect(ox + 6, oy - 3, 1, 2, "#252b48")  # its wires
     c.rect(ox + 22, oy - 3, 1, 2, "#252b48")
     return c
@@ -249,9 +270,9 @@ def props(c):
     sx, sy, sw, sh = bx + 1, by + 1, bw - 2, bh - 2
     c.rect(sx, sy, sw, sh, "#111a3a")
     c.rect(sx, sy, sw, 1, "#27305e")  # the title bar, with its three dots
-    for i, col in enumerate(("#ff5f57", "#febc2e", "#28c840")):
+    for i, col in enumerate(("#8fa3d8", "#c9d6f5", "#5b7cc8")):
         c.set(sx + 1 + i * 2, sy, col)
-    kw, name, plain, text, brace = "#ff7ab2", "#5cdbc4", "#c9cbe0", "#9be38a", "#ffd452"
+    kw, name, plain, text, brace = "#f0b5c7", "#8fd3dc", "#c9d3ee", "#a9c4ff", "#f3e3a2"
     code = [
         (2, [(3, 4, kw), (8, 3, name), (12, 1, plain), (14, 1, brace)]),  # const kim = {
         (4, [(5, 4, plain), (10, 7, text)]),  # build: 'web, mobile'
@@ -285,27 +306,27 @@ def props(c):
         ".BWWWWWB.",
         ".BBBBBBB.",
         "..BBBBB..",
-    ], {"Y": "#f5b82e", "H": "#fff1b8", "s": "#c4800f", "B": "#2a1d2a", "W": "#e9e2ef"})
+    ], {"Y": "#ecd07a", "H": "#fff8dc", "s": "#b39548", "B": "#1a2244", "W": "#dfe6f6"})
 
 
 def desk(c):
     """The anchor desk, in front of Kim; mostly behind the lower third."""
     y0 = VISIBLE
-    c.rect(0, y0, W, 2, "#e9dccb")
-    c.rect(0, y0 + 2, W, 1, "#8f2a22")
-    c.rect(0, y0 + 3, W, H - y0 - 3, "#c63d31")
+    c.rect(0, y0, W, 2, "#dfe6f6")
+    c.rect(0, y0 + 2, W, 1, "#1f3570")
+    c.rect(0, y0 + 3, W, H - y0 - 3, "#2f4f9f")
     for x in range(0, W, 12):
-        c.rect(x, y0 + 3, 1, H - y0 - 3, "#a5322a")
-    c.rect(0, H - 3, W, 3, "#7a231d")
+        c.rect(x, y0 + 3, 1, H - y0 - 3, "#26427f")
+    c.rect(0, H - 3, W, 3, "#182a5a")
     # the stripe in the station's colours, under the lower third
-    bars = ["#ffd452", "#5cdbc4", "#6cc66a", "#d95bb3", "#ff644f", "#4f6fd6"]
+    bars = ["#efd98a", "#8fd3dc", "#5b8fd6", "#f0b5c7", "#7d74b8", "#c9d6f5"]
     for i, col in enumerate(bars):
         c.rect(30 + i * 6, H - 5, 6, 1, col)
 
 
 # --------------------------------------------------------------- Kim
-BACK = (30, 30, 78)  # about the window behind Kim's head, for the edge dots
-RIM = (79, 67, 120)  # the window's light on the top of the hair
+BACK = (26, 40, 92)  # about the window behind Kim's head, for the edge dots
+RIM = (92, 112, 170)  # the window's light on the top of the hair
 
 
 def kim_cutout():
@@ -539,7 +560,7 @@ CHANNELS = [
     ("saro", lambda: stack_card(P / "saro/01-logo.webp", (213, 496), (614, 1392), "EMERGENCY DISPATCH", "#9fb3ff")),
     ("argusph", lambda: stack_card(P / "argusph/01-logo.webp", (282, 493), (562, 1361), "INCIDENT REPORTING", "#f5c542")),
     # the library says Bicol University in full, never BU
-    ("library-assistant", lambda: stack_card(P / "library-assistant/01-logo.webp", (307, 709), "BICOL UNIVERSITY", "AI BOOK COLLECTION", "#ffa65c")),
+    ("library-assistant", lambda: stack_card(P / "library-assistant/01-logo.webp", (307, 709), "BICOL UNIVERSITY", "AI BOOK COLLECTION", "#f3e3a2")),
 ]
 
 

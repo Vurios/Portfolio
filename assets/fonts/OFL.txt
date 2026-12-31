@@ -1,5 +1,8 @@
-dela-gothic-one.woff2: Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
-lexend.woff2: Copyright 2018 The Lexend Project Authors (https://github.com/googlefonts/lexend), with Reserved Font Name “RevReading Lexend”.
+atkinson-hyperlegible-next.woff2: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+atkinson-hyperlegible-mono.woff2: Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)
+jersey-10.woff2: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
+silkscreen.woff2: Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
+dotgothic16-ja.woff2 (a subset) and tools/fonts/DotGothic16.ttf: Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

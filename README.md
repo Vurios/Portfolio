@@ -27,9 +27,10 @@ index.html            # the whole site
 resume.pdf            # shown by "view resume": a viewer dialog on desktop, the file itself on phones
 css/styles.css        # tokens, layout, components, motion
 js/images.js          # the image lists: one entry per project / achievement
-js/main.js            # carousels and their thumbnail strips, lightbox, theme, mobile menu, the bar and its current chapter, resume viewer, clock
-js/ride.js            # the two landscapes: the crossing at the top and the last stop at the foot (WebGL)
-js/kuro.js            # Kuro, the cat: oneko.js sprites/idle logic (MIT) with smooth movement, home / roam / follow / stay modes, petting, drag, speech bubble, favicon
+js/main.js            # carousels and their thumbnail strips, lightbox, theme, mobile menu, active nav, reveals, typed name and roles, clock
+js/pixel.js           # the pixel art: Kim TV in the hero, section glyphs, service icons, envelopes, channel 07 in Contact, remote keys
+js/scene.js           # the scene at the foot of the page: the old town across a lake, with Kim TV on the shore (WebGL)
+js/kuro.js            # Kuro, the cat: oneko.js sprites/idle logic (MIT) with smooth movement, wander / follow / stay modes, petting, drag, speech bubble, favicon
 assets/
   images/projects/      # one folder per project, numbered in display order
   images/achievements/  # one folder per award, numbered in display order
@@ -40,12 +41,15 @@ assets/
   profile/              # portrait (kim.png), Open Graph card
   films/                # Pieces of Home trailer (0:57) and DevTayo launch film (2:54), with posters and subtitles
   kuro/jess.png         # Kuro's sprite sheet: 256x128, 8x4 cells of 32x32, oneko layout
-  ride/                 # the landscapes' parts (atlas, train and station) and the stills shown without WebGL
+  tv/                   # Kim TV's frames: Kim at the anchor desk (and a blink) at 192 x 144, one per project at 96 x 72; the moon behind the set
+  scene/                # the footer scene's parts, and the stills shown without WebGL
+  fonts/                # the page's fonts, with their licence
   thumbs/               # 208px copies of the project pictures for the thumbnail strips (tools/thumbs.py)
 tools/                # authoring tools, run by hand; the site never needs them
-  ride/                 # scene.py draws the landscapes' parts (needs Pillow and NumPy); stills.mjs photographs
-                        # the finished pictures and og.png (needs Chrome and Pillow)
-  tv-frames.py          # from the earlier Kim TV design, kept because covers.py uses it
+  tv-frames.py          # makes assets/tv/ from the portrait and the project pictures (needs Pillow)
+  scenery.py            # draws the footer scene's parts and the moon behind the set (needs Pillow and NumPy)
+  stills.mjs            # photographs the footer scene and og.png (needs Chrome and Pillow)
+  fonts/                # the full DotGothic16, for the Japanese in the pictures
   frames/               # draws the scene each project screenshot sits in: one file per project, a shared
                         # kit, and render.mjs, which saves them to framed/ (needs Chrome and Pillow)
   covers.py             # makes the older title cards (00-cover.webp) (needs Pillow; Segoe UI for one name)
@@ -59,7 +63,7 @@ private/              # gitignored, kept on this machine only: the source photo 
                       # (resume.pdf is exported from private/resumes/; the photo version never ships)
 ```
 
-Kuro, the black cat, is built on [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT, license kept in `js/kuro.js`). He lives at the two ends of the page, on Kim's name at the top and on the platform at the foot, and keeps off the chapters between so nothing walks over what you are reading. Clicking him (tapping, on phones) opens his tricks: **play ball** (click or tap the yarn ball to throw it; he chases, pounces and bats it back), **follow me** (desktop), **roam around**, **go home**, **stay here** and **take a nap**. Only when told to roam or follow does he come along through the page; he then says a line about each chapter the first time you reach it. He reacts to films playing, the theme switch, copying the email and opening the resume. Drag him anywhere and he stays there; rest the cursor on him to pet him (the cursor turns to a grab hand and a tag says what he does). He remembers his mode and spot between visits. His sprite sheet is `assets/kuro/jess.png`; swap that file for another 256x128 oneko-layout sheet to change his look. The favicon is his face, cropped from the same sheet at runtime; there is no committed favicon file.
+Kuro, the black cat, is built on [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT, license kept in `js/kuro.js`). He sits on the page and scrolls with it. Clicking him (tapping, on phones) opens his tricks: **play ball** (click or tap the yarn ball to throw it; he chases, pounces and bats it back), **follow me** (desktop), **roam around**, **stay here** and **take a nap**. Roaming, he catches up when you scroll away from him, and he says a line about each section the first time you reach it. He reacts to films playing, the theme switch, copying the email and opening the resume. Drag him anywhere and he stays there; rest the cursor on him to pet him (the cursor turns to a grab hand and a tag says what he does). He remembers his mode and spot between visits. His sprite sheet is `assets/kuro/jess.png`; swap that file for another 256x128 oneko-layout sheet to change his look. The favicon is his face, cropped from the same sheet at runtime; there is no committed favicon file.
 
 ## Adding images
 
@@ -190,7 +194,7 @@ publish a resized progressive JPEG — under about 150 KB for a cover or card,
 under about 300 KB for a gallery image, longest edge 1200 to 1600 px.
 Certificates are only resized and compressed, never cropped or retouched.
 
-**Portrait**: overwrite `assets/profile/kim.png` (transparent PNG, square), then run `tools/ride/stills.mjs` to retake `og.png`, the card that links to the site show.
+**Portrait**: overwrite `assets/profile/kim.png` (transparent PNG, square), then run `tools/tv-frames.py` and, with the site being served, `node tools/stills.mjs <address>`, which retakes `og.png`, the card that links to the site show. Kim TV's channel 01 is made from it by `tools/tv-frames.py`; only the eyes' boxes (`EYES`, which the blink shuts) are measured on this photo, so a new photo needs them measured again.
 
 ## Deployment
 
@@ -198,16 +202,16 @@ Live on Vercel as a static site with zero configuration. Every push to `main` re
 
 ## Design
 
-The Kim Line: a scenic railway with a quiet carriage in the middle. At the top a train crosses a lake on its viaduct; at the foot it stands at the last stop, across the water from a city, and that is where the contact details are. The light theme goes from morning to dusk and the dark one from the blue hour to a full moon. The theme follows the visitor's system until they choose one.
+Kim TV: a late-night broadcast in pixels from a studio in indigo and ink, its own look and not a copy of the [GitHub profile](https://github.com/Vurios). The dark theme (the default) is midnight blue; the light one is the same studio with every light on: a plain white page, white panels with ink outlines and ink hard shadows, frame tabs in blossom, and a tinted rail under a strip of the set's colour bars (`Day: studio lights` in the stylesheet, scoped to the light theme). Indigo is for actions, a pale blue-green for the screen's own text, and blossom, nearly white, is kept to small places. The page's own design has no orange, red or green; projects and photographs keep their colours. Every section carries its name in Japanese beside the title, as set dressing (hidden from screen readers).
 
-Between the two pictures the page is for reading. There are five chapters, About, Projects, Skills, Experience and Awards, and each has the same shape: a flat strip of sky with the chapter's name and one pixel building, then plain paper. The strips change colour down the page, from morning blue through lilac to blossom, and each chapter tints its own panels with its strip's colour. Nothing sits behind the words, and no background moves with the page or the pointer. In the two landscapes only small things live: the train, the water, a few petals and birds, the lights.
+Jersey 10 is for titles, Silkscreen for the screen's labels, DotGothic16 for the Japanese, and Atkinson Hyperlegible Next and Mono are to read. All of them are kept in `assets/fonts/`, so the page asks nothing of another server. DotGothic16 is cut down to the characters the page uses; a new Japanese word needs it cut again from `tools/fonts/`. Square pixel corners, hard shadows, a colour-bar rule after every section title, and sections that switch on like a set. The theme switch is a circle that opens from the toggle in 640 ms; no colour eases under it.
 
-The bar is a departures board on split flaps while it hangs over the first picture, and a plain bar with the current chapter marked once the page scrolls. Below 1280px it is plain type throughout. Old links such as `#internships` and `#certificates` still work: they lead to those parts of a chapter.
+Nothing in the background moves with the page or the pointer.
 
-Indigo marks links, blossom pink is for awards, and pale yellow marks where you are in the bar. There is no green, orange or red in the page's own design; projects and photographs keep their colours. Dela Gothic One is for names and titles and Lexend, a typeface made for easy reading, is for everything else. Both are served from `assets/fonts/` under the Open Font License.
+The hero is a retro set in indigo lacquer, its grille cut in waves, made by [js/pixel.js](js/pixel.js), with the moon and a cherry branch behind it. Channel 01 is Kim at the anchor desk of a late-night show. It has twice the screen's density: the canvas behind the 96 x 72 screen is 192 x 144, the set is drawn in 2 x 2 dots like every channel, and Kim in single ones, the photo shrunk into 32 colours with no dither, so the face has the dots to be Kim's and is still pixel art, with a rim of the window's light on the hair. At 96 x 72 the face had 25 dots across, and every way of drawing it came out distorted. It blinks now and then. Behind is the studio window with the city at night, the moon and a pagoda whose light blinks, under a lit sign that says on air (放送中); on the desk, a monitor with an editor full of code and a blinking cursor, and a small trophy that glints. The lower third flips through who Kim is. Channels 02 to 06 are the projects, made from their own pictures by [tools/tv-frames.py](tools/tv-frames.py) and centred in the picture above the lower third: Pieces of Home on its title screen (the game's hints painted out), DevTayo as its cover sets it, the mark over Tara, build with tayo. under it, and SARO, ARGUSPH and the library system (as Bicol University) as a centred stack of their mark, their name and one line in pixel type. The same title cards, at full size, are the covers of the project cards ([tools/covers.py](tools/covers.py)). The remote changes channel (with a burst of static), turns the set off (the picture folds to a line, then a dot) and pauses it; the screen's light spills onto the page in the colour of what is on; every project card has a "watch on kim tv" key. Contact ends on channel 07, an empty set waiting for your project. Kuro sits on top of the set on a first visit and likes sitting on the top edges of frames and cards. With reduced motion the set holds still on channel 01.
 
-The landscapes are pixel art put together in the browser by [js/ride.js](js/ride.js). [tools/ride/scene.py](tools/ride/scene.py) draws the clouds, hills, woods, city and tree as grey layers, and the train and station as sprites. A shader gives each layer sixteen colours for the time of day, runs the train, and mirrors the scene in the water. The colours are the `LIGHT` table at the top of `js/ride.js`. The name is the page's real `h1`: the stylesheet sizes and places it, and the shader draws it in the same spot so the hills can stand in front of it. The pictures rest while they are off screen, and stand still under reduced motion. After changing them, run `tools/ride/stills.mjs`. [tools/ride/stations.py](tools/ride/stations.py) draws the buildings and the small icons.
+The NASA Space Apps win is on the page without being the headline: the About trophy card, the Pieces of Home awards and the Achievements section carry it, and the set itself shows no award.
 
-The NASA Space Apps win is on the page without being the headline: About, the Pieces of Home awards and the Awards chapter carry it, and the hero does not.
+The page signs off with a scene across its full width: the old town on the far shore of a lake with the moon behind its pagoda, a gate standing in the water, an old cherry tree, and Kim TV on the near shore showing つづく, "to be continued", the card a Japanese series ends its episodes with. The words and the links stand in the sky. [tools/scenery.py](tools/scenery.py) draws the clouds, hills, woods, town, bank and tree as grey layers, and the set, the gate and the lantern as sprites. A shader in [js/scene.js](js/scene.js) gives each layer sixteen colours, one set for the day and one for the night, with an ordered dither, and looks the whole picture up again upside down for the lake. Only small things move: the water, the town's lights, paper lanterns by night, a few petals. It rests off screen, stands still with reduced motion, and without WebGL the page shows a still.
 
-The earlier designs are in the history: the monochrome first version, the pixel mission-control one, Kim TV, and a busier Kim Line with ten stations and a landscape that travelled behind the page.
+The earlier designs are in the history: the monochrome first version, a pixel mission-control one, Kim TV in plum and red, and the Kim Line, a scenic railway that stood in for it on 2026-12-31.

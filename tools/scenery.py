@@ -1,20 +1,20 @@
-"""Draw the parts of the Kim Line's country, for the pictures at the top and
-the foot of the page.
+"""Draw the scenery round Kim TV: the lake at the foot of the page, and the
+moon and the cherry branch behind the set in the hero.
 
-Two files come out, and js/ride.js puts them together in the browser:
-
-  assets/ride/atlas.webp    grey layers (clouds, hills, woods, the city, the
-                            old tree, the bank). Each is a tone picture, how
-                            much light falls on it from 0 to 1, and an alpha.
-                            The page gives them their colours, one set for
-                            each time of day.
-  assets/ride/sprites.webp  the train and the last station in their own
-                            colours, once by day and once by night.
+  assets/scene/atlas.webp    grey layers (clouds, hills, woods, the old town,
+                             the tree, the bank). Each is a tone picture, how
+                             much light falls on it from 0 to 1, and an alpha.
+                             js/scene.js gives them their colours, one set
+                             for the day and one for the night.
+  assets/scene/sprites.webp  the set on the shore, the gate in the water and
+                             the stone lantern, by day and by night.
+  assets/tv/moon-day.webp    what is behind the set in the hero, one dot to a
+  assets/tv/moon-night.webp  pixel of the set's screen.
 
 One pixel here is one dot on a desktop page.
 
-    python -I tools/ride/scene.py              every layer
-    python -I tools/ride/scene.py hills tree   these again, the rest kept
+    python -I tools/scenery.py              everything
+    python -I tools/scenery.py hills tree   these layers again, the rest kept
 
 Needs Pillow and NumPy.
 """
@@ -25,11 +25,13 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-OUT = ROOT / "assets" / "ride"
-KEPT = Path(tempfile.gettempdir()) / "kim-line"  # finished layers, between runs
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "assets" / "scene"
+TV = ROOT / "assets" / "tv"
+KANA = ROOT / "tools" / "fonts" / "DotGothic16.ttf"
+KEPT = Path(tempfile.gettempdir()) / "kim-tv-scenery"  # finished layers, between runs
 
 # The light comes from high on the left
 LIGHT = np.array([-0.62, 0.62, 0.48])
@@ -210,75 +212,93 @@ def heaps(w=1280, h=300):
     return tone, a
 
 
-# ---------------------------------------------------------------- city
-def city(w=900, h=330):
-    """Three rows of towers against the moon. Their feet are lost in cloud.
-    Faces are 0 to 0.6; a lit window is 1, which the page can tell apart."""
+# ------------------------------------------------------------- the town
+def town(w=900, h=330):
+    """An old town above the shore, with its five-storey pagoda in the middle.
+    Faces are 0 to 0.6, edges a little more; a lit window is 1, which the page
+    can tell apart."""
     tone, alpha = np.zeros((h, w)), np.zeros((h, w))
+    r = np.random.default_rng(31)
 
-    def box(x, y, bw, face, edge):
-        x0, x1 = max(0, x), min(w, x + bw)
-        if x1 <= x0:
-            return
-        tone[y:, x0:x1] = face
-        alpha[y:, x0:x1] = 1
-        side = max(2, bw // 5)  # the side the moon catches
-        tone[y:, x0 : min(x1, x0 + side)] = edge * 0.62
-        tone[y:, x0 : x0 + 1] = edge
-        tone[y : y + 1, x0:x1] = edge
+    def put(x0, y0, x1, y1, t):
+        x0, x1, y0, y1 = max(0, int(x0)), min(w, int(x1)), max(0, int(y0)), min(h, int(y1))
+        if x1 > x0 and y1 > y0:
+            tone[y0:y1, x0:x1] = t
+            alpha[y0:y1, x0:x1] = 1
 
-    def tower(r, x, y, bw, face, edge, rate):
-        box(x, y, bw, face, edge)
-        kind = r.integers(0, 7)
-        cx = x + bw // 2
-        if kind == 0 and bw > 16:  # setbacks
-            box(x + 3, y - 9, bw - 6, face, edge)
-            box(x + 6, y - 17, bw - 12, face, edge)
-            box(cx, y - 34, 1, edge, edge)
-        elif kind == 1:  # a mast on the roof
-            box(cx - 3, y - 4, 7, face, edge)
-            box(cx, y - 24, 1, edge, edge)
-        elif kind == 2:  # a slanted crown
-            for i in range(bw):
-                top = max(0, y - (bw - i) // 2)
-                if 0 <= x + i < w:
-                    tone[top:y, x + i] = edge if i == 0 else face
-                    tone[top, x + i] = edge
-                    alpha[top:y, x + i] = 1
-        elif kind == 3 and bw > 12:  # a water tank
-            box(x + 3, y - 8, 8, face, edge)
-            box(x + 4, y - 10, 6, face, edge)
-        elif kind == 4 and bw > 14:  # a spire
-            for i in range(0, 22):
-                k = max(1, int((bw * 0.32) * (1 - i / 22) ** 1.6))
-                box(cx - k, y - i, 2 * k, face, edge)
-            box(cx, y - 36, 1, edge, edge)
-        # windows: 2 x 2 in a 4 x 5 grid; some storeys dark, some all lit
-        side = max(2, bw // 5) + 2
-        for wy in range(y + 5, h - 40, 5):
-            storey = r.random()
-            for wx in range(x + side, x + bw - 3, 4):
-                if 0 <= wx < w - 2:
-                    on = r.random() < (0.9 if storey > 0.94 else 0.0 if storey < 0.18 else rate)
-                    tone[wy : wy + 2, wx : wx + 2] = 1.0 if on else face * 0.35
+    def roof(cx, y, ridge, eave, tall, face, edge, tips=2):
+        """A tiled roof: straight at the ridge, sweeping out to the eaves,
+        whose corners turn up."""
+        for k in range(tall):
+            f = (k + 1) / tall
+            half = ridge + (eave - ridge) * f**1.75
+            put(cx - half, y + k, cx + half + 1, y + k + 1, face if k % 3 else face * 0.45)
+            put(cx + half, y + k, cx + half + 1, y + k + 1, edge)
+            put(cx - half, y + k, cx - half + 1, y + k + 1, edge * 0.6)
+        put(cx - ridge, y, cx + ridge + 1, y + 1, edge)
+        put(cx - eave, y + tall, cx + eave + 1, y + tall + 1, edge * 0.8)
+        for i in range(tips):
+            put(cx - eave - 1 - i, y + tall - 1 - i, cx - eave + 1 - i, y + tall - i, edge)
+            put(cx + eave - 1 + i, y + tall - 1 - i, cx + eave + 1 + i, y + tall - i, edge)
 
-    r = np.random.default_rng(12)
+    def house(cx, base, half, wall, tall, face, edge, lit):
+        put(cx - half + 4, base - wall, cx + half - 3, base + 60, face * 0.8)
+        put(cx + half - 4, base - wall, cx + half - 3, base + 60, edge * 0.5)
+        x = cx - half + 7
+        while x < cx + half - 9:  # sliding doors with paper in them
+            n = int(r.integers(6, 11))
+            on = r.random() < lit
+            put(x, base - wall + 5, x + n, base - 3, 1.0 if on else face * 0.3)
+            for k in range(3, n, 3):
+                put(x + k, base - wall + 5, x + k + 1, base - 3, 0.12)
+            put(x, base - wall + 5 + (wall - 8) // 2, x + n, base - wall + 6 + (wall - 8) // 2, 0.12)
+            x += n + 3
+        roof(cx, base - wall - tall, max(3, half - tall - 2), half, tall, face, edge, 1)
 
-    def row(y_mid, y_swing, bw, face, edge, rate, gap, keep):
-        x = -8
-        while x < w:
-            b = int(r.integers(*bw))
-            d = abs(x + b / 2 - w / 2) / (w / 2)
-            y = int(y_mid + y_swing * d**1.4 + r.uniform(-1, 1) * keep)
-            tower(r, x, max(48, y), b, face, edge, rate)
-            x += b + int(r.integers(*gap))
+    # two rows of houses up the slope, the nearer ones darker
+    for base, swing, sizes, face, edge, lit, gap in ((250, 10, (17, 27), 0.24, 0.52, 0.45, (1, 9)), (276, 6, (19, 32), 0.12, 0.62, 0.62, (2, 14))):
+        x = -10
+        while x < w + 10:
+            half = int(r.integers(*sizes))
+            y = base + int(swing * math.sin(x / 90 + base)) + int(r.integers(-3, 4))
+            house(x + half, y, half, int(r.integers(13, 18)), int(r.integers(8, 13)), face, edge, lit)
+            x += 2 * half + int(r.integers(*gap))
 
-    row(176, 60, (14, 26), 0.20, 0.42, 0.10, (0, 5), 22)
-    row(206, 62, (18, 34), 0.10, 0.62, 0.26, (3, 16), 30)
-    # the three that stand up against the moon
-    for x, y, b in ((388, 92, 30), (496, 124, 26), (346, 150, 24), (540, 156, 30)):
-        tower(np.random.default_rng(x), x, y, b, 0.06, 0.78, 0.30)
-    row(250, 44, (22, 40), 0.03, 0.70, 0.30, (6, 30), 20)
+    # the temple hall
+    house(604, 262, 56, 24, 26, 0.10, 0.70, 0.9)
+    # a watchtower, all frame
+    for k in range(70):
+        half = 3 + k * 0.10
+        for s in (-1, 1):
+            put(190 + s * half, 196 + k, 191 + s * half, 197 + k, 0.62)
+        if k % 14 == 0:
+            put(190 - half, 196 + k, 191 + half, 197 + k, 0.45)
+    put(184, 184, 197, 196, 0.10)
+    put(187, 187, 194, 193, 1.0)
+    roof(190, 176, 2, 10, 8, 0.10, 0.7, 1)
+
+    # the pagoda: five storeys, each a little smaller, and its spire
+    cx, y = 450, 262
+    put(cx - 26, y - 4, cx + 27, y + 60, 0.10)
+    put(cx - 26, y - 4, cx + 27, y - 3, 0.6)
+    for i in range(5):
+        half, eave = 18 - 1.6 * i, 37 - 3.2 * i
+        body, tall = 14, 12
+        put(cx - half, y - 4 - body, cx + half + 1, y - 4, 0.09)
+        put(cx + half, y - 4 - body, cx + half + 1, y - 4, 0.66)
+        for x0 in (-half + 3, -4, half - 9):  # a door and two windows
+            put(cx + x0, y - 4 - body + 5, cx + x0 + 7 + (x0 == -4) * 2, y - 7, 1.0)
+            put(cx + x0 + 3, y - 4 - body + 5, cx + x0 + 4, y - 7, 0.12)
+        put(cx - half - 4, y - 6, cx + half + 5, y - 5, 0.5)  # the rail
+        for x in range(int(cx - half - 4), int(cx + half + 5), 4):
+            put(x, y - 8, x + 1, y - 5, 0.4)
+        roof(cx, y - 4 - body - tall, half - 6, eave, tall, 0.12, 0.78, 3)
+        y -= body + tall + 1
+    top = y - 3
+    put(cx, top - 40, cx + 1, top, 0.8)
+    for k in range(9):
+        put(cx - 3 + (k > 5), top - 8 - k * 3, cx + 4 - (k > 5), top - 7 - k * 3, 0.7)
+    put(cx - 2, top - 38, cx + 3, top - 35, 0.75)
     return tone, alpha
 
 
@@ -460,7 +480,7 @@ def old_tree(w=520, h=470):
 
 
 # ------------------------------------------------- putting it together
-LAYERS = [("far", far_clouds), ("heaps", heaps), ("hills", hills), ("woods", woods), ("city", city), ("tree", old_tree), ("bank", bank)]
+LAYERS = [("far", far_clouds), ("heaps", heaps), ("hills", hills), ("woods", woods), ("town", town), ("tree", old_tree), ("bank", bank)]
 
 
 def _one(name):
@@ -479,13 +499,13 @@ def draw_all(names):
 
 
 # Where each layer lies in the atlas: x, y of its tone picture and of its
-# alpha. js/ride.js keeps the same numbers.
+# alpha. js/scene.js keeps the same numbers.
 ATLAS = (2048, 2048)
 PLACE = {
     "heaps": ((2, 2), (2, 306)),
     "hills": ((2, 610), (2, 744)),
     "woods": ((2, 878), (2, 966)),
-    "city": ((2, 1054), (906, 1054)),
+    "town": ((2, 1054), (906, 1054)),
     "far": ((2, 1388), (2, 1582)),
     "bank": ((2, 1776), (2, 1876)),
     "tree": ((1290, 2), (1290, 476)),
@@ -508,194 +528,219 @@ def pack(layers):
     return Image.fromarray((clamp(sheet) * 255).astype(np.uint8), "L")
 
 
-# ------------------------------------- the train and the last station
+# --------------------------------- the set, the gate and the stone lantern
 DAY = dict(
-    line="#161a33", body="#fcfbfa", shade="#d8dcea", glow="#ffffff", band="#2c4cb4", band2="#e07ab4", roof="#8c98bb", roof2="#b9c3dc",
-    under="#2a3050", under2="#555f86", glass="#37508e", glass2="#a4c4f0", seat="#253566", door="#eff1f8", lamp="#fffbe0",
-    wood="#9a7f9a", wood2="#7c627f", wood3="#c3adc4", post="#4c3f5c", wall="#f4f1f6", wall2="#d8cfe0", tile="#414f8c", tile2="#6677b6", tile3="#2b3568",
-    sign="#ffffff", ink="#10131f", blossom="#ec94c0", light="#fff8d8",
+    ink="#131a38", blue="#3a5cb0", lit="#7598de", glint="#cfdefc", shade="#27417f", deep="#1a2c5c", bezel="#1d2542", rim="#39467a",
+    metal="#dfe4f2", metal2="#ffffff", metal3="#97a1c2", glass="#0c1330", glow="#eaf2ff", key="#fdf3c0",
+    gate="#1b2342", gate2="#3b4878", gate3="#0f152c", stone="#7e89ac", stone2="#b6bfd8", stone3="#565f82", flame="#fdf3c0",
 )
 NIGHT = dict(
-    line="#0a0e1c", body="#b9c2dc", shade="#8791b8", glow="#e3e9fb", band="#6d8cf0", band2="#e58fc8", roof="#3a4670", roof2="#5a6a9c",
-    under="#10152a", under2="#2a3354", glass="#fbf3a6", glass2="#fffde0", seat="#9a86a8", door="#a3aed0", lamp="#ffffff",
-    wood="#4b3f6b", wood2="#352c50", wood3="#75659a", post="#241d3a", wall="#6c6796", wall2="#4d4974", tile="#28305c", tile2="#48548c", tile3="#1a2044",
-    sign="#eef0ff", ink="#10142a", blossom="#e58fc8", light="#fdf7b0",
+    ink="#070b1c", blue="#2e4b9c", lit="#5f86d6", glint="#b4ccff", shade="#1d3269", deep="#121f47", bezel="#11172e", rim="#2a3560",
+    metal="#aeb8d8", metal2="#e2e8fa", metal3="#66719a", glass="#0e1a44", glow="#f2f7ff", key="#fdf3c0",
+    gate="#0b1027", gate2="#33427c", gate3="#050814", stone="#3f4a78", stone2="#7683b8", stone3="#232b50", flame="#fff6c4",
 )
 
 
-def train(c, w=640, h=60):
-    """Three cars, drawn at the size they have at the last station."""
+def pen(w, h, c):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    R = lambda x, y, ww, hh, k: d.rectangle([x, y, x + ww - 1, y + hh - 1], fill=c[k])
-    L, top, floor = 208, 12, 46
-    for i in range(3):
-        x = 4 + i * (L + 4)
-        front = i == 2
-        nose = 26 if front else 0
-        if i:
-            R(x - 5, top + 8, 6, floor - top - 8, "under")  # the gangway
-        # the body
-        if front:
-            d.polygon([(x, top), (x + L - nose, top), (x + L - 9, top + 9), (x + L - 1, top + 24), (x + L - 1, floor), (x, floor)], fill=c["body"], outline=c["line"])
-        else:
-            d.rectangle([x, top, x + L - 1, floor], fill=c["body"], outline=c["line"])
-        R(x + 1, top + 1, L - nose - 2, 2, "glow")
-        R(x + 1, floor - 14, L - 2, 9, "band")
-        R(x + 1, floor - 14, L - 2, 2, "glow" if c is DAY else "body")
-        R(x + 1, floor - 6, L - 2, 2, "band2")
-        R(x + 1, floor - 4, L - 2, 4, "shade")
-        # roof and its boxes
-        R(x + 3, top - 3, L - nose - 8, 3, "roof")
-        R(x + 3, top - 3, L - nose - 8, 1, "roof2")
-        for bx, bw in ((26, 34), (92, 34), (142, 22)):
-            R(x + bx, top - 7, bw, 4, "roof")
-            R(x + bx, top - 7, bw, 1, "roof2")
-        if i == 1:  # the pantograph
-            d.line([(x + 74, top - 4), (x + 82, top - 10), (x + 74, top - 12)], fill=c["line"])
-            R(x + 66, top - 12, 18, 1, "line")
-        # windows between two pairs of doors
-        for wx, ww in ((10, 24), (62, 26), (92, 26), (146, 24)) if not front else ((10, 24), (62, 26), (92, 26)):
-            R(x + wx - 1, top + 6, ww + 2, 14, "line")
-            R(x + wx, top + 7, ww, 12, "glass")
-            R(x + wx, top + 7, ww, 3, "glass2")
-            d.line([(x + wx + 4, top + 18), (x + wx + 13, top + 9)], fill=c["glass2"])
-            R(x + wx, top + 16, ww, 3, "seat")
-            R(x + wx + ww // 2, top + 7, 1, 12, "line")
-        for dx in (40, 124):
-            R(x + dx, top + 4, 16, floor - top - 4, "line")
-            R(x + dx + 1, top + 5, 7, floor - top - 6, "door")
-            R(x + dx + 8, top + 5, 7, floor - top - 6, "door")
-            for k in (2, 9):
-                R(x + dx + k, top + 7, 5, 12, "glass")
-                R(x + dx + k, top + 7, 5, 3, "glass2")
-            R(x + dx + 1, floor - 14, 14, 9, "band")
-        if front:  # the driver's window and the lights
-            d.polygon([(x + 150, top + 6), (x + L - nose + 2, top + 6), (x + L - 6, top + 20), (x + 150, top + 20)], fill=c["line"])
-            d.polygon([(x + 152, top + 7), (x + L - nose + 1, top + 7), (x + L - 9, top + 19), (x + 152, top + 19)], fill=c["glass"])
-            d.line([(x + 156, top + 18), (x + 166, top + 8)], fill=c["glass2"])
-            R(x + L - 8, floor - 11, 6, 4, "line")
-            R(x + L - 7, floor - 10, 5, 2, "lamp")
-        else:
-            R(x + 178, top + 9, 20, 7, "line")  # where it is going
-            for k in range(0, 16, 3):
-                R(x + 180 + k, top + 12, 2, 1, "light")
-        # wheels
-        R(x + 6, floor + 1, L - 14, 3, "under")
-        for bx in (22, 158):
-            R(x + bx, floor + 2, 30, 6, "under")
-            R(x + bx, floor + 3, 30, 1, "under2")
-            for k in (3, 19):
-                d.ellipse([x + bx + k, floor + 3, x + bx + k + 8, floor + 11], fill=c["line"], outline=c["under2"])
+    return im, d, lambda x, y, ww, hh, k: d.rectangle([x, y, x + ww - 1, y + hh - 1], fill=c[k])
+
+
+def stepped(R, x, y, w, h, cut, k):
+    for j in range(h):
+        n = cut[j] if j < len(cut) else cut[h - 1 - j] if h - 1 - j < len(cut) else 0
+        R(x + n, y + j, w - 2 * n, 1, k)
+
+
+def tv_set(c, w=112, h=106):
+    """Kim TV, out on the shore. Its card says what a Japanese programme says
+    when there is more to come: to be continued."""
+    im, d, R = pen(w, h, c)
+    for a, b in (((52, 27), (26, 3)), ((59, 27), (82, 1))):  # the ears
+        d.line([a, b], fill=c["metal3"])
+        d.line([(a[0] - 1, a[1]), (b[0] - 1, b[1])], fill=c["metal"])
+        R(b[0] - 2, b[1] - 1, 3, 3, "ink"), R(b[0] - 1, b[1], 1, 1, "metal2")
+    stepped(R, 42, 25, 28, 7, [2, 1], "ink"), stepped(R, 43, 26, 26, 5, [1], "bezel")
+    for x in (14, 86):
+        R(x, 96, 11, 9, "ink"), R(x + 1, 97, 9, 7, "rim")
+    stepped(R, 1, 30, 110, 69, [3, 2, 1, 1], "ink"), stepped(R, 2, 31, 108, 67, [2, 1, 1], "blue")
+    R(5, 32, 102, 2, "lit"), R(8, 32, 16, 1, "glint"), R(3, 35, 1, 58, "lit"), R(108, 35, 1, 58, "shade")
+    R(4, 93, 104, 4, "shade"), R(6, 96, 100, 1, "deep")
+    stepped(R, 6, 34, 82, 60, [2, 1], "ink"), stepped(R, 7, 35, 80, 58, [2, 1], "bezel"), R(9, 37, 76, 54, "rim")
+    # the card, a little brighter in the middle
+    stepped(R, 11, 39, 72, 50, [3, 1, 1], "glass")
+    face = ImageFont.truetype(str(KANA), 16)
+    mask = Image.new("1", (60, 18), 0)
+    for i, ch in enumerate("\u3064\u3065\u304f"):
+        ImageDraw.Draw(mask).text((i * 20, 0), ch, font=face, fill=1)
+    box = mask.getbbox()
+    mask = mask.crop(box)
+    x0, y0 = 47 - mask.width // 2, 62 - mask.height // 2
+    for y in range(mask.height):
+        for x in range(mask.width):
+            if mask.getpixel((x, y)):  # two dots thick, so it reads across the lake
+                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                    im.putpixel((x0 + x + dx, y0 + y + dy), ImageColor(c["glow"]))
+    R(33, 76, 28, 1, "lit"), R(39, 79, 16, 1, "shade")
+    for y in range(40, 88, 2):  # scanlines
+        for x in range(12, 82):
+            p = im.getpixel((x, y))
+            im.putpixel((x, y), tuple(int(v * 0.86) for v in p[:3]) + (255,))
+    # the panel: two knobs, the grille in waves, the key
+    R(90, 35, 15, 58, "shade"), R(90, 35, 1, 58, "deep")
+    for cy in (43, 56):
+        d.ellipse([92, cy - 5, 102, cy + 5], fill=c["ink"]), d.ellipse([93, cy - 4, 101, cy + 4], fill=c["metal"])
+        R(95, cy - 3, 3, 1, "metal2"), R(97, cy - 2, 2, 2, "ink")
+    waves(lambda x, y, k: im.putpixel((92 + x, 65 + y), ImageColor(c[k])), 11, 18, "deep", "blue")
+    R(92, 86, 11, 5, "ink"), R(93, 87, 9, 3, "rim"), R(97, 88, 2, 1, "key")
     return im
 
 
-def station(c, w=430, h=190):
-    """The last stop: a wooden platform out over the water, a shelter with
-    its light on, a bench, a lamp, and a sign with nothing after it."""
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    R = lambda x, y, ww, hh, k: d.rectangle([x, y, x + ww - 1, y + hh - 1], fill=c[k])
-    deck = 142
-    for x in range(8, 404, 44):  # piles
-        R(x, deck + 6, 7, h - deck, "post")
-        R(x, deck + 6, 2, h - deck, "wood2")
-    d.line([(8, deck + 30), (404, deck + 30)], fill=c["post"], width=3)
-    R(0, deck, 414, 8, "wood")
-    R(0, deck, 414, 2, "wood3")
-    R(0, deck + 7, 414, 2, "wood2")
-    for x in range(6, 414, 12):
-        R(x, deck + 2, 1, 5, "wood2")
-    # the shelter: a wall with a window, a tiled roof, two posts at the front
-    R(44, 82, 112, deck - 82, "wall2")
-    R(44, 82, 112, 4, "post")
-    for x in range(44, 156, 14):
-        R(x, 86, 1, deck - 86, "wall")
-    R(44, 122, 112, deck - 122, "wood2")
-    R(44, 122, 112, 1, "wood3")
-    R(64, 94, 38, 24, "post")
-    R(66, 96, 34, 20, "glass" if c is NIGHT else "glass2")
-    R(66, 96, 34, 5, "glass2" if c is NIGHT else "glow")
-    R(82, 96, 2, 20, "post")
-    R(66, 105, 34, 1, "post")
-    R(118, 92, 24, deck - 92, "post")
-    R(120, 94, 20, deck - 94, "wood")
-    R(123, 98, 14, 16, "glass" if c is NIGHT else "glass2")
-    R(135, 120, 2, 3, "light")
-    for x in (36, 160):
-        R(x, 76, 4, deck - 76, "post")
-        R(x, 76, 1, deck - 76, "wood3")
-    d.polygon([(20, 78), (46, 50), (156, 50), (182, 78)], fill=c["tile"])
-    for k in range(4):  # courses of tiles
-        y = 56 + k * 6
-        a = 46 - (y - 50) * 26 / 28
-        R(int(a), y, int(202 - 2 * a), 1, "tile3")
-    for i in range(19):
-        x0 = 46 + i * 6.1
-        d.line([(x0, 51), (20 + i * 9.0, 77)], fill=c["tile2"] if i < 9 else c["tile3"])
-    R(44, 48, 114, 4, "tile3")
-    R(44, 48, 114, 1, "tile2")
-    R(18, 77, 166, 3, "post")
-    R(18, 77, 166, 1, "tile2")
-    R(96, 80, 1, 6, "post")  # the lamp under the eaves
-    R(92, 86, 9, 3, "light")
-    # a bench
-    R(176, 126, 44, 3, "wood3")
-    R(176, 129, 44, 1, "wood2")
-    R(176, 114, 44, 3, "wood")
-    R(176, 119, 44, 2, "wood")
-    for x in (180, 214):
-        R(x, 114, 2, deck - 114, "post")
-    # the name board: a band in the line's colour that stops at a square
-    R(246, 98, 3, deck - 98, "post")
-    R(305, 98, 3, deck - 98, "post")
-    R(238, 84, 78, 32, "post")
-    R(240, 86, 74, 28, "sign")
-    R(240, 103, 74, 5, "band")
-    R(272, 101, 9, 9, "ink")
-    R(274, 103, 5, 5, "sign")
-    for x, ww in ((256, 6), (264, 10), (276, 4), (282, 12)):
-        R(x, 91, ww, 5, "ink")
-    # a street lamp, and one more at the end
-    for x in (228, 372):
-        R(x, 62, 3, deck - 62, "post")
-        R(x, 62, 1, deck - 62, "wood3")
-        d.line([(x + 1, 62), (x + 6, 56), (x + 14, 56)], fill=c["post"], width=2)
-        R(x + 10, 57, 9, 3, "post")
-        R(x + 11, 60, 7, 2, "light")
-    # a rail along the far end
-    for x in range(330, 412, 16):
-        R(x, 124, 2, deck - 124, "post")
-    R(328, 123, 86, 2, "wood3")
-    R(328, 131, 86, 1, "wood")
+def ImageColor(h):
+    return tuple(int(h[i : i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+def waves(put, w, h, line, fill):
+    """Overlapping waves, the old pattern for calm water."""
+    for y in range(h):
+        for x in range(w):
+            put(x, y, fill)
+    for row in range(h // 3 + 2):
+        off = 0 if row % 2 else -3
+        for k in range(w // 6 + 2):
+            cx, cy = off + k * 6 + 2.5, row * 3 + 2
+            for y in range(row * 3 - 1, row * 3 + 3):
+                for x in range(int(cx) - 3, int(cx) + 5):
+                    if 0 <= x < w and 0 <= y < h:
+                        dist = math.hypot(x - cx, y - cy)
+                        if dist < 3.4 and y <= cy:
+                            put(x, y, line if dist > 2.3 or dist < 1 else fill)
+
+
+def gate(c, w=150, h=122):
+    """The gate in the water: two leaning posts, a tie beam, and the lintel
+    whose ends turn up."""
+    im, d, R = pen(w, h, c)
+    for s, x in ((1, 33), (-1, 117)):
+        d.polygon([(x - 6 + s * 3, 26), (x + 6 + s * 3, 26), (x + 7, h), (x - 7, h)], fill=c["gate"])
+        d.line([(x + 5 + s * 3, 26), (x + 6, h)], fill=c["gate2"], width=2)
+        R(x - 9, h - 14, 19, 14, "gate3"), R(x - 9, h - 14, 19, 1, "gate2")
+        R(x - 7 + s * 3, 24, 15, 4, "gate3")
+    R(14, 46, 122, 9, "gate"), R(14, 46, 122, 1, "gate2"), R(14, 54, 122, 1, "gate3")  # the tie beam
+    for x in (24, 122):
+        R(x, 44, 4, 13, "gate3")
+    R(68, 25, 14, 22, "gate"), R(70, 27, 10, 18, "gate2"), R(71, 28, 8, 16, "gate3")  # the tablet
+    for x in range(0, w):  # the two lintels, rising to the ends
+        e = abs(x - 74.5) / 75
+        up = round(9 * e**2.6)
+        R(x, 13 - up, 1, 7, "gate"), R(x, 13 - up, 1, 1, "gate2")
+        if 8 <= x < w - 8:
+            R(x, 20 - up, 1, 6, "gate3"), R(x, 25 - up, 1, 1, "gate2")
     return im
 
 
-def far_train(c):
-    """The train as it is out on the viaduct, half the size."""
-    im = train(c)
-    a = im.getchannel("A").resize((320, 30), Image.BOX).point(lambda v: 255 if v > 110 else 0)
-    solid = Image.new("RGBA", im.size, c["line"])
-    solid.alpha_composite(im)
-    small = solid.convert("RGB").resize((320, 30), Image.BOX).filter(ImageFilter.UnsharpMask(radius=1, percent=90, threshold=0)).convert("RGBA")
-    small.putalpha(a)
-    return small
+def lantern(c, w=36, h=62):
+    """A stone lantern, lit."""
+    im, d, R = pen(w, h, c)
+    R(16, 1, 4, 4, "stone2"), R(15, 5, 6, 3, "stone")
+    for k in range(8):  # its roof
+        half = 5 + round(11 * (k / 7) ** 1.6)
+        R(18 - half, 8 + k, 2 * half, 1, "stone" if k % 3 else "stone3")
+        R(18 + half - 1, 8 + k, 1, 1, "stone2")
+    R(1, 14, 3, 1, "stone2"), R(32, 14, 3, 1, "stone2"), R(2, 16, 32, 2, "stone3")
+    R(9, 18, 18, 14, "stone"), R(26, 18, 1, 14, "stone2"), R(12, 20, 12, 10, "flame"), R(17, 20, 2, 10, "stone3"), R(12, 24, 12, 1, "stone3")
+    R(5, 32, 26, 4, "stone"), R(5, 32, 26, 1, "stone2"), R(8, 36, 20, 2, "stone3")
+    R(13, 38, 10, 17, "stone"), R(21, 38, 2, 17, "stone2"), R(12, 45, 12, 2, "stone3")
+    R(7, 55, 22, 7, "stone"), R(7, 55, 22, 1, "stone2")
+    return im
 
 
-SPRITES = {"train": (train, (2, 2), (2, 66)), "station": (station, (2, 130), (436, 130)), "far_train": (far_train, (646, 2), (646, 36))}
+SPRITES = {"tv": (tv_set, (2, 2), (118, 2)), "gate": (gate, (2, 112), (156, 112)), "lantern": (lantern, (236, 2), (276, 2))}
 
 
 def sprites():
-    sheet = Image.new("RGBA", (1024, 512), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (512, 256), (0, 0, 0, 0))
     for draw, *places in SPRITES.values():
         for at, colours in zip(places, (DAY, NIGHT)):
             sheet.paste(draw(colours), at)
     return sheet
 
 
+# ------------------------------------- behind the set: a moon and a branch
+def behind(night, w=236, h=190):
+    """The disc behind the set, and a cherry branch across it from the right.
+    The branch comes down from the top of the picture, which is above the top
+    of the page. The blossom is nearly white, as it is on the tree."""
+    rng = np.random.default_rng(19)
+    im = np.zeros((h, w, 4), np.uint8)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[yy.astype(int) % 4, xx.astype(int) % 4] / 16
+    pal = lambda *cs: np.array([[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in cs])
+    cx, cy, R = 100, 116, 62
+    d = np.hypot(xx - cx, yy - cy)
+    if night:
+        disc = pal("#a3b4e2", "#bccaee", "#d6e0f8", "#eef2fd")
+        seas = fbm(xx / 17 + 3, yy / 17 + 8, 41, 5, 0.62)
+        lum = 0.92 - 0.34 * step(seas, 0.44, 0.62) - 0.30 * step(d / R, 0.55, 1.0)
+    else:
+        disc = pal("#f3f6fe", "#e6edfc", "#d7e2fa", "#c6d6f7")
+        lum = 0.95 - 0.95 * clamp((yy - (cy - R)) / (2 * R))
+    k = np.clip(np.floor(clamp(lum) * (len(disc) - 1) + bay), 0, len(disc) - 1).astype(int)
+    on = d < R
+    im[on, :3], im[on, 3] = disc[k][on], 255
+
+    # the branch: it comes in at the top right, and thinks about going down
+    limbs, tips = [], []
+
+    def limb(x, y, ang, width, length, depth):
+        n = max(4, int(length / 5))
+        pts = [(x, y, width)]
+        for i in range(n):
+            ang += rng.uniform(-0.3, 0.3)
+            x, y = x + math.cos(ang) * length / n, y - math.sin(ang) * length / n
+            pts.append((x, y, width * (1 - 0.45 * (i + 1) / n)))
+            if depth < 3 and i > 1 and rng.random() < 0.42:
+                limb(x, y, ang + rng.choice([-1, 1]) * rng.uniform(0.5, 1.0), pts[-1][2] * 0.6, length * rng.uniform(0.34, 0.55), depth + 1)
+        limbs.append(pts)
+        tips.append((x, y, depth))
+
+    limb(214, -6, math.radians(232), 6.0, 62, 1)
+    limb(178, 44, math.radians(190), 4.2, 84, 1)
+    limb(182, 38, math.radians(214), 3.0, 46, 2)
+    limb(203, 12, math.radians(278), 3.2, 70, 1)
+    ink = Ink(w, h)
+    for pts in limbs:
+        for (x0, y0, w0), (x1, y1, w1) in zip(pts, pts[1:]):
+            ink.line([(x0, y0), (x1, y1)], max(0.9, (w0 + w1) / 2), 0.0)
+        for (x0, y0, w0), (x1, y1, w1) in zip(pts, pts[1:]):
+            if w0 > 2:
+                ink.line([(x0, y0 - w0 * 0.3), (x1, y1 - w1 * 0.3)], 0.8, 1.0)
+    t, a = ink.done()
+    wood = pal("#1b2750", "#4d609c") if night else pal("#161d3c", "#5a6a9c")
+    m = a > 0.45
+    im[m, :3], im[m, 3] = wood[(t > 0.5).astype(int)][m], 255
+    p = Puffs(w, h, 23, crumple=0.8, grain=3.6, wrap=False)
+    for x, y, depth in tips:
+        for _ in range(2):
+            p.heap(x + rng.uniform(-6, 6), y + rng.uniform(-4, 4), rng.uniform(-4, 4), rng.uniform(1.8, 3.6), 1, 5)
+    for pts in limbs:
+        for x, y, _ in pts[2::3]:
+            if rng.random() < 0.34:
+                p.heap(x + rng.uniform(-3, 3), y + rng.uniform(-3, 3), 0, rng.uniform(1.4, 2.8), 1, 4)
+    t, a = p.shade((2, 4), 0.45, crease=0.3)
+    blossom = pal("#5a68a4", "#8f9bcb", "#cbc6de", "#efe2eb", "#ffffff") if night else pal("#8492c4", "#b3b9dd", "#dfcddd", "#f6e4ec", "#ffffff")
+    k = np.clip(np.floor(clamp(t * 1.25) * (len(blossom) - 1) + bay * 0.8), 0, len(blossom) - 1).astype(int)
+    m = a > 0.5
+    im[m, :3], im[m, 3] = blossom[k][m], 255
+    return Image.fromarray(im, "RGBA")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    for name, night in (("moon-day", False), ("moon-night", True)):
+        behind(night).save(TV / f"{name}.webp", "WEBP", lossless=True, exact=True, method=6)
     sprites().save(OUT / "sprites.webp", "WEBP", lossless=True, exact=True, method=6)
     pack(draw_all(sys.argv[1:])).save(OUT / "atlas.webp", "WEBP", quality=82, method=6)
-    for f in ("atlas.webp", "sprites.webp"):
-        print("assets/ride/" + f, (OUT / f).stat().st_size // 1024, "KB")
+    for f in (OUT / "atlas.webp", OUT / "sprites.webp", TV / "moon-day.webp", TV / "moon-night.webp"):
+        print(f.relative_to(ROOT).as_posix(), f.stat().st_size // 1024, "KB")
