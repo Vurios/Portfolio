@@ -1,12 +1,14 @@
 /* Adrian Kim P. De Guzman — portfolio
-   Kuro: a black cat who lives on the page. He sits on the page itself, so
-   he scrolls with it. Clicking (tapping) him opens his tricks: a ball to
-   play with, a nap, and his three ways of being around: roam (strolls to quiet spots on his own, never onto text
-   or links, and catches up when you scroll away from him), follow (chases
-   the cursor) and stay (sits put). Dropping him after a drag also means
-   "stay here". Rest the cursor on him to pet him, fling it past him to
-   startle him. He comments on the section you are reading and on what you
-   do (play a film, switch the theme, copy the email).
+   Kuro: a black cat who lives at the two ends of the page. He sits on Kim's
+   name in the first picture and on the platform in the last one, and keeps
+   off the pages between, so nothing walks over what you are reading.
+   Clicking (tapping) him opens his tricks: a ball to play with, a nap, and
+   his other ways of being around: roam (strolls to quiet spots on his own,
+   never onto text or links, and catches up when you scroll away from him),
+   follow (chases the cursor) and stay (sits put). Dropping him after a drag
+   also means "stay here". Rest the cursor on him to pet him, fling it past
+   him to startle him. He comments on what you do (play a film, switch the
+   theme, copy the email).
 
    The idle / sleep / scratch behaviour and the sprite layout come from
    oneko.js by adryd (https://github.com/adryd325/oneko.js). Movement here
@@ -43,7 +45,7 @@
   "use strict";
 
   var SPRITE = "assets/kuro/jess.png";
-  var STORE = "kuro_v2";
+  var STORE = "kuro_v3";
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
@@ -58,9 +60,10 @@
   var BALL_R = mobile ? 9 : 10;
   var HOLD_MS = 450; // press and hold this long: pick him up (mouse) or pet him (touch)
 
-  // A click (tap) moves him on to the next mode
-  var MODES = canFollow ? ["wander", "follow", "stay"] : ["wander", "stay"];
+  // What he can be told to do; he starts at home
+  var MODES = canFollow ? ["home", "wander", "follow", "stay"] : ["home", "wander", "stay"];
   var MODE_LINES = {
+    home: "Back to my spot.",
     wander: "Off exploring!",
     follow: "Following you!",
     stay: "I'll stay here."
@@ -133,7 +136,7 @@
   }
 
   var pos = { x: 0, y: 0 }; // centre of the cat, in page (document) px
-  var mode = MODES.indexOf(saved.mode) >= 0 ? saved.mode : "wander";
+  var mode = MODES.indexOf(saved.mode) >= 0 ? saved.mode : "home";
   var cursor = { x: null, y: null, vx: 0, vy: 0, at: 0 }; // viewport px
   var moving = false;
   var wanderTarget = null;
@@ -154,7 +157,7 @@
   var press = null;
   var holdTimer = 0;
   var settling = false;
-  var base = mode; // roam / follow / stay: what he goes back to after a trick
+  var base = mode; // what he goes back to after a trick
   var ball = null; // the ball, once he has one
   var pounceTicks = 0;
   var napUntil = 0;
@@ -174,19 +177,10 @@
   function measure() {
     pageW = document.documentElement.clientWidth;
     pageH = Math.max(document.body.offsetHeight, window.innerHeight);
-    // only a bar that follows the page (phones) takes room from him
-    inset = topbar && getComputedStyle(topbar).position === "fixed" ? topbar.offsetHeight : 0;
-    railwayH = railway ? railway.offsetHeight : 0;
+    inset = topbar ? Math.round(topbar.getBoundingClientRect().bottom) : 0; // the bar at the top takes room from him
   }
   function topInset() {
     return inset;
-  }
-  // The railway along the bottom of the window, while it is there: he walks
-  // above it
-  var railway = document.querySelector("[data-railway]");
-  var railwayH = 0;
-  function footInset() {
-    return railway && railway.classList.contains("is-on") ? railwayH : 0;
   }
   function pageBounds() {
     return { x0: HALF, x1: pageW - HALF, y0: HALF, y1: pageH - HALF };
@@ -194,7 +188,7 @@
   // The part of the page on screen right now
   function viewBounds() {
     var sy = window.scrollY;
-    return { x0: HALF, x1: pageW - HALF, y0: sy + topInset() + HALF, y1: sy + window.innerHeight - footInset() - HALF };
+    return { x0: HALF, x1: pageW - HALF, y0: sy + topInset() + HALF, y1: sy + window.innerHeight - HALF };
   }
   function clampTo(p, b) {
     return { x: Math.max(b.x0, Math.min(b.x1, p.x)), y: Math.max(b.y0, Math.min(b.y1, p.y)) };
@@ -316,7 +310,7 @@
   /* ------------------------------------------------ targets ---- */
   function currentTarget() {
     if (mode === "follow" && cursor.x !== null) return clampTo(cursorPage(), pageBounds());
-    if (mode === "wander") return wanderTarget;
+    if (mode === "wander" || mode === "home") return wanderTarget;
     if (mode === "play" && ball) return { x: ball.x, y: ball.y };
     return null;
   }
@@ -344,10 +338,39 @@
     if (pr.top < topInset() + CELL || pr.top > window.innerHeight - 8 || pr.left < HALF || pr.left > window.innerWidth - HALF) return null;
     return onEdge(pr.left, pr.top);
   }
+  // At home: on the name at the top of the page, on the platform at its foot
+  function homeSpot() {
+    var p = perchSpot();
+    if (p) return p;
+    var ledge = document.querySelector(".last__ledge");
+    var r = ledge && ledge.getBoundingClientRect();
+    if (!r || !r.width || r.top < topInset() + CELL || r.top > window.innerHeight) return null;
+    return onEdge(r.left + r.width / 2, r.top);
+  }
+  // Whichever spot is on screen is where he is: he turns up there with a fade
+  // when he was off screen, and walks back when a game took him away
+  function goHome() {
+    var p = homeSpot();
+    if (!p || Math.hypot(p.x - pos.x, p.y - pos.y) < 6) return;
+    if (inView() && !wanderTarget) {
+      wanderTarget = p;
+      idleTime = 0;
+    } else if (!inView()) {
+      wanderTarget = null;
+      moving = false;
+      pos = p;
+      place();
+      el.classList.remove("is-ready");
+      void el.offsetWidth; // restart the fade-in
+      el.classList.add("is-ready");
+      resetIdleAnimation();
+      setSprite("idle", 0);
+    }
+  }
   // Cats sit on things. Often he heads for a top edge (a frame, a card, a
   // framed certificate) or back to the big name, instead of open floor; never
   // where he would cover something to read.
-  var LEDGES = ".platform, .card, .organization, .cert, .stampcard, .last__ledge";
+  var LEDGES = ".card, .cert, .about__photo, .last__ledge";
   function pickLedge() {
     var v = viewBounds();
     var cand = [];
@@ -456,6 +479,7 @@
       return;
     }
     if (mode === "wander" && catchUp(now)) return;
+    if (mode === "home" && ticks % 5 === 0) goHome();
 
     var t = currentTarget();
     var dist = t ? Math.hypot(pos.x - t.x, pos.y - t.y) : 0;
@@ -565,21 +589,12 @@
     about: function () {
       return "This is Kim: BSIT at Bicol University Polangui.";
     },
-    services: function () {
-      return "Need one of these? Email Kim. I'll do the QA.";
-    },
-    education: function () {
-      return "President's & Dean's Lister since 2023.";
-    },
     skills: function () {
-      var n = count("#skills .pill");
+      var n = count("#tools .tool");
       return n ? n + " tools and skills, grouped by kind." : "Tools and skills, grouped by kind.";
     },
-    internships: function () {
+    experience: function () {
       return "Newest first. Kim led a remote intern team.";
-    },
-    organizations: function () {
-      return "Kim leads DevTayo for Bicol University students.";
     },
     projects: function () {
       var n = count("#projects .project");
@@ -588,14 +603,8 @@
     achievements: function () {
       return "Grand Champion, NASA Space Apps Legazpi!";
     },
-    certificates: function () {
-      return "Click a certificate to read the whole thing.";
-    },
     contact: function () {
       return "Say hi to Kim! The email copies in one click.";
-    },
-    last: function () {
-      return "Last stop! Mind the gap.";
     }
   };
   var saidAbout = {};
@@ -603,7 +612,7 @@
   function sectionInView() {
     var mid = window.innerHeight * 0.45;
     var end = document.querySelector(".last");
-    if (end && end.getBoundingClientRect().top <= mid) return "last";
+    if (end && end.getBoundingClientRect().top <= mid) return end.id;
     var secs = document.querySelectorAll("main section[id]");
     for (var i = 0; i < secs.length; i++) {
       var r = secs[i].getBoundingClientRect();
@@ -614,10 +623,10 @@
 
   function coversText(x, top, bw, bh) {
     var pts = [
-      [x + 4, top + 4],
-      [x + bw - 4, top + 4],
-      [x + 4, top + bh - 4],
-      [x + bw - 4, top + bh - 4],
+      [x - 4, top + 4],
+      [x + bw + 4, top + 4],
+      [x - 4, top + bh - 4],
+      [x + bw + 4, top + bh - 4],
       [x + bw / 2, top + bh / 2]
     ];
     for (var i = 0; i < pts.length; i++) {
@@ -848,7 +857,7 @@
   }
 
   function setMode(next) {
-    if (next === "wander" || next === "follow" || next === "stay") {
+    if (MODES.indexOf(next) >= 0) {
       base = next;
       clearTricks();
     }
@@ -890,6 +899,9 @@
     }
     if (base !== "wander" || mode !== "wander") {
       items.push(["roam around", function () { setMode("wander"); say(MODE_LINES.wander, 2200); }]);
+    }
+    if (base !== "home" || mode !== "home") {
+      items.push(["go home", function () { setMode("home"); say(MODE_LINES.home, 2200); }]);
     }
     if (base !== "stay" || mode !== "stay") {
       items.push(["stay here", function () { setMode("stay"); say(MODE_LINES.stay, 2200); }]);
@@ -1377,6 +1389,12 @@
   // on screen, at the bottom right.
   function placeInView() {
     var v = viewBounds();
+    if (mode === "home") {
+      var home = homeSpot();
+      // nowhere to sit on screen: he waits on the name, up the page
+      pos = home || { x: pageW / 2, y: -CELL * 4 };
+      return;
+    }
     if (typeof saved.vx === "number" && typeof saved.vy === "number" && saved.vy > 0 && saved.vy < 1) {
       pos = clampTo({ x: saved.vx * pageW, y: window.scrollY + saved.vy * window.innerHeight }, v);
       return;
@@ -1406,12 +1424,10 @@
   }
   window.addEventListener("load", settle);
   document.addEventListener("ride:live", settle); // the name has its final size
-  document.addEventListener("line:full", function () {
-    say("Ten out of ten stamps! Proud of you.", 4200, true);
-  });
   window.addEventListener("resize", function () {
     measure();
-    pos = clampTo(pos, pageBounds());
+    if (mode === "home") placeInView();
+    else pos = clampTo(pos, pageBounds());
     place();
   });
   window.addEventListener("pagehide", save);

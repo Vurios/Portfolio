@@ -13,18 +13,20 @@ Audience and job: recruiters, internship coordinators, hackathon organizers veri
 
 Proof/content: real content supplied by Kim only: education, skill groups, internships and trainings, five projects with screenshots and films, awards, certificates, contact links. Missing files fall back to placeholders at their final paths.
 
-Constraints: plain HTML/CSS/JS, zero build, Vercel static. Visual world: the Kim Line, a scenic railway (2026-12-31), kept distinct from Kim's GitHub profile. It replaced Kim TV.
+Constraints: plain HTML/CSS/JS, zero build, Vercel static. Visual world: the Kim Line, a scenic railway (2026-12-31), kept distinct from Kim's GitHub profile. It replaced Kim TV. Backgrounds never move with the page or the pointer (Kim, 2026-12-31).
 
 ## Direction contract
 
-THESIS: The Kim Line. The portfolio is a ride: ten stations on one line, with a landscape at each end that is worth arriving at.
+THESIS: The Kim Line, with a quiet carriage in the middle. A landscape worth arriving at on either end of the page, and between them a page made only for reading.
 
-OWN-WORLD: pixel-art landscapes in sixteen-colour ramps per layer (js/ride.js, LIGHT and HOURS), indigo and blossom like the inks of a landscape print; ten station buildings, stamps and icons (tools/ride/stations.py). Panels are enamel signs: white with a 3px ink rim #141833, or midnight #131627 with #5c68a2. Yellow paving #ffe260 at platform edges, indigo #2c4cb4 for links, blossom #b0347a for honours and stamps, boards #101428 with lamp #fdf7b0. Dela Gothic One for lettering, Zen Maru Gothic to read, DotGothic16 on boards. No green, orange or red.
+OWN-WORLD: two pixel-art landscapes in sixteen-colour ramps per layer (js/ride.js, LIGHT), indigo and blossom like the inks of a landscape print, and five pixel buildings (tools/ride/stations.py). Flat strips of sky, one per chapter, going from morning blue #cde3fa through lilac #d3d2f8 to blossom #f9d8ea (by night #1c2f68 to #402258). White paper, or #0b0d19. Panels are a 30% wash of their chapter's strip, with no borders. Indigo #2c4cb4 for links, blossom #b0347a for awards, board #101428 with lamp #fdf7b0 for the bar. Dela Gothic One for names and titles, Lexend to read. No green, orange or red.
 
-STORY: visitor sees the train cross the lake and the name standing over it, then rides: each section is a station with its own building, stamps the visitor's card on arrival, and the country changes behind it. The card is full at Contact, and the ride ends at the last stop, where the email key is.
+STORY: visitor sees the train cross the lake with the name standing over it, reads five chapters that all have the same shape, and arrives at the last stop, where the email is.
 
-FIRST VIEWPORT: full-width landscape under a hanging split-flap departures board: the line's mark, four destinations with platform numbers, a station clock, GitHub, LinkedIn, theme, resume. Role, one sentence and two keys at the left, the rail pass at the right (under the picture on phones). Kim's name spans the page on the far shore, behind the hills and mirrored in the lake, with Kuro sitting on a letter and the train passing under it.
+FIRST VIEWPORT: full-width landscape under a hanging split-flap board with six destinations, GitHub, LinkedIn, theme and resume. Role, one sentence and two keys at the left; a small ticket with Kim's photograph, studies and local time at the right (under the picture on phones). Kim's name spans the page on the far shore, behind the hills and mirrored in the lake, with Kuro sitting on a letter and the train passing under it.
 
-FORM: no side column. A travelling landscape behind centred panels, station platforms as section heads, and a railway fixed along the bottom of the window as the navigation. About is a statement, photographs, a six-stop line of how Kim works and ticket-shaped honours; Services a flap board; Education tickets; Skills a goods train; project cards side by side; a stamp card after Contact.
+FORM: chapter = strip of sky (title, one line, one building) + paper. About is a statement, one photograph and three honours in a panel. Projects are picture and words side by side, picture always at the left. Skills are four services in a panel and a plain table of tools. Experience is one line with a stop per place, then organizations and education in pairs. Awards are picture and words, then certificates in threes. Contact sits in the sky of the last landscape. Stack and extra awards are written as sentences, not as chips.
+
+MOTION: the flaps run once as the page opens; the train, water, petals, birds and lights live in the landscapes. No scroll reveals, no parallax, nothing endless on the paper.
 
 FINISH: unreviewed and undocumented is unfinished.

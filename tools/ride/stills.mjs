@@ -19,8 +19,8 @@ const tmp = mkdtempSync(join(tmpdir(), "stills-"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The still is the landscape alone: the page sets the name over it in type
-const BARE = `.ride{transition:none!important}.topbar,.pass,.edge,.railway,.hero__inner>*,.last__sky>*,.last__ground,[class^=kuro],.skip-link{visibility:hidden!important}.hero__name span{font-size:0!important}.hero__inner,.last{min-height:900px!important}`;
-const CARD = `.ride{transition:none!important}.topbar__actions,.pass,.hero__intro,.hero__links,.edge,.railway,[class^=kuro]{display:none!important}.topbar{justify-content:flex-start!important;gap:3.2rem!important}.face{margin-left:auto!important}.hero__inner{min-height:630px!important;padding-top:7.4rem!important}.hero__text,.hero__role{max-width:none!important}.hero__role{font-size:31px!important}`;
+const BARE = `.ride{transition:none!important}.topbar,.pass,.hero__inner>*,.last__sky>*,.last__ground,[class^=kuro],.skip-link{visibility:hidden!important}.hero__name span{font-size:0!important}.hero__inner,.last{min-height:900px!important}.last{scroll-margin-top:0!important}`;
+const CARD = `.ride{transition:none!important}.topbar__actions,.pass,.hero__intro,.hero__links,[class^=kuro]{display:none!important}.topbar{justify-content:flex-start!important;gap:3.2rem!important}.hero__inner{min-height:630px!important;padding-top:7.4rem!important}.hero__text,.hero__role{max-width:none!important}.hero__role{font-size:31px!important}`;
 
 async function shoot(port, { name, w, h, theme, at, css }) {
   const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmp, name)}`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
@@ -47,7 +47,7 @@ async function shoot(port, { name, w, h, theme, at, css }) {
   await send("Page.navigate", { url });
   const run = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
   while (!(await run(`document.readyState === "complete"`))) await sleep(100);
-  // the scene is there when its canvas says so; then a moment for it to rise
+  // the scene is there when its canvas says so
   while (!(await run(`document.documentElement.style.scrollBehavior="auto";document.querySelector("${at}").scrollIntoView();!!document.querySelector("${at} .ride.is-on")`))) await sleep(150);
   await sleep(2600);
   const { data } = await send("Page.captureScreenshot", { format: "png" });
@@ -70,12 +70,16 @@ im = Image.open(sys.argv[1]).convert("RGB")
 if sys.argv[2].endswith("png"): im.save(sys.argv[2], optimize=True)
 else: im.resize((im.width // 2, im.height // 2), Image.NEAREST).save(sys.argv[2], "WEBP", lossless=True, method=6)
 `;
-await Promise.all(
-  jobs.map(async (job, i) => {
+// two at a time: each one is a whole browser drawing without a graphics card
+const left = jobs.map((job, i) => [job, i]);
+const work = async () => {
+  while (left.length) {
+    const [job, i] = left.shift();
     const png = await shoot(9400 + i, job);
     const out = job.name === "og" ? "assets/profile/og.png" : `assets/ride/${job.name}.webp`;
     execFileSync("python", ["-I", "-c", SAVE, png, join(ROOT, out)]);
     console.log(out);
-  })
-);
+  }
+};
+await Promise.all([work(), work()]);
 process.exit(0);

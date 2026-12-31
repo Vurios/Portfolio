@@ -1,29 +1,21 @@
-"""Draws the ten stations of the Kim Line, their ink stamps, and the small
-icons in the page.
+"""Draws the buildings of the Kim Line, one for each chapter of the page, and
+the small icons in it. There are ten buildings; the page uses five.
 
     python -I tools/ride/stations.py
 
 Writes, in assets/ride/:
   stations.webp   ten buildings, 132 x 96 dots, five to a row; day above night
-  halts.webp      the same ten a third of the size, for the railway along the
-                  bottom of the window
-  stamps.webp     ten round stamps, 220 x 220, as an alpha mask the page inks
   icons.webp      small icons, 30 x 30 dots, day above night
-  shuttle.webp    the train of that railway, 64 x 16 dots, day above night
-  loco.webp       the engine of the goods train in Skills, 132 x 72 dots
-  verge.webp      the grass along its ground, a mask that repeats
 """
 import math
 import random
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "ride"
-FONT = str(ROOT / "assets" / "fonts" / "dela-gothic-one.woff2")
 W, H = 132, 96
-NAMES = ["About", "Services", "Education", "Skills", "Internships", "Organizations", "Projects", "Achievements", "Certificates", "Contact"]
 
 DAY = dict(
     ink="#141833", wall="#fbfaff", wall2="#d9dcf0", wall3="#b9bfdf", roof="#40509c", roof2="#6a7cca", roof3="#2a3672",
@@ -381,155 +373,18 @@ def icon(name, c):
     return p.im
 
 
-def shuttle(c):
-    """Two cars, as small as the houses of halts.webp."""
-    p = Pen((64, 16), c)
-    p.R(2, 13, 60, 1, "ink")
-    p.O(1, 2, 28, 11, "wall"), p.P([(32, 2), (54, 2), (60, 7), (62, 12), (32, 12)], "wall")
-    p.R(30, 5, 2, 7, "ink")
-    for x in (3, 9, 15, 21, 34, 40, 46):
-        p.R(x, 4, 5, 4, "glass"), p.R(x, 4, 5, 1, "glass2")
-    p.P([(52, 4), (54, 4), (58, 8), (52, 8)], "glass", None)
-    p.R(2, 10, 26, 1, "s3"), p.R(33, 10, 28, 1, "s3"), p.R(59, 9, 2, 1, "lamp")
-    for x in (4, 21, 35, 53):
-        p.R(x, 13, 4, 2, "ink"), p.R(x + 1, 13, 2, 1, "steel2")
-    p.R(12, 0, 6, 1, "steel2"), p.R(42, 0, 6, 1, "steel2")
-    return p.im
-
-
-def loco(c):
-    """The engine of the goods train, side on."""
-    p = Pen((132, 72), c)
-    p.R(2, 62, 128, 4, "ink"), p.R(4, 63, 124, 1, "steel3")
-    p.O(6, 26, 52, 36, "roof"), p.O(58, 14, 40, 48, "roof")
-    p.P([(97, 30), (116, 34), (126, 50), (126, 61), (97, 61)], "roof")
-    p.R(7, 48, 118, 7, "wall"), p.R(7, 48, 118, 1, "ink"), p.R(7, 54, 118, 1, "ink"), p.R(8, 50, 50, 2, "pink")
-    p.R(7, 27, 50, 3, "roof2"), p.R(59, 15, 38, 3, "roof2"), p.R(55, 11, 46, 4, "ink"), p.R(56, 12, 44, 1, "steel2")
-    p.win(63, 21, 13, 16, 1, 1, 1), p.win(80, 21, 14, 16, 1, 1, 1)
-    p.R(84, 27, 4, 4, "ink"), p.R(83, 31, 7, 5, "ink"), p.R(84, 26, 1, 1, "ink"), p.R(87, 26, 1, 1, "ink")  # who is driving
-    for x in range(12, 54, 6):
-        p.R(x, 34, 3, 10, "roof3"), p.R(x, 34, 3, 1, "ink")
-    p.O(14, 18, 14, 9, "steel"), p.O(36, 20, 12, 7, "steel2"), p.R(18, 14, 6, 4, "ink")
-    p.P([(101, 34), (114, 37), (119, 46), (101, 46)], "glass"), p.L([(104, 44), (112, 38)], "glass2")
-    p.O(117, 51, 8, 5, "lamp"), p.O(122, 58, 8, 4, "steel3")
-    p.E(66, 40, 9, 7, "wall"), p.R(65, 43, 11, 2, "ink")
-    for x in (12, 34, 72, 98):
-        p.E(x, 56, 16, 16, "ink"), p.E(x + 3, 59, 10, 10, "steel2"), p.E(x + 6, 62, 4, 4, "ink")
-    p.R(20, 63, 24, 2, "steel2"), p.R(80, 63, 28, 2, "steel2")
-    return p.im
-
-
-def verge(w=256, h=12):
-    """Grass along the top of the ground, as a mask."""
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d, r = ImageDraw.Draw(im), random.Random(5)
-    for x in range(w):
-        a = 2 * math.pi * x / w
-        y = 7 + 1.6 * math.sin(a * 3) + 1.2 * math.sin(a * 7 + 1)
-        if r.random() < 0.34:
-            y -= r.choice((1, 2, 2, 3, 5))
-        d.line([(x, round(y)), (x, h)], fill="#ffffff")
-    return im
-
-
-# ------------------------------------------------------------------ stamps
-def stamp(i, art):
-    """A round station stamp in one ink: the building, its name round the
-    edge, its number below."""
-    n, k = 220, 4
-    big = Image.new("L", (n * k, n * k), 0)
-    d = ImageDraw.Draw(big)
-    d.ellipse([2 * k, 2 * k, (n - 2) * k, (n - 2) * k], outline=255, width=6 * k)
-    d.ellipse([39 * k, 39 * k, (n - 39) * k, (n - 39) * k], outline=255, width=2 * k)
-    f = ImageFont.truetype(FONT, 20 * k)
-    word = NAMES[i].upper()
-    gaps = [f.getlength(ch) + 2.4 * k for ch in word]
-    r = 88 * k
-    size = 20 * k if sum(gaps) < r * math.pi * 1.12 else int(20 * k * r * math.pi * 1.12 / sum(gaps))
-    f = ImageFont.truetype(FONT, size)
-    gaps = [f.getlength(ch) + 2.4 * k for ch in word]
-    a = -sum(gaps) / 2 / r
-
-    def put(ch, ang, rad, font, flip=False):
-        t = Image.new("L", (60 * k, 60 * k), 0)
-        ImageDraw.Draw(t).text((30 * k, 30 * k), ch, font=font, fill=255, anchor="mm")
-        t = t.rotate(-math.degrees(ang) + (180 if flip else 0), resample=Image.BICUBIC)
-        x, y = n * k / 2 + math.sin(ang) * rad, n * k / 2 - math.cos(ang) * rad
-        big.paste(255, (round(x) - 30 * k, round(y) - 30 * k), t)
-
-    for ch, g in zip(word, gaps):
-        a += g / 2 / r
-        put(ch, a, r - 1 * k, f)
-        a += g / 2 / r
-    small = ImageFont.truetype(FONT, 13 * k)
-    foot = f"KIM LINE  {i + 1:02d}"
-    fg = [small.getlength(ch) + 1.6 * k for ch in foot]
-    a = math.pi + sum(fg) / 2 / r
-    for ch, g in zip(foot, fg):
-        a -= g / 2 / r
-        put(ch, a, r - 1 * k, small, True)
-        a -= g / 2 / r
-    big = big.resize((n, n), Image.LANCZOS)
-    # the building in one ink: its lines, and its darker sides
-    flat = Image.new("RGBA", art.size, "#ffffff")
-    flat.alpha_composite(art)
-    g = flat.convert("L")
-    ink = g.point(lambda v: 255 if v < 116 else 0)
-    half = g.point(lambda v: 255 if 116 <= v < 186 else 0)
-    dots = Image.new("L", art.size, 0)
-    dots.putdata([255 if (x + y) % 2 == 0 else 0 for y in range(art.size[1]) for x in range(art.size[0])])
-    pic = ImageChops.lighter(ink, ImageChops.multiply(half, dots))
-    hole = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(hole).ellipse([44, 44, n - 45, n - 45], fill=255)
-    layer = Image.new("L", (n, n), 0)
-    layer.paste(pic, ((n - W) // 2, 58))
-    ImageDraw.Draw(layer).rectangle([0, 58 + H, n, 58 + H + 2], fill=255)
-    big = ImageChops.lighter(big, ImageChops.multiply(layer, hole))
-    # ink never takes evenly
-    rnd = random.Random(40 + i)
-    worn = Image.new("L", (n // 5, n // 5))
-    worn.putdata([rnd.randrange(256) for _ in range((n // 5) ** 2)])
-    worn = worn.resize((n, n), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2))
-    grain = Image.new("L", (n, n))
-    grain.putdata([rnd.randrange(256) for _ in range(n * n)])
-    keep = ImageChops.add(worn, grain, 2.0).point(lambda v: 255 if v > 74 else 96)
-    return ImageChops.multiply(big, keep)
-
-
-def halt(im, c):
-    """A station a third of the size, still with its outline."""
-    a = im.getchannel("A").resize((W // 3, H // 3), Image.BOX).point(lambda v: 255 if v > 90 else 0)
-    flat = Image.new("RGBA", im.size, c["ink"])
-    flat.alpha_composite(im)
-    small = flat.convert("RGB").resize((W // 3, H // 3), Image.BOX).filter(ImageFilter.UnsharpMask(radius=1, percent=110, threshold=0)).convert("RGBA")
-    small.putalpha(a)
-    return small
-
-
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     sheet = Image.new("RGBA", (W * 5, H * 4), (0, 0, 0, 0))
-    halts = Image.new("RGBA", (W // 3 * 10, H // 3 * 2), (0, 0, 0, 0))
-    stamps = Image.new("RGBA", (220 * 5, 220 * 2), (0, 0, 0, 0))
     for i, draw in enumerate(STATIONS):
         for j, c in enumerate((DAY, NIGHT)):
             p = Pen((W, H), c, seed=i + 1)
             draw(p)
             sheet.paste(p.im, (i % 5 * W, (i // 5 + j * 2) * H))
-            halts.paste(halt(p.im, c), (i * (W // 3), j * (H // 3)))
-            if c is DAY:
-                m = Image.new("RGBA", (220, 220), "#ffffff")
-                m.putalpha(stamp(i, p.im))
-                stamps.paste(m, (i % 5 * 220, i // 5 * 220))
-    halts = halts.quantize(96, method=Image.Quantize.FASTOCTREE).convert("RGBA")
     icons = Image.new("RGBA", (I * len(ICONS), I * 2), (0, 0, 0, 0))
     for i, n in enumerate(ICONS):
         icons.paste(icon(n, DAY), (i * I, 0)), icons.paste(icon(n, NIGHT), (i * I, I))
-    trains = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    trains.paste(shuttle(DAY), (0, 0)), trains.paste(shuttle(NIGHT), (0, 16))
-    engines = Image.new("RGBA", (132, 144), (0, 0, 0, 0))
-    engines.paste(loco(DAY), (0, 0)), engines.paste(loco(NIGHT), (0, 72))
-    for name, im in (("loco", engines), ("stations", sheet), ("halts", halts), ("stamps", stamps), ("icons", icons), ("shuttle", trains), ("verge", verge())):
+    for name, im in (("stations", sheet), ("icons", icons)):
         f = OUT / f"{name}.webp"
         im.save(f, "WEBP", lossless=True, method=6)
         print(f.relative_to(ROOT).as_posix(), im.size, f.stat().st_size // 1024, "KB")
