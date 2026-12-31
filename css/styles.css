@@ -2,16 +2,17 @@
    Adrian Kim P. De Guzman — portfolio
    The Kim Line: a scenic railway. The page is a ride with ten stations. It
    leaves over a lake by morning, or at the blue hour, and ends at the last
-   stop by dusk, or under the moon (js/ride.js). Between the two pictures the
-   page is plain paper, with the line running through it: a route map with a
-   small train that shows where you are, and a station sign over each section
-   that points to the stops on either side.
+   stop by dusk, or under the moon. In between, the country goes by behind
+   the page (js/ride.js) and every section is a station: a building on a
+   platform, its name in poster letters, and an ink stamp for having been
+   there. A small railway runs along the bottom of the window.
 
-   The page itself is ink on white, and white on ink at night: the colour is
-   in the landscape, the projects and the photographs. Indigo marks what you
-   can follow and where you are; blossom is kept for honours. Mona Sans in
-   its condensed cut for the lettering and at its normal width to read;
-   DotGothic16 on lit boards only.
+   Panels are enamel signs, white with an ink rim, or midnight at night. The
+   colour is in the landscape, the stations, the projects and the
+   photographs; yellow is the paving at a platform's edge and the light on
+   the boards. Dela Gothic One for lettering, Zen Maru Gothic to read (the
+   rounded kind of letter old railway signs were painted in), DotGothic16 for
+   the clock and the lit boards.
    Tokens are raw RGB channels so alpha can be applied at point of use:
    rgb(var(--ink) / 0.5).
    ========================================================================== */
@@ -20,10 +21,26 @@
    Type
    -------------------------------------------------------------------------- */
 @font-face {
-  font-family: "Mona Sans";
-  src: url("../assets/fonts/mona-sans.woff2") format("woff2");
-  font-weight: 400 900;
-  font-stretch: 75% 125%;
+  font-family: "Dela Gothic One";
+  src: url("../assets/fonts/dela-gothic-one.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Zen Maru Gothic";
+  src: url("../assets/fonts/zen-maru-gothic-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Zen Maru Gothic";
+  src: url("../assets/fonts/zen-maru-gothic-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Zen Maru Gothic";
+  src: url("../assets/fonts/zen-maru-gothic-900.woff2") format("woff2");
+  font-weight: 900;
   font-display: swap;
 }
 @font-face {
@@ -31,14 +48,11 @@
   src: url("../assets/fonts/dotgothic16.woff2") format("woff2");
   font-display: swap;
 }
-/* stands in for the condensed cut until it is here, at about its width */
+/* stands in for the poster letters until they are here, at about their width */
 @font-face {
-  font-family: "Mona Stand-in";
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Roboto Bold");
-  font-weight: 400 900;
-  size-adjust: 73%;
-  ascent-override: 125%;
-  descent-override: 32%;
+  font-family: "Dela Stand-in";
+  src: local("Arial Black"), local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Roboto Bold");
+  size-adjust: 97%;
 }
 
 /* --------------------------------------------------------------------------
@@ -70,16 +84,22 @@
   --board: 16 20 40; /* lit boards are dark by day too */
   --board-line: 48 54 86;
   --lamp: 253 247 176;
+  --rim: 20 24 51; /* the edge of a sign */
+  --paving: 255 226 96; /* the yellow at a platform's edge */
+  --paving-dot: 226 190 50;
+  --halo: 255 255 255; /* round letters that stand on the landscape */
+  --art: 0; /* which half of the artwork: day above night */
 
   --shadow-rest: 0 1px 2px rgb(14 17 32 / 0.05), 0 10px 28px -14px rgb(14 17 32 / 0.22);
   --shadow-hover: 0 2px 4px rgb(14 17 32 / 0.06), 0 18px 40px -16px rgb(14 17 32 / 0.32);
 
-  --font-sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Mona Sans", "Mona Stand-in", system-ui, sans-serif;
+  --font-sans: "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Dela Gothic One", "Dela Stand-in", system-ui, sans-serif;
   --font-board: "DotGothic16", ui-monospace, monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --topbar-h: 4rem;
+  --topbar-h: 3.75rem;
+  --rail-h: 3.9rem; /* the railway along the bottom */
   --gutter: 1.25rem;
 }
 
@@ -108,6 +128,11 @@
   --bloom-soft: 56 30 48;
   --board: 7 9 19;
   --board-line: 40 46 74;
+  --rim: 92 104 162;
+  --paving: 232 200 84;
+  --paving-dot: 176 144 44;
+  --halo: 10 14 38;
+  --art: 1;
 
   --shadow-rest: none;
   --shadow-hover: 0 18px 40px -18px rgb(0 0 0 / 0.7);
@@ -145,8 +170,10 @@ body {
   background: rgb(var(--bg));
   color: rgb(var(--ink));
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.6;
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 :root[data-theme="dark"] body {
@@ -155,7 +182,7 @@ body {
 html.theme-transition,
 html.theme-transition body,
 html.theme-transition .card,
-html.theme-transition .panel,
+html.theme-transition .deck,
 html.theme-transition .btn {
   transition:
     background-color 600ms ease,
@@ -329,12 +356,12 @@ time {
   gap: 0.55rem;
   min-height: 2.75rem;
   padding: 0.5rem 1.1rem;
-  border: 1px solid rgb(var(--gray-300));
-  border-radius: 10px;
+  border: 2px solid rgb(var(--rim));
+  border-radius: 12px;
   background: rgb(var(--surface-top));
   color: rgb(var(--ink));
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 900;
   line-height: 1.2;
   text-decoration: none;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
@@ -391,9 +418,8 @@ time {
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 23px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
   flex: none;
@@ -416,7 +442,7 @@ time {
   border-radius: 8px;
   background: rgb(var(--gray-100));
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.4;
   color: rgb(var(--gray-700));
 }
@@ -428,11 +454,59 @@ time {
   fill: currentColor;
   color: rgb(var(--ink));
 }
-.panel {
-  border: 1px solid rgb(var(--gray-200));
-  border-radius: 18px;
+/* A sign: what the words of a section are painted on */
+.deck {
+  position: relative;
+  border: 3px solid rgb(var(--rim));
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
   background: rgb(var(--surface));
-  box-shadow: var(--shadow-rest);
+}
+/* The artwork (tools/ride/stations.py), at two CSS pixels a dot */
+.px,
+.halt__house,
+.sign__house,
+.loco {
+  display: block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.px {
+  width: 60px;
+  height: 60px;
+  background-image: url("../assets/ride/icons.webp");
+  background-size: 900px 120px;
+  background-position: calc(var(--i) * -60px) calc(var(--art) * -60px);
+}
+/* A station's ink stamp. It is not there until you have been */
+.stamp {
+  display: block;
+  background: rgb(var(--bloom));
+  -webkit-mask: url("../assets/ride/stamps.webp") calc(var(--c) * 25%) calc(var(--r) * 100%) / 500% 200% no-repeat;
+  mask: url("../assets/ride/stamps.webp") calc(var(--c) * 25%) calc(var(--r) * 100%) / 500% 200% no-repeat;
+  opacity: 0;
+  transform: rotate(var(--turn, -10deg)) scale(1.5);
+}
+.stamp.is-in {
+  opacity: 1;
+  transform: rotate(var(--turn, -10deg));
+}
+.stamp.is-new {
+  animation: stamp 420ms var(--ease-out);
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--turn, -10deg) - 8deg)) scale(1.9);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(var(--turn, -10deg)) scale(0.94);
+  }
+  100% {
+    transform: rotate(var(--turn, -10deg));
+  }
 }
 .prose {
   max-width: 64ch;
@@ -470,7 +544,7 @@ time {
 }
 
 /* --------------------------------------------------------------------------
-   The bar over the picture
+   The departures board
    -------------------------------------------------------------------------- */
 .topbar {
   position: fixed;
@@ -479,150 +553,181 @@ time {
   height: var(--topbar-h);
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0 0.6rem 0 var(--gutter);
-  color: rgb(var(--ink));
+  gap: 0.9rem;
+  padding: 0 0.5rem 0 var(--gutter);
+  background: rgb(16 20 40);
+  color: #fff;
 }
-.topbar__nav {
+.topbar .icon-btn:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.topbar__nav,
+.topbar__resume,
+.topbar__social,
+.face {
   display: none;
 }
 .topbar__actions {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 0.15rem;
-}
-.topbar__resume,
-.topbar__social {
-  display: none;
 }
 .topbar__stop {
   min-width: 0;
   overflow: hidden;
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--font-board);
+  font-size: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgb(var(--gray-500));
-  opacity: 0;
-  transition: opacity 200ms ease;
+  color: rgb(var(--lamp));
 }
-/* on a phone the line runs along the bottom edge of the bar */
-.topbar__line {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: rgb(var(--gray-200));
-  opacity: 0;
+
+/* Letters on flaps: main.js cuts the word into them */
+.flap {
+  display: inline-flex;
+  gap: 2px;
 }
-.topbar__line span {
-  display: block;
-  height: 100%;
-  background: rgb(var(--accent));
-  transform: scaleX(0);
-  transform-origin: 0 50%;
+.flap__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile-w, 18px);
+  height: var(--tile-h, 28px);
+  border-radius: 3px;
+  background: linear-gradient(rgb(52 58 92) 0 48%, rgb(9 11 24) 48% 52%, rgb(38 43 72) 52%);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: var(--tile-f, 19px);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  perspective: 90px;
 }
-.topbar.is-past {
-  background: rgb(var(--bg));
+.flap__tile b {
+  font-weight: inherit;
+  transform-origin: 50% 50%;
 }
-.topbar.is-past .topbar__stop,
-.topbar.is-past .topbar__line {
-  opacity: 1;
+.flap__tile--gap {
+  width: calc(var(--tile-w, 18px) * 0.5);
+  background: none;
 }
+
 @media (min-width: 1024px) {
   .topbar {
-    --topbar-h: 6rem;
+    --topbar-h: 4.6rem;
     position: absolute;
-    padding: 0 3.5rem;
-    gap: 2.25rem;
+    inset: 1.35rem 3.5rem auto;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0 1.1rem 0 1.4rem;
+    border: 3px solid rgb(8 10 24);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 2px rgb(66 74 116), 0 20px 26px -18px rgb(8 12 40 / 0.65);
+  }
+  :root[data-theme="dark"] .topbar {
+    border-color: rgb(4 5 14);
+  }
+  /* it hangs from two rods */
+  .topbar::before,
+  .topbar::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    width: 9px;
+    height: 1.6rem;
+    background: linear-gradient(90deg, rgb(8 10 24) 0 2px, rgb(94 104 152) 2px 5px, rgb(48 56 92) 5px 7px, rgb(8 10 24) 7px);
+  }
+  .topbar::before {
+    left: 12%;
+  }
+  .topbar::after {
+    right: 12%;
   }
   .topbar__nav {
-    position: relative;
-    flex: 1;
     display: flex;
-    justify-content: space-around;
-    padding-left: 3rem; /* the train's place at the start */
+    gap: clamp(0.4rem, 1.4vw, 1.6rem);
   }
-  /* the line, and where it ends */
-  .topbar__nav::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 0.6rem;
-    height: 3px;
-    border-radius: 2px;
-    background: currentColor;
-  }
-  .topbar__nav a {
-    position: relative;
-    padding: 0.2rem 0.75rem 1.95rem; /* room for the train under the word */
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.3;
+  .dest {
+    --tile-w: clamp(12px, 1.17vw, 18px);
+    --tile-h: clamp(24px, 2.1vw, 31px);
+    --tile-f: clamp(14px, 1.34vw, 20px);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.3rem;
     text-decoration: none;
-    color: inherit;
+    color: #fff;
   }
-  /* a stop on it */
-  .topbar__nav a::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 7px);
-    bottom: calc(0.6rem - 5.5px);
-    width: 14px;
-    height: 14px;
-    border: 3px solid rgb(var(--ink));
+  .dest:hover {
+    color: #fff;
+  }
+  .dest:focus-visible {
+    outline-color: rgb(var(--lamp));
+  }
+  /* the platform it leaves from */
+  .dest__no {
+    display: grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
     border-radius: 50%;
-    background: rgb(var(--bg));
-    transition: transform 220ms var(--ease-out);
+    background: rgb(var(--paving));
+    color: rgb(16 20 40);
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    transition: transform 260ms var(--ease-out);
   }
-  .topbar__nav a:hover::after,
-  .topbar__nav a:focus-visible::after {
-    transform: scale(1.3);
+  .dest:hover .dest__no,
+  .dest:focus-visible .dest__no {
+    transform: scale(1.22);
   }
-  .topbar__train {
-    position: absolute;
-    z-index: 1;
-    left: 0;
-    bottom: 0.6rem;
-    width: 44px;
-    pointer-events: none;
-    transform: translateX(var(--to, 0px));
-    transition: transform 700ms var(--ease-out);
-  }
-  .topbar__train svg {
+  .face {
     display: block;
-    width: 44px;
-    height: 18px;
-  }
-  .topbar__train .body {
-    fill: rgb(var(--surface-top));
-    stroke: rgb(var(--ink));
-    stroke-width: 2;
-  }
-  .topbar__train .glass {
-    fill: rgb(var(--ink));
-  }
-  :root[data-theme="dark"] .topbar__train .glass {
-    fill: rgb(var(--lamp));
+    flex: none;
+    width: 3.2rem;
+    height: 3.2rem;
   }
   .topbar__actions {
     margin-left: 0;
-    gap: 0.35rem;
+    gap: 0.1rem;
   }
+  .topbar__social,
   .topbar__resume {
-    margin-left: 0.65rem;
-  }
-  .topbar__resume,
-  .topbar__social {
     display: inline-flex;
   }
-  .topbar.is-past {
-    background: none;
+  .topbar__resume {
+    margin-left: 0.5rem;
   }
   .topbar__menu,
-  .topbar__stop,
-  .topbar__line {
+  .topbar__stop {
     display: none;
   }
+}
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .topbar__social,
+  .dest__no {
+    display: none;
+  }
+}
+/* the station clock */
+.face__dial {
+  fill: #fff;
+  stroke: rgb(8 10 24);
+  stroke-width: 3;
+}
+.face__marks,
+.face__hand {
+  fill: none;
+  stroke: rgb(16 20 40);
+  stroke-width: 2;
+}
+.face__second {
+  fill: rgb(214 63 146);
+  stroke: rgb(214 63 146);
+}
+.face [data-hand] {
+  transform-origin: 24px 24px;
 }
 
 /* The menu on phones and tablets */
@@ -632,8 +737,9 @@ time {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--gutter) 1.5rem;
-  background: rgb(var(--bg));
+  padding: 0 var(--gutter) 1.25rem;
+  background: rgb(16 20 40);
+  color: #fff;
   opacity: 0;
   visibility: hidden;
   transition: opacity 180ms ease, visibility 0s linear 180ms;
@@ -642,6 +748,9 @@ time {
   opacity: 1;
   visibility: visible;
   transition: opacity 180ms ease;
+}
+.menu .icon-btn:hover {
+  background: rgb(255 255 255 / 0.14);
 }
 .menu__head {
   flex: none;
@@ -653,11 +762,22 @@ time {
 .menu__nav {
   flex: 1;
   overflow-y: auto;
-  padding: 1rem 0;
+  padding: 0.5rem 0;
 }
-.menu .stop {
-  min-height: 3rem;
-  font-size: 20px;
+.stop {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.4rem;
+  border-bottom: 1px solid rgb(var(--board-line));
+  font-family: var(--font-display);
+  font-size: 19px;
+  text-decoration: none;
+}
+.stop:hover,
+.stop[aria-current="true"] {
+  color: rgb(var(--lamp));
 }
 .menu__foot {
   flex: none;
@@ -668,242 +788,356 @@ time {
 }
 
 /* --------------------------------------------------------------------------
-   The route: one stop per section, on one line
+   The ride: the country behind the page
    -------------------------------------------------------------------------- */
-.route {
-  --dot: 15px;
-  position: relative;
+/* a platform's edge, where one picture ends and the next begins */
+.edge,
+.platform {
+  --dots: radial-gradient(circle, rgb(var(--paving-dot)) 2.6px, transparent 3.1px) 0 0 / 12px 12px;
 }
-.route li {
+.edge {
   position: relative;
+  z-index: 2;
+  height: 3.25rem;
+  background: rgb(var(--board));
 }
-/* the line, stop to stop */
-.route li:not(:first-child):not(.route__train)::before {
+.edge::after {
   content: "";
   position: absolute;
-  left: calc(var(--dot) / 2 - 2px);
-  bottom: 50%;
-  height: 100%;
-  width: 4px;
-  background: rgb(var(--line));
+  inset: auto 0 0;
+  height: 24px;
+  background: var(--dots), rgb(var(--paving));
 }
-.stop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 2.55rem;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.25;
-  text-decoration: none;
-  color: rgb(var(--gray-500));
+.edge--end::after {
+  inset: 0 0 auto;
 }
-.stop:hover {
-  color: rgb(var(--ink));
+.body {
+  display: grid;
+  background: rgb(159 202 240);
 }
-.stop__dot {
+:root[data-theme="dark"] .body {
+  background: rgb(28 42 102);
+}
+.world {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  isolation: isolate;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+.world .ride {
+  bottom: auto;
+  top: 0;
+}
+.main {
+  grid-area: 1 / 1;
   position: relative;
   z-index: 1;
-  flex: none;
-  width: var(--dot);
-  height: var(--dot);
-  border: 4px solid rgb(var(--line));
-  border-radius: 50%;
-  background: rgb(var(--bg));
-  transition: transform 200ms var(--ease-out);
-}
-.stop:hover .stop__dot {
-  transform: scale(1.25);
-}
-.stop[aria-current="true"] {
-  font-weight: 700;
-  color: rgb(var(--ink));
-}
-/* the small train (main.js moves it) */
-.route__train {
-  position: absolute !important;
-  z-index: 2;
-  left: calc(var(--dot) / 2 - 10px);
-  top: -16px;
-  width: 20px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms ease;
-  will-change: transform;
-}
-.route__train.is-on {
-  opacity: 1;
-}
-.route__train svg {
-  display: block;
-  width: 20px;
-  height: 33px;
-}
-.route__train rect {
-  fill: rgb(var(--accent));
-  stroke: rgb(var(--bg));
-  stroke-width: 2;
-}
-.route__train path {
-  fill: rgb(var(--accent-ink));
-  stroke: rgb(var(--accent-ink));
-  stroke-width: 1.5;
-}
-:root[data-theme="light"] .route__train path {
-  fill: rgb(var(--lamp));
-  stroke: rgb(var(--lamp));
-}
-
-/* --------------------------------------------------------------------------
-   Layout: the route map, and a wide column
-   -------------------------------------------------------------------------- */
-.main {
+  width: 100%;
   min-width: 0;
-  padding: 0 var(--gutter) 6rem;
-}
-.rail {
-  display: none;
+  max-width: calc(71rem + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 11rem;
+  overflow-x: clip; /* a stamp comes down larger than it lands */
 }
 .section {
-  padding-top: 5.5rem;
-  scroll-margin-top: calc(var(--topbar-h) - 3.5rem);
+  padding-top: 8rem;
+  scroll-margin-top: calc(var(--topbar-h) - 6.75rem);
 }
 .section:first-child {
-  padding-top: 4rem;
-  scroll-margin-top: calc(var(--topbar-h) - 2rem);
+  padding-top: 5rem;
+  scroll-margin-top: calc(var(--topbar-h) - 3.75rem);
 }
 @media (min-width: 1024px) {
-  .body {
-    display: grid;
-    grid-template-columns: 17rem minmax(0, 1fr);
-    max-width: 90rem;
-    margin: 0 auto;
-  }
-  .rail {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1.75rem;
-    padding: 1.5rem 0 1.5rem 3.5rem;
-  }
-  .rail__foot {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
   .main {
-    padding: 0 3.5rem 8rem 1rem;
+    --gutter: 3.5rem;
+    padding-bottom: 15rem;
   }
   .section {
-    padding-top: 7rem;
-    scroll-margin-top: -3.5rem;
+    padding-top: 13rem;
+    scroll-margin-top: -11.25rem;
   }
   .section:first-child {
-    padding-top: 5rem;
-    scroll-margin-top: -1.5rem;
+    padding-top: 7rem;
+    scroll-margin-top: -5.25rem;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Station signs: this stop, and the ones on either side
+   The railway along the bottom of the window
+   -------------------------------------------------------------------------- */
+.railway {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 36;
+  height: var(--rail-h);
+  display: flex;
+  align-items: stretch;
+  background: rgb(var(--board));
+  color: #fff;
+  transform: translateY(calc(100% + 14px));
+  visibility: hidden;
+  transition: transform 420ms var(--ease-out), visibility 0s linear 420ms;
+}
+.railway.is-on {
+  transform: none;
+  visibility: visible;
+  transition: transform 420ms var(--ease-out);
+}
+/* grass along the top of its ground */
+.railway::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 12px;
+  margin-bottom: -1px;
+  background: rgb(var(--board));
+  -webkit-mask: url("../assets/ride/verge.webp") 0 0 / 256px 12px repeat-x;
+  mask: url("../assets/ride/verge.webp") 0 0 / 256px 12px repeat-x;
+  pointer-events: none;
+}
+/* the rails */
+.railway::after {
+  content: "";
+  position: absolute;
+  inset: 2.65rem 0 auto;
+  height: 7px;
+  background:
+    linear-gradient(rgb(174 184 216) 0 2px, transparent 2px),
+    repeating-linear-gradient(90deg, rgb(98 84 124) 0 6px, transparent 6px 13px);
+  pointer-events: none;
+}
+.railway__stops {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.railway__stops li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.railway__end,
+.railway__side {
+  display: none;
+}
+.halt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding-top: calc(2.65rem - 32px);
+  text-decoration: none;
+  color: rgb(163 171 206);
+}
+.halt__house {
+  width: 44px;
+  height: 32px;
+  background-image: url("../assets/ride/halts.webp");
+  background-size: 440px 64px;
+  background-position: calc(var(--i) * -44px) calc(var(--art) * -32px);
+  transform-origin: 50% 100%;
+  transition: filter 400ms ease, opacity 400ms ease, transform 260ms var(--ease-out);
+}
+.railway .halt:not(.is-seen) .halt__house {
+  filter: grayscale(1) brightness(0.62);
+  opacity: 0.7;
+}
+.halt:hover {
+  color: #fff;
+}
+.halt:hover .halt__house {
+  transform: scale(1.18);
+}
+.halt__name {
+  display: none;
+}
+.halt[aria-current="true"] {
+  color: rgb(var(--lamp));
+}
+.railway__train {
+  position: absolute;
+  z-index: 1;
+  left: -32px;
+  top: calc(2.65rem - 15px);
+  width: 64px;
+  height: 16px;
+  background: url("../assets/ride/shuttle.webp") 0 calc(var(--art) * -16px) / 64px 32px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  will-change: transform;
+}
+@media (max-width: 479px) {
+  .railway .halt__house {
+    width: 36px;
+    background-size: 440px 64px;
+    background-position: calc(var(--i) * -44px - 4px) calc(var(--art) * -32px);
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --rail-h: 4.75rem;
+  }
+  .railway__end,
+  .railway__side {
+    display: flex;
+    align-items: center;
+  }
+  .railway__end {
+    position: relative;
+    z-index: 2;
+    padding: 0 1.1rem 0 1.4rem;
+    background: rgb(var(--board));
+    font-size: 1.3rem;
+    color: rgb(163 171 206);
+  }
+  .railway__end:hover {
+    color: #fff;
+  }
+  .railway__side {
+    gap: 0.4rem;
+    padding: 0 1rem 0 0.75rem;
+    background: rgb(var(--board));
+    z-index: 2;
+  }
+  .railway__side .icon-btn:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .halt__name {
+    display: block;
+    margin-top: 11px;
+    font-size: clamp(12px, 0.95vw, 14px);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Stations: a building on its platform, and the name in poster letters
    -------------------------------------------------------------------------- */
 .sign {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 1rem;
-  margin-bottom: 2.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
 }
-.sign__no {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border: 5px solid rgb(var(--line));
-  border-radius: 50%;
-  font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.sign__house {
+  width: 132px;
+  height: 96px;
+  background-image: url("../assets/ride/stations.webp");
+  background-size: 660px 384px;
+  background-position: calc(var(--c) * -132px) calc((var(--r) + var(--art) * 2) * -96px);
+  grid-area: 1 / 2;
 }
 .sign__name {
+  grid-area: 2 / 1 / 3 / 3;
+  position: relative;
+  z-index: 1;
+  padding: 0.6rem 0 0.5rem;
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-stretch: 75%;
-  font-size: clamp(2.6rem, 1.7rem + 3.4vw, 4.6rem);
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.005em;
+  font-size: clamp(2.05rem, 10.2vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1;
   text-wrap: balance;
+  --o: rgb(var(--halo));
+  text-shadow: 4px 0 var(--o), 3.7px 1.5px var(--o), 2.8px 2.8px var(--o), 1.5px 3.7px var(--o), 0 4px var(--o), -1.5px 3.7px var(--o), -2.8px 2.8px var(--o), -3.7px 1.5px var(--o), -4px 0 var(--o), -3.7px -1.5px var(--o), -2.8px -2.8px var(--o), -1.5px -3.7px var(--o), 0 -4px var(--o), 1.5px -3.7px var(--o), 2.8px -2.8px var(--o), 3.7px -1.5px var(--o);
 }
-.sign__aside {
-  align-self: end;
-  padding-bottom: 0.3rem;
-  font-size: 15px;
-  color: rgb(var(--gray-400));
+.sign__stamp {
+  grid-area: 1 / 1;
+  width: 96px;
+  height: 96px;
 }
-.sign__band {
+.platform {
   grid-column: 1 / -1;
   position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding-top: 1.35rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 24px 1rem 0.45rem;
+  border-radius: 8px 8px 0 0;
+  background: rgb(var(--board));
+  color: rgb(200 206 230);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.3;
 }
-/* the band runs on past the next stop, so it ends in a point */
-.sign__band::before {
+.platform::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 10px;
-  background: rgb(var(--line));
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+  height: 13px;
+  border-top: 2px solid rgb(var(--rim));
+  border-radius: 8px 8px 0 0;
+  background: var(--dots), rgb(var(--paving));
+  background-position: 0 -1px;
 }
-/* and this stop is the square on it */
-.sign__band::after {
-  content: "";
-  position: absolute;
-  left: calc(1.5rem - 10px);
-  top: -5px;
-  width: 20px;
-  height: 20px;
-  border: 5px solid rgb(var(--line));
-  background: rgb(var(--bg));
-}
-.sign__band a {
+.platform a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
   text-decoration-color: transparent;
-  color: rgb(var(--gray-400));
 }
-.sign__band a:hover {
-  text-decoration-color: currentColor;
-  color: rgb(var(--accent));
+.platform a:hover {
+  color: #fff;
+  text-decoration-color: rgb(var(--lamp));
+}
+.platform .icon {
+  stroke-width: 2.6;
+}
+.platform__next {
+  justify-self: end;
+}
+.platform__here {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-board);
+  font-size: 17px;
+  font-weight: 400;
+  color: rgb(var(--lamp));
+}
+.platform__no {
+  padding: 0.1rem 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  line-height: 1.1;
 }
 @media (max-width: 639px) {
+  .platform__here {
+    font-size: 0;
+    gap: 0;
+  }
+  .platform__no {
+    font-size: 16px;
+  }
+}
+@media (min-width: 760px) {
   .sign {
-    gap: 0 0.8rem;
-    margin-bottom: 1.75rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
-  .sign__no {
-    width: 2.6rem;
-    height: 2.6rem;
-    border-width: 5px;
-    font-size: 17px;
+  .sign__house {
+    grid-area: 1 / 3;
+    width: 264px;
+    height: 192px;
+    background-size: 1320px 768px;
+    background-position: calc(var(--c) * -264px) calc((var(--r) + var(--art) * 2) * -192px);
   }
-  .sign__band::after {
-    left: calc(1.3rem - 10px);
+  .sign__name {
+    grid-area: 1 / 1;
+    padding: 0 0 0.7rem;
+    font-size: clamp(3.1rem, 6.1vw, 5.1rem);
   }
-  .sign__aside {
-    display: none;
+  .sign__stamp {
+    grid-area: 1 / 2;
+    align-self: center;
+    width: 136px;
+    height: 136px;
+    margin: 0 1.25rem 0 0.5rem;
   }
 }
 
@@ -912,6 +1146,8 @@ time {
    -------------------------------------------------------------------------- */
 .start {
   position: relative;
+  z-index: 3; /* on a phone the pass lies over the platform's edge */
+  background: rgb(var(--board));
 }
 .hero {
   --dot: 1px;
@@ -933,11 +1169,13 @@ time {
   left: var(--gutter);
   bottom: calc(var(--dot, 1px) * 162);
   font-family: var(--font-display);
-  font-stretch: 75%;
-  font-size: calc((100cqw - 2 * var(--gutter)) / 4.86);
-  font-weight: 900;
-  line-height: 0.82;
+  font-size: calc((100cqw - 2 * var(--gutter)) / 7.95);
+  font-weight: 400;
+  line-height: 0.92;
   white-space: nowrap;
+  /* drawn out, like the lettering on a travel poster */
+  transform: scaleY(1.5);
+  transform-origin: 0 100%;
 }
 .hero__name span {
   display: table;
@@ -950,19 +1188,18 @@ time {
 .hero__name i {
   display: inline-block;
   width: 0;
-  height: 0.73em;
+  height: 0.76em;
   transform: translateX(0.22em);
 }
 .hero__name [data-kuro-perch="wide"] {
   display: none;
 }
 .hero__role {
-  max-width: 21ch;
+  max-width: 15.5em;
   font-family: var(--font-display);
-  font-stretch: 84%;
-  font-size: clamp(1.7rem, 1.1rem + 2vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.08;
+  font-size: clamp(1.3rem, 0.95rem + 1.35vw, 2rem);
+  font-weight: 400;
+  line-height: 1.22;
   text-wrap: balance;
 }
 .hero__intro {
@@ -992,7 +1229,7 @@ time {
 }
 @media (min-width: 640px) {
   .hero__name {
-    font-size: calc((100cqw - 2 * var(--gutter)) / 9.06);
+    font-size: calc((100cqw - 2 * var(--gutter)) / 14.78);
   }
   .hero__name span {
     display: inline-block;
@@ -1011,7 +1248,7 @@ time {
   }
   .hero__inner {
     min-height: max(100svh, 48.5rem + 9vw);
-    padding: 8rem 3.5rem 0;
+    padding: 8.6rem 3.5rem 0;
   }
   .hero__text {
     max-width: min(38rem, 45cqw);
@@ -1024,7 +1261,7 @@ time {
   position: relative;
   z-index: 1;
   width: min(25rem, 100% - 2 * var(--gutter));
-  margin: -1.5rem var(--gutter) 0;
+  margin: -4.5rem var(--gutter) 1.75rem;
   filter: drop-shadow(0 2px 3px rgb(14 20 56 / 0.14)) drop-shadow(0 18px 22px rgb(14 20 56 / 0.22));
 }
 /* a notch on either side, where the stub tears off */
@@ -1046,7 +1283,7 @@ time {
 @media (min-width: 900px) {
   .pass {
     position: absolute;
-    top: 8.4rem;
+    top: 8.7rem;
     right: 3.5rem;
     width: clamp(21rem, 28vw, 25rem);
     margin: 0;
@@ -1059,9 +1296,8 @@ time {
   gap: 0.6rem;
   padding: 0.85rem 1.1rem 0;
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 400;
   line-height: 1.2;
 }
 .pass__photo {
@@ -1086,7 +1322,7 @@ time {
 }
 .pass__facts dd {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 .pass__board {
@@ -1109,81 +1345,173 @@ time {
    -------------------------------------------------------------------------- */
 .about {
   display: grid;
-  gap: 2rem;
+  gap: 2.25rem;
+  padding: 1.75rem 1.25rem 1.5rem;
 }
-.about .prose {
-  font-size: 19px;
-  line-height: 1.65;
-}
-@media (min-width: 1100px) {
-  .about {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-    gap: 3.5rem;
-    align-items: start;
-  }
-}
-.highlights {
+.about__say {
   display: grid;
+  align-content: start;
   gap: 1rem;
-}
-.highlight {
-  padding: 1.35rem 1.5rem;
-  border: 1px solid rgb(var(--gray-200));
-  border-radius: 18px;
-  background: rgb(var(--surface));
-}
-.highlight__value {
-  margin-top: 0.3rem;
-  font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 23px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-.highlight__meta,
-.highlight__chip {
-  margin-top: 0.35rem;
-  font-size: 16px;
-  line-height: 1.45;
-  color: rgb(var(--gray-500));
-}
-/* the honour: blossom */
-.highlight--trophy {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 1.35rem;
-  border-color: transparent;
-  background: rgb(var(--bloom-soft));
-}
-.highlight--trophy .highlight__meta,
-.highlight--trophy .highlight__chip {
   color: rgb(var(--gray-600));
 }
-.highlight--trophy .highlight__value {
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1;
+.about__lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.05rem + 1.7vw, 2.35rem);
+  line-height: 1.25;
+  color: rgb(var(--ink));
+  text-wrap: balance;
 }
-.highlight__cup {
+/* photographs, propped against each other */
+.about__cards {
+  position: relative;
   display: grid;
-  place-items: center;
-  width: 4.25rem;
-  height: 4.25rem;
-  border-radius: 50%;
-  background: rgb(var(--bloom));
-  color: rgb(var(--bloom-soft));
-  font-size: 2.4rem;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
 }
-.highlight__cup .icon {
-  stroke-width: 1.6;
+.postcard {
+  padding: 0.6rem 0.6rem 0.55rem;
+  border: 3px solid rgb(var(--rim));
+  border-radius: 6px;
+  background: #fff;
+  color: rgb(14 17 32);
 }
-@media (min-width: 700px) and (max-width: 1099px) {
-  .highlights {
-    grid-template-columns: 1fr 1fr;
+.postcard img {
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.postcard figcaption {
+  padding-top: 0.45rem;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.postcard:first-child {
+  grid-area: 1 / 1 / 2 / 3;
+  width: 88%;
+  transform: rotate(-2.5deg);
+}
+.postcard:first-child figcaption {
+  max-width: 58%;
+}
+.postcard:last-child {
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: 68%;
+  margin-top: 88%;
+  transform: rotate(5deg);
+}
+/* How a product goes, stop by stop */
+.way {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  padding: 1.4rem 1rem 1.5rem;
+  border-radius: 12px;
+  background: rgb(var(--gray-100));
+}
+.way li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.way__name {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.way__what {
+  margin-top: 0.15rem;
+  font-size: 15px;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: rgb(var(--gray-500));
+}
+/* Honours are tickets, with a stub to tear off */
+.honours {
+  display: grid;
+  gap: 0.9rem;
+}
+.fare {
+  --notch: 5.6rem;
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  align-items: center;
+  padding: 1rem 1.1rem 1rem 0;
+  border-radius: 10px;
+  background: rgb(var(--gray-100));
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgb(var(--gray-600));
+  -webkit-mask:
+    radial-gradient(circle 8px at var(--notch) 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle 8px at var(--notch) 100%, transparent 96%, #000) 0 100% / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 8px at var(--notch) 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle 8px at var(--notch) 100%, transparent 96%, #000) 0 100% / 100% 51% no-repeat;
+}
+.fare .px {
+  justify-self: center;
+}
+.fare > div {
+  padding-left: 1.15rem;
+  border-left: 3px dotted rgb(var(--gray-300));
+}
+.fare__name {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.25;
+  color: rgb(var(--ink));
+}
+.fare--first {
+  background: rgb(var(--bloom-soft));
+}
+.fare--first > div {
+  border-color: rgb(var(--bloom) / 0.45);
+}
+.fare--first .fare__name {
+  font-size: clamp(22px, 2.1vw, 28px);
+}
+@media (min-width: 640px) {
+  .way {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .highlight--trophy {
+}
+@media (min-width: 960px) {
+  .about {
+    grid-template-columns: minmax(0, 1fr) 27rem;
+    gap: 2.5rem 3rem;
+    padding: 2.5rem 2.5rem 2.25rem;
+  }
+  .way,
+  .honours {
     grid-column: 1 / -1;
+  }
+  .way {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 1.75rem 1rem 1.6rem;
+  }
+  /* the rails they all stand on, and the train that works its way along */
+  .way::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(1.75rem + 62px);
+    height: 7px;
+    background:
+      linear-gradient(rgb(var(--gray-400)) 0 2px, transparent 2px),
+      repeating-linear-gradient(90deg, rgb(var(--gray-300)) 0 6px, transparent 6px 13px);
+  }
+  .way__name {
+    margin-top: 1.35rem;
+  }
+  .honours {
+    grid-template-columns: 1.35fr 1fr 1fr;
   }
 }
 
@@ -1191,82 +1519,81 @@ time {
    Services: a departures board
    -------------------------------------------------------------------------- */
 .board {
-  border-radius: 18px;
+  border: 3px solid rgb(var(--rim));
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
   background: rgb(var(--board));
   color: #f1f3fb;
   overflow: hidden;
-}
-:root[data-theme="dark"] .board {
-  box-shadow: inset 0 0 0 1px rgb(var(--board-line));
 }
 .board__head {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid rgb(var(--board-line));
+  padding: 1rem 1.25rem;
+  border-bottom: 2px solid rgb(var(--board-line));
   font-family: var(--font-board);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.3;
   color: rgb(var(--lamp));
 }
 .service {
+  --tile-w: 20px;
+  --tile-h: 31px;
+  --tile-f: 21px;
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  gap: 0.15rem 1rem;
-  padding: 1.35rem 1.5rem;
-  border-bottom: 1px solid rgb(var(--board-line));
-  transition: background-color 200ms ease;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1.35rem 1.25rem;
+  border-bottom: 2px solid rgb(var(--board-line));
 }
-.service:hover {
-  background: rgb(255 255 255 / 0.05);
-}
-.service__icon {
-  grid-row: span 3;
-  width: 1.9rem;
-  height: 1.9rem;
-  margin-top: 0.05rem;
-  stroke-width: 1.6;
-  color: #a9beff;
-}
-.service__title {
-  font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 1.15;
+.service__desc,
+.service__seen {
+  grid-column: 1 / -1;
+  line-height: 1.45;
 }
 .service__desc {
   color: #c6cbe0;
 }
 .service__seen {
   font-family: var(--font-board);
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 18px;
+  font-weight: 400;
   color: rgb(var(--lamp));
 }
 .board__foot {
-  padding: 1.1rem 1.5rem 1.2rem;
+  padding: 1.1rem 1.25rem 1.25rem;
   color: #c6cbe0;
 }
 .board__foot a {
   color: #fff;
   word-break: break-word;
 }
-@media (min-width: 860px) {
+@media (max-width: 420px) {
+  .service {
+    --tile-w: 17px;
+    --tile-h: 27px;
+    --tile-f: 18px;
+  }
+}
+@media (min-width: 960px) {
   .board__head,
   .service,
   .board__foot {
-    padding-inline: 2rem;
+    padding-inline: 2.25rem;
   }
   .service {
-    grid-template-columns: 2.25rem 11rem minmax(0, 1fr) 13rem;
-    align-items: center;
-    gap: 0 1.25rem;
-    padding-block: 1.25rem;
+    --tile-w: 22px;
+    --tile-h: 34px;
+    --tile-f: 23px;
+    grid-template-columns: 60px 16.4rem minmax(0, 1fr) 14.5rem;
+    gap: 0 1.5rem;
+    padding-block: 1.1rem;
   }
-  .service__icon {
-    grid-row: auto;
+  .service__desc,
+  .service__seen {
+    grid-column: auto;
   }
   .service__seen {
     text-align: right;
@@ -1274,70 +1601,142 @@ time {
 }
 
 /* --------------------------------------------------------------------------
-   Education and internships: the line, seen from above
+   Education: two tickets
    -------------------------------------------------------------------------- */
+.tickets {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+.ticket {
+  --notch: calc(100% - 4.4rem);
+  display: grid;
+  grid-template-rows: auto auto auto minmax(4.4rem, auto);
+  padding: 1.35rem 1.5rem 0;
+  border-radius: 12px;
+  background: rgb(var(--gray-100));
+  -webkit-mask:
+    radial-gradient(circle 9px at 0 var(--notch), transparent 96%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% var(--notch), transparent 96%, #000) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at 0 var(--notch), transparent 96%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% var(--notch), transparent 96%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.ticket__run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3.2rem);
+  line-height: 1.1;
+}
+.ticket__run .icon {
+  width: 0.7em;
+  height: 0.7em;
+  stroke-width: 3.4;
+  color: rgb(var(--accent));
+}
+.ticket__run small {
+  font-family: var(--font-board);
+  font-size: 17px;
+  color: rgb(var(--gray-500));
+}
+.ticket__name {
+  margin-top: 0.85rem;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.ticket p:not([class]) {
+  margin-bottom: 1.2rem;
+  color: rgb(var(--gray-600));
+}
+.ticket__stub {
+  align-self: end;
+  display: grid;
+  align-items: center;
+  min-height: 4.4rem;
+  margin: 0 -1.5rem;
+  padding: 0.5rem 1.5rem;
+  border-top: 3px dotted rgb(var(--gray-300));
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+@media (min-width: 760px) {
+  .tickets {
+    grid-template-columns: 1fr 1fr;
+    padding: 1.75rem;
+    gap: 1.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Internships: a branch line, seen from above
+   -------------------------------------------------------------------------- */
+.timeline {
+  display: grid;
+  padding: 1.75rem 1.25rem;
+}
 .tl {
   display: grid;
 }
 .tl__when {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.75rem;
-  padding: 0 0 0.35rem 2.25rem;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0 0 0.6rem 3.1rem;
 }
 .tl__date {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.25;
 }
 .tl__note {
   font-size: 15px;
-  color: rgb(var(--gray-400));
+  color: rgb(var(--gray-500));
 }
 .tl__body {
   position: relative;
-  padding: 0 0 3rem 2.25rem;
+  padding: 0 0 2.75rem 3.1rem;
 }
+/* sleepers, and the two rails on them */
 .tl__body::before {
   content: "";
   position: absolute;
-  left: 6px;
-  top: 0.8rem;
-  bottom: -0.8rem;
-  width: 4px;
-  background: rgb(var(--line));
+  left: 0;
+  top: 0.5rem;
+  bottom: -0.5rem;
+  width: 26px;
+  background:
+    linear-gradient(90deg, transparent 5px, rgb(var(--gray-400)) 5px 8px, transparent 8px 18px, rgb(var(--gray-400)) 18px 21px, transparent 21px),
+    repeating-linear-gradient(rgb(var(--gray-200)) 0 7px, transparent 7px 16px);
 }
 .tl__body::after {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.35rem;
-  width: 16px;
-  height: 16px;
-  border: 4px solid rgb(var(--line));
+  top: 0.2rem;
+  width: 26px;
+  height: 26px;
+  border: 6px solid rgb(var(--ink));
   border-radius: 50%;
-  background: rgb(var(--bg));
+  background: rgb(var(--paving));
 }
 .tl:last-child .tl__body {
-  padding-bottom: 0;
+  padding-bottom: 0.25rem;
 }
 .tl:last-child .tl__body::before {
-  display: none;
+  bottom: 0;
 }
 .tl__title {
-  font-family: var(--font-display);
-  font-stretch: 80%;
   font-size: 23px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 900;
+  line-height: 1.25;
 }
 .tl__sub {
   margin-top: 0.2rem;
-  color: rgb(var(--gray-600));
-}
-.tl__text {
-  margin-top: 0.35rem;
-  font-size: 16px;
+  font-weight: 700;
   color: rgb(var(--gray-500));
 }
 .tl__tag {
@@ -1348,22 +1747,35 @@ time {
   gap: 0.55rem;
   max-width: 66ch;
   margin-top: 0.9rem;
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.55;
   color: rgb(var(--gray-600));
 }
 .bullets li {
   position: relative;
-  padding-left: 1.2rem;
+  padding-left: 1.3rem;
 }
 .bullets li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.66em;
-  width: 7px;
-  height: 3px;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
   border-radius: 2px;
-  background: rgb(var(--gray-400));
+  background: rgb(var(--accent));
+}
+@media (min-width: 900px) {
+  .timeline {
+    padding: 2.5rem 2.5rem 2.25rem;
+  }
+  .tl {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+  .tl__when {
+    align-content: start;
+    padding: 0 1.25rem 0 0;
+  }
 }
 .tl__body--with-cert {
   display: grid;
@@ -1404,7 +1816,6 @@ time {
 .thumb__ph::after {
   content: attr(data-initials);
   font-family: var(--font-display);
-  font-stretch: 80%;
   font-size: 22px;
   font-weight: 700;
   color: rgb(var(--gray-400));
@@ -1463,31 +1874,102 @@ time {
 }
 
 /* --------------------------------------------------------------------------
-   Skills
+   Skills: a goods train. Each wagon carries one kind of thing
    -------------------------------------------------------------------------- */
-.skills {
-  padding: 0.5rem 1.35rem;
+.goods {
+  display: grid;
+  gap: 2.75rem 0;
+  padding: 2rem 1.25rem 2.25rem;
+}
+.loco {
+  width: 264px;
+  height: 144px;
+  max-width: 100%;
+  align-self: end;
+  justify-self: end;
+  margin-bottom: -18px;
+  background-image: url("../assets/ride/loco.webp");
+  background-size: 264px 288px;
+  background-position: 0 calc(var(--art) * -144px);
+  transform: scaleX(-1); /* it pulls the wagons to its right */
 }
 .skill-group {
-  display: grid;
-  gap: 0.7rem;
-  padding: 1.25rem 0;
-}
-.skill-group + .skill-group {
-  border-top: 1px solid rgb(var(--gray-200));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 .skill-group__label {
-  font-size: 16px;
+  order: 2;
+  position: relative;
+  margin-inline: 0.35rem;
+  padding: 0.75rem 1rem 0.8rem;
+  border: 3px solid rgb(var(--ink));
+  border-radius: 4px;
+  background: var(--wagon, rgb(64 80 156));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+/* wheels */
+.skill-group__label::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 1px) 0.5rem auto;
+  height: 16px;
+  background:
+    radial-gradient(circle at 8px 8px, rgb(var(--gray-300)) 0 3px, rgb(var(--ink)) 3px 8px, transparent 8.5px) 0 0 / 22px 16px no-repeat,
+    radial-gradient(circle at 8px 8px, rgb(var(--gray-300)) 0 3px, rgb(var(--ink)) 3px 8px, transparent 8.5px) 22px 0 / 22px 16px no-repeat,
+    radial-gradient(circle at 8px 8px, rgb(var(--gray-300)) 0 3px, rgb(var(--ink)) 3px 8px, transparent 8.5px) calc(100% - 22px) 0 / 22px 16px no-repeat,
+    radial-gradient(circle at 8px 8px, rgb(var(--gray-300)) 0 3px, rgb(var(--ink)) 3px 8px, transparent 8.5px) 100% 0 / 22px 16px no-repeat;
+}
+/* the rail under each one */
+.skill-group::after,
+.loco::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 17px) 0 auto;
+  height: 7px;
+  background:
+    linear-gradient(rgb(var(--gray-400)) 0 2px, transparent 2px),
+    repeating-linear-gradient(90deg, rgb(var(--gray-300)) 0 6px, transparent 6px 13px);
+}
+.skill-group:nth-of-type(2) {
+  --wagon: rgb(122 92 192);
+}
+.skill-group:nth-of-type(3) {
+  --wagon: rgb(176 52 122);
+}
+.skill-group:nth-of-type(4) {
+  --wagon: rgb(48 112 184);
+}
+.skill-group:nth-of-type(5) {
+  --wagon: rgb(43 63 140);
+}
+/* the load: crates */
+.goods .pills {
+  order: 1;
+  gap: 5px;
+  padding: 0 0.95rem;
+  flex-wrap: wrap-reverse;
+}
+.goods .pill {
+  padding: 0.42rem 0.7rem;
+  border: 2px solid rgb(var(--ink));
+  border-radius: 5px;
+  background: rgb(var(--surface-top));
   color: rgb(var(--ink));
 }
-@media (min-width: 760px) {
-  .skills {
-    padding: 0.75rem 2rem;
+@media (min-width: 720px) and (max-width: 1099px) {
+  .goods {
+    grid-template-columns: 1fr 1fr;
   }
-  .skill-group {
-    grid-template-columns: 12rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 1.5rem;
+}
+@media (min-width: 1100px) {
+  .goods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 2.25rem 2rem 2.75rem;
   }
 }
 
@@ -1498,10 +1980,9 @@ time {
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgb(var(--gray-200));
-  border-radius: 18px;
+  border: 3px solid rgb(var(--rim));
+  border-radius: 16px;
   background: rgb(var(--surface));
-  box-shadow: var(--shadow-rest);
   overflow: hidden;
 }
 
@@ -1992,6 +2473,12 @@ body.is-lightboxed {
 /* --------------------------------------------------------------------------
    Leadership and organizations
    -------------------------------------------------------------------------- */
+.organizations,
+.projects,
+.achievements,
+.certs {
+  margin-top: 1.25rem;
+}
 .organizations {
   display: grid;
   gap: 1.25rem;
@@ -1999,10 +2486,9 @@ body.is-lightboxed {
 .organization {
   min-width: 0;
   padding: 1.6rem;
-  border: 1px solid rgb(var(--gray-200));
-  border-radius: 18px;
+  border: 3px solid rgb(var(--rim));
+  border-radius: 16px;
   background: rgb(var(--surface));
-  box-shadow: var(--shadow-rest);
 }
 .organization__head {
   display: flex;
@@ -2020,10 +2506,8 @@ body.is-lightboxed {
   object-fit: contain;
 }
 .organization__title {
-  font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 23px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 900;
   line-height: 1.15;
 }
 .organization__school {
@@ -2033,7 +2517,7 @@ body.is-lightboxed {
 }
 .organization__role {
   margin: 1.2rem 0 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .organization .bullets {
   margin-top: 1.1rem;
@@ -2095,15 +2579,13 @@ body.is-lightboxed {
 }
 .project__name {
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1.1;
 }
 .project__tagline {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   color: rgb(var(--gray-700));
   text-wrap: balance;
@@ -2266,11 +2748,9 @@ body.is-lightboxed {
 }
 .achievement__place {
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1.1;
   color: rgb(var(--bloom));
 }
 .achievement__title {
@@ -2306,13 +2786,17 @@ body.is-lightboxed {
 .certs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem 1rem;
+  gap: 1rem;
 }
 .cert {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
   gap: 0.8rem 0.75rem;
+  padding: 0.75rem 0.75rem 1rem;
+  border: 3px solid rgb(var(--rim));
+  border-radius: 14px;
+  background: rgb(var(--surface));
 }
 .cert > .thumb--cert {
   grid-column: 1 / -1;
@@ -2320,16 +2804,14 @@ body.is-lightboxed {
 .thumb--cert {
   aspect-ratio: 7 / 5;
   width: 100%;
-  padding: 8px;
-  border: 1px solid rgb(var(--gray-200));
-  border-radius: 14px;
+  padding: 6px;
+  border: 2px solid rgb(var(--gray-200));
+  border-radius: 6px;
   background: #fff;
-  box-shadow: var(--shadow-rest);
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition: border-color 200ms ease;
 }
 .thumb--cert:hover {
   border-color: rgb(var(--accent));
-  box-shadow: var(--shadow-hover);
 }
 .thumb--cert img {
   object-fit: contain;
@@ -2352,7 +2834,7 @@ body.is-lightboxed {
 @media (min-width: 900px) {
   .certs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem 1.5rem;
+    gap: 1.25rem;
   }
 }
 @media (max-width: 520px) {
@@ -2375,11 +2857,9 @@ body.is-lightboxed {
 }
 .contact__lead {
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.9rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
   text-wrap: balance;
 }
 .contact__sub {
@@ -2402,7 +2882,7 @@ body.is-lightboxed {
 }
 .contact__row a,
 .contact__row .val {
-  font-weight: 600;
+  font-weight: 700;
   word-break: break-word;
 }
 .contact__value {
@@ -2456,11 +2936,14 @@ body.is-lightboxed {
    The last stop
    -------------------------------------------------------------------------- */
 .last {
-  z-index: 32; /* over the route map, under Kuro */
+  z-index: 32; /* over the ride, under Kuro */
   display: flex;
   flex-direction: column;
   min-height: max(100svh, 56rem);
-  background: rgb(var(--bg));
+  background: rgb(230 224 251);
+}
+:root[data-theme="dark"] .last {
+  background: rgb(10 13 34);
 }
 .last__sky {
   display: grid;
@@ -2470,11 +2953,9 @@ body.is-lightboxed {
 }
 .last__title {
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-stretch: 75%;
-  font-size: clamp(4.4rem, 2rem + 8vw, 7.5rem);
-  font-weight: 900;
-  line-height: 0.86;
+  font-size: clamp(3.2rem, 1.6rem + 6vw, 6rem);
+  font-weight: 400;
+  line-height: 1;
 }
 .last__sub {
   max-width: 27rem;
@@ -2498,9 +2979,8 @@ body.is-lightboxed {
 .last__head {
   margin-bottom: 0.5rem;
   font-family: var(--font-display);
-  font-stretch: 80%;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 400;
   line-height: 1.2;
 }
 .last__nav a {
@@ -2588,6 +3068,13 @@ html:not(.js) .hero {
 html:not(.js) .last {
   background-image: url("../assets/ride/last-day.webp");
 }
+.world.is-still,
+html:not(.js) .world {
+  background-image: url("../assets/ride/first-day.webp");
+}
+:root[data-theme="dark"] .world.is-still {
+  background-image: url("../assets/ride/first-night.webp");
+}
 :root[data-theme="dark"] .hero.is-still {
   background-image: url("../assets/ride/first-night.webp");
 }
@@ -2595,38 +3082,72 @@ html:not(.js) .last {
   background-image: url("../assets/ride/last-night.webp");
 }
 
-/* Back to top: phones and tablets only */
-.to-top {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 35;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border: 1px solid rgb(var(--gray-300));
+/* --------------------------------------------------------------------------
+   The stamp card: one stamp for every station you have been to
+   -------------------------------------------------------------------------- */
+.stampcard {
+  margin-top: 1.25rem;
+  padding: 1.5rem 1.25rem 1.6rem;
+  border: 3px solid rgb(var(--rim));
+  border-radius: 16px;
+  background: rgb(var(--surface));
+}
+.stampcard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+.stampcard__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.stampcard__slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed rgb(var(--gray-300));
   border-radius: 50%;
-  background: rgb(var(--surface-top));
-  opacity: 0;
+  text-decoration: none;
+}
+.slot:hover {
+  border-color: rgb(var(--accent));
+}
+.slot:has(.is-in) {
+  border-color: transparent;
+}
+.slot__no {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 2.2vw, 24px);
+  color: rgb(var(--gray-300));
+}
+.slot:has(.is-in) .slot__no {
   visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity 200ms ease, transform 200ms var(--ease-out), visibility 0s linear 200ms;
 }
-.to-top.is-shown {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 200ms ease, transform 200ms var(--ease-out);
+.slot .stamp {
+  --turn: calc((var(--i) * 47deg - 200deg) / 14);
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
 }
-.to-top .icon {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-@media (min-width: 1024px) {
-  .to-top {
-    display: none;
+@media (min-width: 720px) {
+  .stampcard {
+    padding: 1.75rem 2.25rem 2rem;
+  }
+  .stampcard__slots {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 }
 
@@ -2639,7 +3160,7 @@ html:not(.js) .last {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 38; /* above the sidebar, below the mobile top bar and menu */
+  z-index: 38; /* above the railway, below the mobile top bar and menu */
   pointer-events: none; /* hit-testing happens in kuro.js against the sprite's pixels */
   will-change: transform;
 }
@@ -2931,14 +3452,6 @@ html.kuro-held * {
 }
 .reveal.is-visible {
   animation: arrive 640ms var(--ease-out) backwards;
-}
-.sign.reveal .sign__band::before {
-  transform: scaleX(0.02);
-  transform-origin: 0 50%;
-}
-.sign.reveal.is-visible .sign__band::before {
-  transform: none;
-  transition: transform 900ms var(--ease-out) 120ms;
 }
 
 /* The theme switch is a circular reveal from the toggle (main.js sets the

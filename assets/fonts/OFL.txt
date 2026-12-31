@@ -1,4 +1,5 @@
-mona-sans.woff2: Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
+dela-gothic-one.woff2: Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+zen-maru-gothic-*.woff2: Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 dotgothic16.woff2: Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

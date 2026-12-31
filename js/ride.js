@@ -1,7 +1,9 @@
 /* Adrian Kim P. De Guzman — portfolio
-   The ride: the two pictures the page runs between. At the top the Kim
-   Line's train crosses a lake on its viaduct; at the foot it stands at the
-   last stop, across the water from the city.
+   The ride: the landscapes. At the top of the page the Kim Line's train
+   crosses a lake on its viaduct; at the foot it stands at the last stop,
+   across the water from the city. In between, the country goes by behind the
+   page as it scrolls, from morning to evening, with the sea, the woods and
+   the towns the line runs through.
 
    tools/ride/scene.py draws the parts: grey layers in one atlas, the train
    and the station in another. A small WebGL shader puts them together here.
@@ -38,7 +40,7 @@
       woods: ["#24336e", "#3b5194", "#6580ba", "#9db4da", "#d3def0"],
       city: ["#6f7fb0", "#a9b6d8", "#dfe6f4", "#ffffff"],
       tree: WOOD.concat(["#cc5fa2", "#e58abd", "#f6b8d9", "#ffdeee", "#fff7fb"]),
-      bank: ["page", "page", "page", "page", "page", "page", "page", "#f08fc0"],
+      bank: ["#101428", "#141936", "#1e2550", "#323c76", "#5a68a8", "#f08fc0"],
       water: ["#3a68b4", "#6795d4", "#9cc1ea", "#d3e6f8", "#ffffff"],
       stone: ["#5a6690", "#8b98bd", "#c2cbe0", "#eff2f8", "#ffffff"],
       name: ["#0d1020", "#0f1430", "#1a2552"],
@@ -46,7 +48,7 @@
       glow: "#ffffff"
     },
     dusk: {
-      sky: ["page", "#f3f0fd", "#ddd4f6", "#c6b3ea", "#dda9dc", "#f6c6e2"],
+      sky: ["#e6e0fb", "#dcd4f8", "#d2c4f2", "#c6b3ea", "#dda9dc", "#f6c6e2"],
       cloud: ["#7c6cbc", "#a78dd2", "#d5aedd", "#f3cfe6", "#fff1f8"],
       far: ["#b9a5e2", "#dcc4ec", "#f8e4f3"],
       hills: ["#4a5a92", "#7a7ab4", "#a99acb", "#d3bede"],
@@ -67,7 +69,7 @@
       woods: ["#0b1233", "#15204e", "#263670", "#475a9c", "#8193c8"],
       city: ["#0f1638", "#2a3568", "#5a6aa4", "#fdf7b0"],
       tree: ["#140d22", "#2a1b38", "#4c3557", "#7d6284", "#7a3a86", "#ab59ab", "#d98bcb", "#f4bfe2", "#ffe9f6"],
-      bank: ["page", "page", "page", "page", "page", "page", "page", "#e58fc8"],
+      bank: ["#070913", "#0a0e20", "#111738", "#1e2857", "#3a4888", "#e58fc8"],
       water: ["#141f56", "#25387e", "#4a69b0", "#93aee0", "#eef3ff"],
       stone: ["#141b42", "#2b386e", "#505fa0", "#8a9bd0", "#c8d2f0"],
       name: ["#ffffff", "#fffaf0", "#f4eaf4"],
@@ -75,7 +77,7 @@
       glow: "#fdf7b0"
     },
     night: {
-      sky: ["page", "#0f1434", "#1b2056", "#38337c", "#6148a0", "#9a6cc0"],
+      sky: ["#0a0d22", "#0f1434", "#1b2056", "#38337c", "#6148a0", "#9a6cc0"],
       cloud: ["#241f56", "#463b88", "#7a62b4", "#b996d6", "#f3d6ef"],
       far: ["#2e2a68", "#5a4a94", "#9a7cc0"],
       hills: ["#131640", "#25265c", "#403c80", "#6a5ca4"],
@@ -117,7 +119,7 @@
 
   /* ================================================================ shader */
   var VERT = "attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }";
-  var FRAG = `
+  var COMMON = `
     precision highp float;
     uniform sampler2D atlas, sprites, pal, name;
     uniform vec2 res;     // the canvas in dots, which are also the scene's units
@@ -173,6 +175,9 @@
       return mix(a, b, fract(i));
     }
 
+  `;
+  // The two ends of the line
+  var ENDS = COMMON + `
     void main() {
       vec2 P = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
       vec2 W = res;
@@ -375,8 +380,127 @@
       /* ---- the near bank */
       q = vec2(P.x + 260.0 - lean.x * 15.0 + 330.0 * foot, P.y - (W.y - mix(64.0, 82.0, foot) + down * 14.0));
       c = tiled(q, vec2(1024.0, 96.0), vec2(2.0, 1776.0), vec2(2.0, 1876.0));
-      if (c.y > 0.5) o = shade(7.0, foot > 0.5 ? c.x : step(0.9, c.x));
+      if (c.y > 0.5) o = shade(7.0, c.x);
       if (P.y > W.y - mix(8.0, 20.0, foot)) o = shade(7.0, 0.0);
+      gl_FragColor = vec4(o, 1.0);
+    }
+  `;
+  // The ride between them: what goes by behind the page. It moves with the
+  // page, so it stands still while you read
+  var ROAD = COMMON + `
+    uniform float go;      // how far the train has come, in dots
+    uniform float ground;  // what the railway along the bottom of the window covers
+    uniform vec4 lay;      // hills, woods, city, sea: how much of each there is here
+    uniform vec2 orbAt;    // the sun or the moon, across and up, 0 to 1
+
+    void main() {
+      vec2 P = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+      vec2 W = res;
+      th = bayer8(P);
+      float sea = lay.w * 58.0;
+      float line = W.y - ground - sea;
+      vec2 p = P;
+      float under = P.y - line;
+      bool wet = sea > 1.0 && under > 0.0;
+      if (wet) {
+        float amp = 0.5 + under * 0.05;
+        p.y = line - under * 2.2;
+        p.x += sin(P.y * 1.7 + t * 1.5 + sin(P.x * 0.045) * 2.0) * amp + sin(P.y * 0.61 - t * 1.05) * amp * 1.5;
+      }
+      float row = 0.0, v = 0.03 + 0.97 * pow(clamp(p.y / line, 0.0, 1.0), 1.2);
+      vec3 col = vec3(0.0);
+      bool own = false;
+
+      vec2 orb = vec2(W.x * orbAt.x, line - 60.0 - (line - 90.0) * orbAt.y);
+      float R = 24.0, dOrb = distance(p, orb);
+      v += 0.30 * exp(-max(0.0, dOrb - R) / 34.0);
+      if (night > 0.5) {
+        vec2 cell = floor(p / 5.0);
+        float h = hash(cell);
+        vec2 star = cell * 5.0 + floor(vec2(hash(cell + 3.1), hash(cell + 7.7)) * 5.0);
+        if (h > 0.955 && floor(p) == star && dOrb > R + 14.0) {
+          float tw = 0.55 + 0.45 * sin(t * (0.6 + 2.4 * hash(cell + 1.7)) + h * 700.0);
+          if (tw * (1.0 - 0.8 * p.y / line) > 0.3) { own = true; col = mix(heaven(v), glowC, h > 0.985 ? 0.95 : 0.5); }
+        }
+        vec2 big = floor(p / 46.0);
+        if (hash(big + 11.0) > 0.78 && dOrb > R + 20.0) {
+          vec2 d = abs(floor(p) - big * 46.0 - 8.0 - floor(vec2(hash(big + 2.0), hash(big + 5.0)) * 30.0));
+          float arm = 1.0 + 2.0 * step(0.2, sin(t * 0.9 + hash(big) * 40.0));
+          if (min(d.x, d.y) < 0.5 && max(d.x, d.y) <= arm) { own = true; col = mix(heaven(v), glowC, max(d.x, d.y) < 0.5 ? 1.0 : 0.5); }
+        }
+      }
+      if (dOrb < R) {
+        own = true;
+        vec2 m = (p - orb) / R * 1.7 + vec2(3.2, 8.4);
+        float n = noise2(m) * 0.60 + noise2(m * 2.1 + 9.0) * 0.27 + noise2(m * 4.7 + 3.0) * 0.13;
+        col = mix(discC, shade(1.0, 0.45), 0.24 * night * step(th, smoothstep(0.47, 0.30, n)));
+      }
+
+      vec2 q = vec2(p.x + 340.0 + t * 1.3 + go * 0.05 - lean.x, p.y - (line - 250.0));
+      vec2 c = tiled(q, vec2(1024.0, 190.0), vec2(2.0, 1388.0), vec2(2.0, 1582.0));
+      if (c.y > 0.5) { v = c.x; row = 2.0; own = false; }
+      q = vec2(p.x + t * 0.6 + go * 0.10 - lean.x * 2.0, p.y - (line - 262.0));
+      c = tiled(q, vec2(1280.0, 300.0), vec2(2.0, 2.0), vec2(2.0, 306.0));
+      if (c.y > 0.5) { v = c.x * 1.08; row = 1.0; own = false; }
+
+      if (lay.z > 0.01) {
+        q = vec2(p.x - W.x * 0.5 + 450.0 + go * 0.03 - lean.x * 2.0, p.y - (line - 292.0 * lay.z - 6.0));
+        c = layer(vec2(mod(q.x, 900.0), q.y), vec2(900.0, 330.0), vec2(2.0, 1054.0), vec2(906.0, 1054.0));
+        if (c.y > 0.5) {
+          vec2 who = floor(q / vec2(9.0, 5.0));
+          bool lit = c.x > 0.87, up = fract(hash(who) + t * (0.006 + 0.012 * hash(who + 4.0))) > mix(0.62, 0.22, night);
+          v = lit ? (up ? 1.0 : 0.05) : 0.06 + c.x * 0.86 + 0.34 * smoothstep(170.0, 290.0, q.y);
+          row = 5.0; own = false;
+        }
+      }
+      q = vec2(p.x + 500.0 + go * 0.20 - lean.x * 3.0, p.y - (line - 118.0 + (1.0 - lay.x) * 110.0));
+      c = tiled(q, vec2(1280.0, 130.0), vec2(2.0, 610.0), vec2(2.0, 744.0));
+      if (c.y > 0.5) { v = c.x * 1.1; row = 3.0; own = false; }
+      q = vec2(p.x + 200.0 + go * 0.40 - lean.x * 5.0, p.y - (line - 70.0 + (1.0 - lay.y) * 74.0));
+      c = tiled(q, vec2(1280.0, 84.0), vec2(2.0, 878.0), vec2(2.0, 966.0));
+      if (c.y > 0.5) {
+        float pink = noise2(q / vec2(21.0, 26.0) + 3.0) + 0.30 * noise2(q / 6.0);
+        bool bloom = pink > 0.62 && q.y < 66.0;
+        v = bloom ? 0.52 + 0.5 * c.x : c.x * 0.92;
+        row = bloom ? 6.0 : 4.0; own = false;
+      }
+      vec3 o = own ? col : row < 0.5 ? heaven(v) : shade(row, v);
+
+      if (wet) {
+        float depth = under / sea;
+        float streak = noise2(vec2((P.x + go * 0.5) / 30.0 + t * 0.12, log(1.0 + under / 7.0) * 9.0 - t * 0.35));
+        float path = exp(-pow((P.x - orb.x) / (R * 0.7 + under * 0.9), 2.0));
+        o = mix(o, shade(8.0, 0.12 + 0.34 * depth + 0.22 * step(0.60, streak) + path * 0.4 * step(0.45, streak)), clamp(0.34 + 0.24 * depth + 0.40 * step(0.62, streak) * (0.4 + path), 0.0, 0.9));
+        if (under < 1.0) o = mix(o, shade(8.0, 0.9), 0.5);
+      }
+
+      /* ---- birds by day */
+      if (night < 0.5) for (int i = 0; i < 5; i++) {
+        float n = float(i);
+        vec2 d = P - vec2(mod(W.x * 0.7 + n * 11.0 + t * 6.0 - go * 0.3, W.x + 80.0) - 40.0, W.y * 0.30 + abs(n - 2.0) * 6.0 + 3.0 * sin(t * 0.7 + n));
+        if (abs(d.x) < 4.2 && abs(d.y + (0.55 + 0.5 * sin(t * 6.0 + n * 1.9)) * abs(d.x) * 0.8 - 1.4) < 0.75) o = shade(4.0, 0.0);
+      }
+      /* ---- petals on the wind */
+      for (int i = 0; i < 14; i++) {
+        float n = float(i), pace = 9.0 + 8.0 * hash(vec2(n, 1.0));
+        vec2 b = vec2(mod(W.x * hash(vec2(n, 3.0)) - t * pace - go * (0.5 + 0.4 * hash(vec2(n, 4.0))), W.x + 20.0) - 10.0,
+                      mod(W.y * hash(vec2(n, 5.0)) + t * (4.4 + 3.0 * hash(vec2(n, 6.0))), W.y) + 3.0 * sin(t * 1.3 + n * 2.0));
+        vec2 d = abs(P - b);
+        if (d.x < 1.5 && d.y < 0.5 + step(0.0, sin(t * 3.0 + n))) o = shade(6.0, 0.62 + 0.3 * hash(vec2(n, 8.0)));
+      }
+      /* ---- the wire and its masts, close by */
+      float mx = mod(P.x + go * 1.1, 300.0), top = W.y - ground - 96.0;
+      if (P.y > top - 6.0) {
+        if (mx < 3.0) o = shade(9.0, mx < 1.0 ? 0.35 : 0.08);
+        if (mx < 34.0 && P.y < top + 2.0 && P.y >= top) o = shade(9.0, 0.08);
+        if (mx < 26.0 && abs(P.y - top - 26.0 + mx) < 0.8) o = shade(9.0, 0.08);
+      }
+      if (abs(P.y - (top + 9.0 - 9.0 * pow(abs(mx - 184.0) / 150.0, 2.0) + 4.0)) < 0.55) o = shade(9.0, 0.12);
+      /* ---- the near bank */
+      q = vec2(P.x + 260.0 + go * 0.85, P.y - (W.y - ground - 26.0));
+      c = tiled(q, vec2(1024.0, 96.0), vec2(2.0, 1776.0), vec2(2.0, 1876.0));
+      if (c.y > 0.5 || q.y > 40.0) o = shade(7.0, c.x * step(q.y, 60.0));
+      if (P.y > W.y - ground + 3.0) o = mix(vec3(16.0, 20.0, 40.0), vec3(7.0, 9.0, 19.0), night) / 255.0;
       gl_FragColor = vec4(o, 1.0);
     }
   `;
@@ -396,11 +520,85 @@
     return files[src];
   }
 
+  function texture(gl, unit, img, format, filter) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (img) gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    return tex;
+  }
+  // A canvas with one of the two shaders on it, or nothing where WebGL will not
+  function open(canvas, frag, imgs, more) {
+    var gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
+    if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 2048) return null;
+    var prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]].forEach(function (part) {
+      var sh = gl.createShader(part[0]);
+      gl.shaderSource(sh, part[1]);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && window.console) console.warn("ride:", gl.getShaderInfoLog(sh));
+      gl.attachShader(prog, sh);
+    });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var a = gl.getAttribLocation(prog, "a");
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    var U = {};
+    ["atlas", "sprites", "pal", "name", "res", "t", "night", "lean", "discC", "glowC"].concat(more).forEach(function (n) {
+      U[n] = gl.getUniformLocation(prog, n);
+    });
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    texture(gl, 0, imgs[0], gl.LUMINANCE, gl.LINEAR);
+    texture(gl, 1, imgs[1], gl.RGBA, gl.NEAREST);
+    var pal = texture(gl, 2, null, gl.RGBA, gl.NEAREST);
+    gl.uniform1i(U.atlas, 0);
+    gl.uniform1i(U.sprites, 1);
+    gl.uniform1i(U.pal, 2);
+    return {
+      gl: gl,
+      U: U,
+      // sixteen by sixteen colours, and the sun or moon and its light
+      paint: function (px, disc, glow, isNight) {
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, pal);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 16, 16, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.uniform3f(U.discC, disc[0] / 255, disc[1] / 255, disc[2] / 255);
+        gl.uniform3f(U.glowC, glow[0] / 255, glow[1] / 255, glow[2] / 255);
+        gl.uniform1f(U.night, isNight ? 1 : 0);
+      }
+    };
+  }
+  function pageColour() {
+    return getComputedStyle(docEl).getPropertyValue("--bg").trim().split(/\s+/).map(Number);
+  }
+  // A dot is one CSS pixel on a phone, two on a laptop, three on a very
+  // large page, and always a whole number of the screen's own
+  function dotFor(r) {
+    var dpr = window.devicePixelRatio || 1;
+    var want = r.width < 700 ? 1 : Math.max(1.5, Math.min(r.width / 720, r.height / 440));
+    return Math.max(1, Math.round(want * dpr)) / dpr;
+  }
+  function shape(canvas, gl, w, h, dot) {
+    canvas.width = w;
+    canvas.height = h;
+    canvas.style.width = w * dot + "px";
+    canvas.style.height = h * dot + "px";
+    gl.viewport(0, 0, w, h);
+  }
+
   function Ride(box, isFoot) {
     var canvas = box.querySelector("[data-ride-canvas]");
     if (!canvas) return;
     var words = box.querySelectorAll("[data-ride-words]");
-    var gl = null, U = {}, palTex = null, nameTex = null;
+    var gl = null, U = {}, nameTex = null, scene = null;
     var title = box.querySelector("[data-ride-name]");
     var ready = false, visible = false, raf = 0, last = 0, born = 0;
     var rise = isFoot ? 0 : 1;
@@ -413,49 +611,14 @@
       canvas.hidden = true;
       ready = false;
     }
-    function texture(unit, img, format, filter) {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      var tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      if (img) gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-      return tex;
-    }
-
     function build(imgs) {
-      gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
-      if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 2048) return still();
-      var prog = gl.createProgram();
-      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (part) {
-        var sh = gl.createShader(part[0]);
-        gl.shaderSource(sh, part[1]);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && window.console) console.warn("ride:", gl.getShaderInfoLog(sh));
-        gl.attachShader(prog, sh);
-      });
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return still();
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      var a = gl.getAttribLocation(prog, "a");
-      gl.enableVertexAttribArray(a);
-      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      ["atlas", "sprites", "pal", "name", "nameAt", "res", "t", "foot", "night", "rise", "calm", "narrow", "lean", "discC", "glowC"].forEach(function (n) {
-        U[n] = gl.getUniformLocation(prog, n);
-      });
-      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-      texture(0, imgs[0], gl.LUMINANCE, gl.LINEAR);
-      texture(1, imgs[1], gl.RGBA, gl.NEAREST);
-      palTex = texture(2, null, gl.RGBA, gl.NEAREST);
-      gl.uniform1i(U.atlas, 0);
-      gl.uniform1i(U.sprites, 1);
-      gl.uniform1i(U.pal, 2);
+      var s = open(canvas, ENDS, imgs, ["nameAt", "foot", "rise", "calm", "narrow"]);
+      if (!s) return still();
+      scene = s;
+      gl = s.gl;
+      U = s.U;
       gl.uniform1i(U.name, 3);
-      nameTex = texture(3, null, gl.RGBA, gl.NEAREST);
+      nameTex = texture(gl, 3, null, gl.RGBA, gl.NEAREST);
       gl.uniform1f(U.foot, isFoot ? 1 : 0);
       ready = true;
       light();
@@ -472,38 +635,22 @@
       if (!ready) return;
       var isNight = docEl.getAttribute("data-theme") === "dark";
       var set = LIGHT[isNight ? (isFoot ? "night" : "blue") : isFoot ? "dusk" : "morning"];
-      var page = getComputedStyle(docEl).getPropertyValue("--bg").trim().split(/\s+/).map(Number);
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, palTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 16, 16, 0, gl.RGBA, gl.UNSIGNED_BYTE, palette(set, page));
-      gl.uniform1f(U.night, isNight ? 1 : 0);
-      ["disc", "glow"].forEach(function (n) {
-        var c = rgb(set[n], page);
-        gl.uniform3f(U[n + "C"], c[0] / 255, c[1] / 255, c[2] / 255);
-      });
+      var page = pageColour();
+      scene.paint(palette(set, page), rgb(set.disc, page), rgb(set.glow, page), isNight);
       draw();
     }
 
-    // A dot is one CSS pixel on a phone, two on a laptop, three on a very
-    // large page, and always a whole number of the screen's own
     function fit() {
       if (!ready) return;
       var r = box.getBoundingClientRect();
       var dpr = window.devicePixelRatio || 1;
-      var want = r.width < 700 ? 1 : Math.max(1.5, Math.min(r.width / 720, r.height / 440));
-      var dot = Math.max(1, Math.round(want * dpr)) / dpr;
+      var dot = dotFor(r);
       var low = 0;
       for (var i = 0; i < words.length; i++) low = Math.max(low, words[i].getBoundingClientRect().bottom - r.top);
       // smaller dots before the name would touch the words over it
-      while (title && dot > 1 && r.height - NAME_AT * dot - title.offsetHeight < low + 14) dot -= 1 / dpr;
+      while (title && dot > 1 && r.height - NAME_AT * dot - title.getBoundingClientRect().height < low + 14) dot -= 1 / dpr;
       var w = Math.ceil(r.width / dot), h = Math.ceil(r.height / dot);
-      if (w !== size.w || h !== size.h) {
-        canvas.width = w;
-        canvas.height = h;
-        canvas.style.width = w * dot + "px";
-        canvas.style.height = h * dot + "px";
-        gl.viewport(0, 0, w, h);
-      }
+      if (w !== size.w || h !== size.h) shape(canvas, gl, w, h, dot);
       size.w = w;
       size.h = h;
       size.narrow = Math.max(0, Math.min(1, (620 - w) / 180));
@@ -527,19 +674,20 @@
       var g = c.getContext("2d");
       for (var i = 0; i < lines.length; i++) {
         var r = lines[i].getBoundingClientRect(), css = getComputedStyle(lines[i]);
-        g.font = css.fontWeight + " condensed " + parseFloat(css.fontSize) / dot + "px " + css.fontFamily;
+        g.font = css.fontWeight + " " + parseFloat(css.fontSize) / dot + "px " + css.fontFamily;
         var m = g.measureText(lines[i].textContent);
         var up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
         g.save();
-        g.translate((r.left - home.left) / dot, (r.top - home.top + r.height / 2) / dot - top + (up - down) / 2);
-        g.scale(r.width / dot / m.width, 1);
+        g.translate((r.left - home.left) / dot, (r.top - home.top + r.height / 2) / dot - top);
+        g.scale(r.width / dot / m.width, r.height / (lines[i].offsetHeight || 1));
+        g.translate(0, (up - down) / 2);
         g.fillText(lines[i].textContent, 0, 0);
         g.restore();
       }
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, nameTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-      gl.uniform3f(U.nameAt, top, tall, (parseFloat(getComputedStyle(title).fontSize) / dot) * 0.73);
+      gl.uniform3f(U.nameAt, top, tall, ((parseFloat(getComputedStyle(title).fontSize) / dot) * 0.76 * lines[0].getBoundingClientRect().height) / (lines[0].offsetHeight || 1));
     }
 
     function draw() {
@@ -577,7 +725,7 @@
       } else if (!raf) raf = window.requestAnimationFrame(frame);
     }
     function start() {
-      var type = title && document.fonts ? document.fonts.load('900 condensed 100px "Mona Sans"', title.textContent).catch(function () {}) : null;
+      var type = title && document.fonts ? document.fonts.load('400 100px "Dela Gothic One"', title.textContent).catch(function () {}) : null;
       Promise.all([image("assets/ride/atlas.webp"), image("assets/ride/sprites.webp"), type]).then(function (imgs) {
         born = performance.now();
         build(imgs); // refused when the page is opened as a file: the still, then
@@ -614,6 +762,177 @@
     }).observe(box);
   }
 
+  /* ================================================================ the road */
+  // The light along the way, by station (0 is the start, 10 the last), and
+  // what the land is like there: hills, woods, city, sea
+  var HOURS = {
+    day: [
+      [0, LIGHT.morning],
+      [3.5, {
+        sky: ["#5d9ceb", "#82b8f3", "#aed4f9", "#d9ebfd", "#fbeef8"],
+        cloud: ["#8aa6dc", "#b4c9ee", "#dce7fa", "#f7faff", "#ffffff"],
+        far: ["#a9cbf2", "#d5e6fa", "#f6faff"],
+        hills: ["#4d72bc", "#7098d2", "#9dbce6", "#cad8f3", "#eee4f6"],
+        woods: ["#22326e", "#385196", "#6283c0", "#9ab6de", "#d3e0f2"],
+        disc: "#ffffff", glow: "#ffffff"
+      }],
+      [7, {
+        sky: ["#8ea2ea", "#adb6f1", "#cfc6f4", "#ecd0ee", "#fbdcea"],
+        cloud: ["#8f8bd0", "#b9acE2", "#dfc9ee", "#f8e2f2", "#fff8fc"],
+        far: ["#b9b0ea", "#dccdf4", "#f8e8f6"],
+        hills: ["#5b68b4", "#8184c8", "#ada5da", "#d3c0e8", "#f0d6ec"],
+        woods: ["#26306a", "#404c90", "#6d74b6", "#a29fd2", "#d6c8e6"],
+        disc: "#fffef4", glow: "#fff8f4"
+      }],
+      [10, LIGHT.dusk]
+    ],
+    night: [
+      [0, LIGHT.blue],
+      [5, {
+        sky: ["#0c1132", "#141d50", "#223472", "#38559a", "#6b86c4", "#b9b2e0"],
+        cloud: ["#1b2458", "#303f84", "#4e60aa", "#7a8bcc", "#b4c0ec"],
+        far: ["#2e4488", "#5a74b4", "#9db0da"],
+        hills: ["#121d4c", "#1e2f6a", "#3c4c92", "#6a72b6", "#a29ad2"],
+        woods: ["#080d28", "#101940", "#1e2c5e", "#3a4a88", "#6c7cb8"],
+        disc: "#fffde6", glow: "#fdf7b0"
+      }],
+      [10, LIGHT.night]
+    ]
+  };
+  var BANK = { day: ["#5063a6", "#667ab8", "#8597cc", "#a8b7de", "#ccd7ee", "#f08fc0"], night: ["#0d1230", "#141b42", "#202a5a", "#313f7c", "#5063a6", "#e58fc8"] };
+  var LAND = [
+    [0.7, 1.0, 0.0, 0.0], // the start
+    [0.7, 1.0, 0.0, 0.0], // About: woods in blossom
+    [0.4, 0.4, 0.0, 1.0], // Services: the coast
+    [1.0, 1.0, 0.0, 0.0], // Education
+    [1.0, 0.5, 0.0, 0.7], // Skills
+    [0.0, 0.7, 0.8, 0.6], // Internships: the city
+    [1.0, 1.0, 0.0, 0.0], // Organizations
+    [0.5, 0.0, 0.0, 1.0], // Projects: open water
+    [1.0, 1.0, 0.0, 0.0], // Achievements
+    [0.5, 0.9, 0.5, 0.0], // Certificates
+    [0.0, 0.8, 0.8, 0.9] // Contact: the city again
+  ];
+  function lerp(a, b, k) {
+    return a + (b - a) * k;
+  }
+
+  function Road(box) {
+    var canvas = box.querySelector("[data-ride-canvas]");
+    var line = (window.KimLine = window.KimLine || { at: 0 }); // main.js keeps the place on the line in it
+    var scene = null, gl, U, visible = false, raf = 0, last = 0, born = 0;
+    var s = 0, painted = -9, w = 0, h = 0, lean = 0, aim = 0;
+
+    function still() {
+      box.classList.add("is-still");
+      canvas.hidden = true;
+      scene = null;
+    }
+    function paint() {
+      if (!scene) return;
+      painted = s;
+      var isNight = docEl.getAttribute("data-theme") === "dark";
+      var hours = HOURS[isNight ? "night" : "day"];
+      var i = 0;
+      while (i < hours.length - 2 && s >= hours[i + 1][0]) i++;
+      var k = Math.max(0, Math.min(1, (s - hours[i][0]) / (hours[i + 1][0] - hours[i][0])));
+      var from = {}, to = {}, base = isNight ? LIGHT.blue : LIGHT.morning;
+      ROWS.forEach(function (n) {
+        from[n] = n === "bank" ? BANK[isNight ? "night" : "day"] : hours[i][1][n] || base[n];
+        to[n] = n === "bank" ? from[n] : hours[i + 1][1][n] || base[n];
+      });
+      var a = palette(from, [0, 0, 0]), b = palette(to, [0, 0, 0]);
+      for (var n = 0; n < a.length; n++) a[n] = lerp(a[n], b[n], k);
+      scene.paint(a, mix3(rgb(hours[i][1].disc), rgb(hours[i + 1][1].disc), k), mix3(rgb(hours[i][1].glow), rgb(hours[i + 1][1].glow), k), isNight);
+    }
+    function draw() {
+      if (!scene || gl.isContextLost()) return;
+      if (Math.abs(s - painted) > 0.03) paint();
+      var n = Math.max(0, Math.min(9.999, s)), i = Math.floor(n), k = n - i;
+      k = k * k * (3 - 2 * k);
+      gl.uniform2f(U.res, w, h);
+      gl.uniform1f(U.t, reduceMotion ? 3 : 3 + (performance.now() - born) / 1000);
+      gl.uniform1f(U.go, s * 560);
+      gl.uniform2f(U.lean, lean, 0);
+      gl.uniform4f(U.lay, lerp(LAND[i][0], LAND[i + 1][0], k), lerp(LAND[i][1], LAND[i + 1][1], k), lerp(LAND[i][2], LAND[i + 1][2], k), lerp(LAND[i][3], LAND[i + 1][3], k));
+      gl.uniform2f(U.orbAt, 0.94 - 0.004 * s, 0.86 - 0.052 * s); // in the margin beside the signs, sinking as the day goes
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function fit() {
+      if (!scene) return;
+      var r = box.getBoundingClientRect(), dot = dotFor(r);
+      var nw = Math.ceil(r.width / dot), nh = Math.ceil(r.height / dot);
+      if (nw !== w || nh !== h) shape(canvas, gl, (w = nw), (h = nh), dot);
+      var rail = document.querySelector("[data-railway]");
+      gl.uniform1f(U.ground, rail ? Math.floor(rail.offsetHeight / dot) : 0);
+      draw();
+    }
+    function frame(now) {
+      raf = 0;
+      if (!visible || document.hidden || !scene) return;
+      var far = line.at - s, moving = Math.abs(far) > 0.002;
+      // quick while the page moves; the clouds and the stars need less
+      if (now - last >= 1000 / (moving ? 40 : 12) - 3) {
+        var dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        // a jump down the line is not ridden through in full
+        if (Math.abs(far) > 2.5) s = line.at - 1.2 * (far < 0 ? -1 : 1);
+        s = moving ? s + (line.at - s) * (1 - Math.exp(-dt * 6)) : line.at;
+        lean += (aim - lean) * 0.12;
+        draw();
+      }
+      raf = window.requestAnimationFrame(frame);
+    }
+    function wake() {
+      if (!scene || !visible) return;
+      if (reduceMotion) {
+        s = Math.round(line.at);
+        draw();
+      } else if (!raf) raf = window.requestAnimationFrame(frame);
+    }
+    function start() {
+      Promise.all([image("assets/ride/atlas.webp"), image("assets/ride/sprites.webp")]).then(function (imgs) {
+        born = performance.now();
+        s = line.at;
+        scene = open(canvas, ROAD, imgs, ["go", "ground", "lay", "orbAt"]);
+        if (!scene) return still();
+        gl = scene.gl;
+        U = scene.U;
+        fit();
+        canvas.classList.add("is-on");
+        wake();
+      }).catch(still);
+      canvas.addEventListener("webglcontextlost", still);
+      if ("ResizeObserver" in window) new ResizeObserver(fit).observe(box);
+      else window.addEventListener("resize", fit);
+      new MutationObserver(function () {
+        paint();
+        draw();
+      }).observe(docEl, { attributes: true, attributeFilter: ["data-theme"] });
+      document.addEventListener("visibilitychange", wake);
+      if (reduceMotion) window.addEventListener("scroll", wake, { passive: true });
+      else if (window.matchMedia("(hover: hover)").matches)
+        window.addEventListener("pointermove", function (e) {
+          aim = (e.clientX / window.innerWidth) * 2 - 1;
+        }, { passive: true });
+    }
+    if (!("IntersectionObserver" in window)) return still();
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      near.disconnect();
+      start();
+    }, { rootMargin: "900px 0px" });
+    near.observe(box);
+    new IntersectionObserver(function (entries) {
+      visible = entries[entries.length - 1].isIntersecting;
+      wake();
+    }).observe(box);
+  }
+
   var boxes = document.querySelectorAll("[data-ride]");
-  for (var i = 0; i < boxes.length; i++) Ride(boxes[i], boxes[i].getAttribute("data-ride") === "last");
+  for (var i = 0; i < boxes.length; i++) {
+    var kind = boxes[i].getAttribute("data-ride");
+    if (kind === "road") Road(boxes[i]);
+    else Ride(boxes[i], kind === "last");
+  }
 })();

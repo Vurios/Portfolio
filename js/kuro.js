@@ -176,9 +176,17 @@
     pageH = Math.max(document.body.offsetHeight, window.innerHeight);
     // only a bar that follows the page (phones) takes room from him
     inset = topbar && getComputedStyle(topbar).position === "fixed" ? topbar.offsetHeight : 0;
+    railwayH = railway ? railway.offsetHeight : 0;
   }
   function topInset() {
     return inset;
+  }
+  // The railway along the bottom of the window, while it is there: he walks
+  // above it
+  var railway = document.querySelector("[data-railway]");
+  var railwayH = 0;
+  function footInset() {
+    return railway && railway.classList.contains("is-on") ? railwayH : 0;
   }
   function pageBounds() {
     return { x0: HALF, x1: pageW - HALF, y0: HALF, y1: pageH - HALF };
@@ -186,7 +194,7 @@
   // The part of the page on screen right now
   function viewBounds() {
     var sy = window.scrollY;
-    return { x0: HALF, x1: pageW - HALF, y0: sy + topInset() + HALF, y1: sy + window.innerHeight - HALF };
+    return { x0: HALF, x1: pageW - HALF, y0: sy + topInset() + HALF, y1: sy + window.innerHeight - footInset() - HALF };
   }
   function clampTo(p, b) {
     return { x: Math.max(b.x0, Math.min(b.x1, p.x)), y: Math.max(b.y0, Math.min(b.y1, p.y)) };
@@ -339,7 +347,7 @@
   // Cats sit on things. Often he heads for a top edge (a frame, a card, a
   // framed certificate) or back to the big name, instead of open floor; never
   // where he would cover something to read.
-  var LEDGES = ".panel, .board, .card, .highlight, .thumb--cert, .last__ledge";
+  var LEDGES = ".platform, .card, .organization, .cert, .stampcard, .last__ledge";
   function pickLedge() {
     var v = viewBounds();
     var cand = [];
@@ -950,14 +958,10 @@
     { capture: true }
   );
 
-  // He pops in at the left edge of the content (beside the route map on
-  // desktop, the screen edge on phones) with a quick fade, so a long trip
-  // never drags him across the navigation
-  var sidebar = document.querySelector(".rail");
+  // He pops in at the left edge of the window with a quick fade, so a long
+  // trip never drags him across the page
   function enterAt(y) {
-    var sr = sidebar && sidebar.getBoundingClientRect();
-    var x = sr && sr.width > 0 && sr.right > 0 ? sr.right + window.scrollX + HALF + 8 : HALF + 4;
-    pos = { x: x, y: y };
+    pos = { x: HALF + 4, y: y };
     place();
     el.classList.remove("is-ready");
     void el.offsetWidth; // restart the fade-in
@@ -1402,6 +1406,9 @@
   }
   window.addEventListener("load", settle);
   document.addEventListener("ride:live", settle); // the name has its final size
+  document.addEventListener("line:full", function () {
+    say("Ten out of ten stamps! Proud of you.", 4200, true);
+  });
   window.addEventListener("resize", function () {
     measure();
     pos = clampTo(pos, pageBounds());

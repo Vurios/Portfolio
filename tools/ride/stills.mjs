@@ -19,8 +19,8 @@ const tmp = mkdtempSync(join(tmpdir(), "stills-"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The still is the landscape alone: the page sets the name over it in type
-const BARE = `.topbar,.pass,.hero__inner>*,.last__sky>*,.last__ground,[class^=kuro],.skip-link{visibility:hidden!important}.hero__name span{font-size:0!important}.hero__inner,.last{min-height:900px!important}`;
-const CARD = `.topbar__nav,.topbar__actions,.pass,.hero__intro,.hero__links,[class^=kuro]{display:none!important}.hero__inner{min-height:630px!important;padding-top:6.6rem!important}.hero__text,.hero__role{max-width:none!important}.hero__role{font-size:43px!important}.mark{font-size:30px!important}.mark .roundel{width:2rem!important;height:2rem!important}`;
+const BARE = `.ride{transition:none!important}.topbar,.pass,.edge,.railway,.hero__inner>*,.last__sky>*,.last__ground,[class^=kuro],.skip-link{visibility:hidden!important}.hero__name span{font-size:0!important}.hero__inner,.last{min-height:900px!important}`;
+const CARD = `.ride{transition:none!important}.topbar__actions,.pass,.hero__intro,.hero__links,.edge,.railway,[class^=kuro]{display:none!important}.topbar{justify-content:flex-start!important;gap:3.2rem!important}.face{margin-left:auto!important}.hero__inner{min-height:630px!important;padding-top:7.4rem!important}.hero__text,.hero__role{max-width:none!important}.hero__role{font-size:31px!important}`;
 
 async function shoot(port, { name, w, h, theme, at, css }) {
   const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmp, name)}`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
@@ -45,8 +45,10 @@ async function shoot(port, { name, w, h, theme, at, css }) {
     source: `localStorage.setItem("theme","${theme}");addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent=${JSON.stringify(css)};document.head.append(s)})`
   });
   await send("Page.navigate", { url });
-  await sleep(1500);
-  await send("Runtime.evaluate", { expression: `document.documentElement.style.scrollBehavior="auto";document.querySelector("${at}").scrollIntoView()` });
+  const run = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
+  while (!(await run(`document.readyState === "complete"`))) await sleep(100);
+  // the scene is there when its canvas says so; then a moment for it to rise
+  while (!(await run(`document.documentElement.style.scrollBehavior="auto";document.querySelector("${at}").scrollIntoView();!!document.querySelector("${at} .ride.is-on")`))) await sleep(150);
   await sleep(2600);
   const { data } = await send("Page.captureScreenshot", { format: "png" });
   const png = join(tmp, name + ".png");
