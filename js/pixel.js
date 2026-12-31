@@ -300,7 +300,7 @@
   /* =================================================== envelopes on email */
   // An envelope with its flap closed: the folds in ink, the lower half in
   // the paper's own shade
-  var MAIL_MAP = { K: "#24102f", W: "#ffffff", L: "#ffd0e2" };
+  var MAIL_MAP = { K: "#111111", W: "#ffffff", L: "#ffd0e2" };
   var MAIL = art(`
     KKKKKKKKKKKKKKKK
     KKWWWWWWWWWWWWKK
@@ -356,9 +356,9 @@
     ...ZZZZZ................ZZZZZ...
   `);
   var TV07_MAP = {
-    K: "#1a0b24", R: "#fbeee6", h: "#ffffff", s: "#7a45a8", Z: "#55336a", M: "#ffd66b", W: "#ffffff",
+    K: "#0c0c0c", R: "#f7f7f5", h: "#ffffff", s: "#7a45a8", Z: "#5a5a5a", M: "#ffd66b", W: "#ffffff",
     w: "#fff4ec", y: "#ffd66b", c: "#ff9cc2", g: "#d94f93", m: "#b58aff", r: "#6a3fb5", b: "#2b1240",
-    n: "#4a1f66", p: "#8a4a98", k: "#0b0412"
+    n: "#4a1f66", p: "#8a4a98", k: "#0a0a0a"
   };
   var OSD07 = art(`
     GGG.GGG
@@ -492,8 +492,8 @@
   var LANTERN = art(`
     .......CC.......
     .......CC.......
+    ....CCCCCCCC....
     ....CKKKKKKC....
-    ....KKKKKKKK....
     ...PPPPPPPPPP...
     ..PHPPPPPPPPSP..
     .PHHPPPPPPPPPSP.
@@ -508,7 +508,7 @@
     .PHPPPPPPPPPPSP.
     ..PPPPPPPPPPSP..
     ...PPPPPPPPPP...
-    ....KKKKKKKK....
+    ....CCCCCCCC....
     .......TT.......
     ......T.TT......
     .......TT.......
@@ -644,25 +644,25 @@
 
     /* ------------------------------------------------------ the set */
     var W = 132, H = 126;
-    // ivory outside, a violet panel, gold knobs: a black cat can sit on it
-    // and the picture is still the brightest thing about it
+    // white outside, a violet panel, gold knobs: the one colour set in a
+    // black and white world
     var C = {
-      o: "#1a0b24", // outline
-      b: "#fbeee6", // body
+      o: "#0c0c0c", // outline
+      b: "#f7f7f5", // body
       h: "#ffffff", // lit edge
       hh: "#ffffff", // glint
-      s: "#dcc0d0", // shade
-      ss: "#a987ae", // deep shade
-      z: "#24122f", // bezel
-      zr: "#55336a", // bezel rim
+      s: "#cfcfcf", // shade
+      ss: "#9a9a9a", // deep shade
+      z: "#1a1a1a", // bezel
+      zr: "#454545", // bezel rim
       p: "#7a45a8", // the panel
       ph: "#a673d2", // the panel, lit
       pd: "#4d2673", // the panel, in shade, and the grille's waves
       m: "#ffd66b", // the knobs
       mh: "#fff6d5", // knobs, lit
       ms: "#cf9f4c", // knobs, in shade
-      e: "#a987ae", // the ears
-      eh: "#f3dfe8" // the ears, lit
+      e: "#8a8a8a", // the ears
+      eh: "#ededed" // the ears, lit
     };
     var body = new Pixels(W, H);
     // feet
@@ -720,14 +720,14 @@
 
     // the rabbit ears, on a base of their own (they wobble on a channel change)
     var ears = new Pixels(W, 34);
-    ears.line(61, 27, 35, 4, C.e);
-    ears.line(60, 27, 34, 4, C.eh);
-    ears.line(71, 27, 89, 2, C.e);
-    ears.line(72, 27, 90, 2, C.eh);
-    ears.disc(34, 3, 1.6, C.o);
-    ears.set(34, 3, C.h);
-    ears.disc(90, 2, 1.6, C.o);
-    ears.set(90, 2, C.h);
+    ears.line(62, 27, 39, 4, C.e);
+    ears.line(61, 27, 38, 4, C.eh);
+    ears.line(69, 27, 92, 4, C.e);
+    ears.line(70, 27, 93, 4, C.eh);
+    ears.disc(38, 3, 1.6, C.o);
+    ears.set(38, 3, C.h);
+    ears.disc(93, 3, 1.6, C.o);
+    ears.set(93, 3, C.h);
     ears.round(50, 26, 32, 7, [2, 1], C.o);
     ears.round(51, 27, 30, 5, [1], C.z);
     ears.rect(53, 27, 26, 1, C.zr);
@@ -879,7 +879,7 @@
         var f = frames[blink ? "kim-blink" : "kim"] || frames.kim;
         if (f) ctx.drawImage(f, 0, 0, 96, 72);
         else {
-          ctx.fillStyle = "#1f0e2c";
+          ctx.fillStyle = "#141414";
           ctx.fillRect(0, 0, 96, 72);
         }
         if (cursorOn) {
@@ -957,7 +957,7 @@
       if (!glowCtx) return;
       var light = docEl.getAttribute("data-theme") === "light";
       var img = glowCtx.createImageData(GW, GH);
-      var cx = (24 + 58) / 2, cy = (24 + 74) / 2;
+      var cx = (24 + 66) / 2 - 0.5, cy = (24 + 74) / 2;
       var on = power ? 1 : 0;
       for (var y = 0; y < GH; y++)
         for (var x = 0; x < GW; x++) {

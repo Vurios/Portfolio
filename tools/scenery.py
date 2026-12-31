@@ -206,29 +206,30 @@ def pal(*cs):
     return np.stack([rgb(c) for c in cs])
 
 
-# A cherry night: violet dark, a gold moon, blossom lit from below
+# A world in ink, black and white. Colour is kept for what is alive or lit:
+# the blossom, the moon, the windows, the bridge, the set, Kuro's cushion
 NIGHT = dict(
-    moon=("#b98aa8", "#e6c67c", "#ffe28c", "#fff4c9"),
-    wood=("#4f2763", "#b677ba"),
+    moon=("#dcc184", "#eecb74", "#ffe28c", "#fff4c9"),
+    wood=("#464344", "#b9b3b5"),
     bloom=("#8a3277", "#d6619c", "#ff94bf", "#ffc9de", "#fff5f9"),
-    haze=("#1f0e2c", "#2e1340", "#451b58", "#64276f"),
-    far=("#43215c", "#74418a"), near=("#221030", "#8d4d9c"), tower=("#1a0b26", "#b9689f"), hedge=("#150820", "#2a1338", "#4b2259"),
-    lamp=("#ffdf80", "#ff94bf"), water=("#2a1244", "#3d1b5c", "#8a4a98"), stone=("#3a2150", "#8668a0"),
-    ink="#0b0412", body="#fff3ea", lit="#ffffff", shade="#d9bfd0", deep="#a184a6", bezel="#1f0f2b", rim="#4a2a5e", glass="#33104a", glow="#fff3f8", key="#ff94bf",
-    panel="#6d3c98", panel2="#4a2470", knob="#ffd66b", knob2="#fff3c4",
-    board=("#3a1d4d", "#311741", "#442458"), seam="#170a21", edge="#9a5aa6", spill="#a04c98",
+    haze=("#141414", "#1d1d1d", "#292929", "#383838"),
+    far=("#303030", "#6a6a6a"), near=("#171717", "#a2a2a2"), tower=("#0c0c0c", "#8f8f8f"), hedge=("#0d0d0d", "#1e1e1e", "#3c3c3c"),
+    lamp=("#ffdf80", "#ff94bf"), water=("#1b1b1b", "#2c2c2c", "#7a7a7a"), stone=("#3a3a3a", "#a8a8a8"),
+    ink="#050505", body="#f7f7f5", lit="#ffffff", shade="#cfcfcf", deep="#9a9a9a", bezel="#1a1a1a", rim="#454545", glass="#33104a", glow="#fff3f8", key="#ff94bf",
+    panel="#7a45a8", panel2="#4d2673", knob="#ffd66b", knob2="#fff3c4",
+    board=("#2b2b2b", "#242424", "#333333"), seam="#0e0e0e", edge="#8a8a8a", spill="#8a4a98",
     cushion=("#c94f9f", "#ff9ccb", "#82297a"), trim="#ffd66b",
 )
 DAY = dict(
     moon=("#ffe48f", "#ffeaa8", "#fff1c4", "#fff7de"),
-    wood=("#34153f", "#8d5a92"),
+    wood=("#1c1c1c", "#7a7a7a"),
     bloom=("#c14f8c", "#ee86b4", "#ffb0cf", "#ffd7e6", "#ffffff"),
-    haze=("#fff9fc", "#fff0f7", "#fde3f0", "#f8d2e8"),
-    far=("#e3c4ea", "#c79bd4"), near=("#a274ba", "#6d4186"), tower=("#3a1a4a", "#8d5a9c"), hedge=("#4d2360", "#7a4390", "#a86cb8"),
-    lamp=("#fff3b8", "#ffffff"), water=("#d9b4ec", "#e9cff5", "#ffffff"), stone=("#b79ac8", "#ffffff"),
-    ink="#24102f", body="#fff7f1", lit="#ffffff", shade="#e0c9d8", deep="#a88bac", bezel="#26132f", rim="#543466", glass="#33104a", glow="#fff3f8", key="#ff7db0",
+    haze=("#fbfbfb", "#f5f5f5", "#ececec", "#e0e0e0"),
+    far=("#d2d2d2", "#ababab"), near=("#8c8c8c", "#555555"), tower=("#222222", "#6e6e6e"), hedge=("#333333", "#5c5c5c", "#8e8e8e"),
+    lamp=("#ffe48f", "#ffffff"), water=("#d0d0d0", "#e6e6e6", "#ffffff"), stone=("#a8a8a8", "#ffffff"),
+    ink="#111111", body="#fafafa", lit="#ffffff", shade="#d2d2d2", deep="#9a9a9a", bezel="#1a1a1a", rim="#4a4a4a", glass="#33104a", glow="#fff3f8", key="#ff7db0",
     panel="#8450b4", panel2="#5b3088", knob="#ffd24f", knob2="#fff3c4",
-    board=("#f8ebf6", "#f1dff0", "#fdf4fb"), seam="#c9a5cf", edge="#24102f", spill="#fffbe6",
+    board=("#f0f0f0", "#e6e6e6", "#f8f8f8"), seam="#b4b4b4", edge="#111111", spill="#fff1c4",
     cushion=("#c94f9f", "#ff9ccb", "#82297a"), trim="#ffd24f",
 )
 
@@ -239,7 +240,7 @@ def bayer(w, h):
 
 
 def moon(im, cx, cy, R, c, night):
-    """A gold moon, mauve at the foot where the night air gets at it."""
+    """A gold moon, paler towards the top."""
     h, w = im.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     d = np.hypot(xx - cx, yy - cy)
@@ -311,7 +312,7 @@ def behind(night, w=236, h=190):
     of the page."""
     c = NIGHT if night else DAY
     im = np.zeros((h, w, 4), np.uint8)
-    moon(im, 100, 116, 62, c, night)
+    moon(im, 97.5, 116, 62, c, night)  # its middle is the middle of the set
     tree(im, [(214, -6, 232, 6.0, 62, 1), (178, 44, 190, 4.2, 84, 1), (182, 38, 214, 3.0, 46, 2), (203, 12, 278, 3.2, 70, 1)], c, 19, (1.8, 3.6))
     return Image.fromarray(im, "RGBA")
 
@@ -342,7 +343,7 @@ def close(night):
         i = np.clip(np.floor(lvl + bay[y]), 0, len(c["haze"])).astype(int)
         on = i > 0
         im[y, on, :3], im[y, on, 3] = pal(*c["haze"])[i[on] - 1], 255
-    moon(im, PAGODA + 8, 33, 25, c, night)
+    moon(im, PAGODA, 33, 25, c, night)
 
     def antenna(x, y, col):
         """The aerial on every roof in town: they are all watching."""
@@ -424,7 +425,7 @@ def close(night):
             if q in ((*rgb(c["lamp"][0]),), (*rgb(c["lamp"][1]),)) and (x + d) % 3:
                 im[y, x, :3] = q
         half = max(2, 20 - d) - (d % 3) * 3  # the moon's road
-        for x in range(PAGODA + 8 - half, PAGODA + 9 + half):
+        for x in range(PAGODA - half, PAGODA + 1 + half):
             if (x * 7 + d * 5) % 11 < 7 - d % 2 * 2:
                 im[y, x, :3] = rgb(c["moon"][2 if night else 1])
     R(0, BANK, W, 1, c["hedge"][0]), R(0, BANK + 1, W, 1, c["water"][2])

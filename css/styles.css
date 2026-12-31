@@ -1,11 +1,12 @@
 /* ==========================================================================
    Adrian Kim P. De Guzman — portfolio
-   Kim TV: the last show of the night, in pixels, under a gold moon and a
-   cherry tree in bloom. Violet for the dark, gold for what is lit and what to
-   press, blossom pink for where you are; the light theme is the same studio
-   with every light on, white as paper. The page opens close on an ivory set
-   and closes on the same set from further back, on a porch by a canal, with
-   a cord of lanterns over it and Kuro asleep on his cushion.
+   Kim TV: a colour set in a black and white world. The page, its panels, its
+   type and its main button are black and white, in the dark theme and the
+   light one; colour is kept for what is alive or lit: the blossom, the gold
+   moon, the windows and lanterns, the set and what is on it, and the small
+   marks that say where you are. The page opens close on the set and closes
+   on the same set from further back, on a porch by a canal, with a cord of
+   lanterns over it and Kuro asleep on his cushion.
    Jersey 10 for titles, Silkscreen for the screen's labels, DotGothic16 for
    the Japanese, Atkinson Hyperlegible to read. Square pixel corners and hard
    shadows throughout.
@@ -54,31 +55,30 @@
 :root {
   color-scheme: light;
 
-  /* Day: the studio with every light on. Ink and greys lean violet */
+  /* Day: the studio with every light on. Black on white */
   --bg: 255 255 255;
   --surface: 255 255 255;
-  --surface-top: 253 250 255;
-  --ink: 36 16 47;
-  --gray-50: 251 246 254;
-  --gray-100: 245 236 252; /* chips, wells */
-  --gray-200: 230 214 241; /* hairlines */
-  --gray-300: 201 174 218; /* card and key edges */
-  --gray-400: 112 84 130; /* dates and labels: 6.3:1 on white */
-  --gray-500: 95 69 112; /* muted text */
-  --gray-600: 67 45 82; /* body text */
-  --gray-700: 53 32 67;
-  --gray-800: 44 24 57;
-  --gray-900: 39 19 51;
+  --surface-top: 252 252 252;
+  --ink: 17 17 17;
+  --gray-50: 249 249 249;
+  --gray-100: 242 242 242; /* chips, wells */
+  --gray-200: 224 224 224; /* hairlines */
+  --gray-300: 184 184 184; /* card and key edges */
+  --gray-400: 97 97 97; /* dates and labels: 6.3:1 on white */
+  --gray-500: 82 82 82; /* muted text */
+  --gray-600: 51 51 51; /* body text */
+  --gray-700: 41 41 41;
+  --gray-800: 31 31 31;
+  --gray-900: 23 23 23;
   --accent: 176 32 112; /* blossom's own dark: 6.4:1 on white */
   --accent-deep: 112 16 72;
   --accent-ink: 255 255 255;
   --fuji: 98 56 176; /* wisteria */
   --gold: 255 210 79;
-  --gold-deep: 176 120 190;
   --bloom: 255 196 219; /* blossom */
   --live: 176 32 112;
-  --edge: 48 24 62; /* frame outlines */
-  --drop: 36 16 47; /* hard shadows: ink, as the studio lights throw them */
+  --edge: 17 17 17; /* frame outlines */
+  --drop: 17 17 17; /* hard shadows: ink, as the studio lights throw them */
   --px-fill: 255 255 255;
   --name-shadow: 255 170 205;
 
@@ -104,33 +104,32 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Night: the sky over the cherry trees */
-  --bg: 23 11 32;
-  --surface: 37 19 51;
-  --surface-top: 52 28 71;
-  --ink: 255 247 250;
-  --gray-50: 30 15 42;
-  --gray-100: 55 30 74;
-  --gray-200: 79 46 102;
-  --gray-300: 118 72 146;
-  --gray-400: 190 164 208; /* 7:1 on the cards */
-  --gray-500: 208 187 222;
-  --gray-600: 229 214 238;
-  --gray-700: 236 223 243;
-  --gray-800: 243 233 247;
-  --gray-900: 249 241 250;
+  /* Night: white on black */
+  --bg: 10 10 10;
+  --surface: 20 20 20;
+  --surface-top: 33 33 33;
+  --ink: 255 255 255;
+  --gray-50: 15 15 15;
+  --gray-100: 36 36 36;
+  --gray-200: 56 56 56;
+  --gray-300: 98 98 98;
+  --gray-400: 166 166 166; /* 7:1 on the cards */
+  --gray-500: 190 190 190;
+  --gray-600: 218 218 218;
+  --gray-700: 228 228 228;
+  --gray-800: 238 238 238;
+  --gray-900: 246 246 246;
   --accent: 255 148 191;
   --accent-deep: 168 52 118;
-  --accent-ink: 46 8 32;
+  --accent-ink: 17 17 17;
   --fuji: 200 172 255;
   --gold: 255 214 107;
-  --gold-deep: 150 84 160;
   --bloom: 255 196 219;
   --live: 255 214 107;
-  --edge: 118 72 146;
-  --drop: 10 3 16;
-  --px-fill: 92 52 120;
-  --name-shadow: 176 58 128;
+  --edge: 98 98 98;
+  --drop: 48 48 48;
+  --px-fill: 88 88 88;
+  --name-shadow: 214 84 150;
 
   /* scanlines, faint */
   --texture: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 4px);
@@ -420,28 +419,25 @@ a.ext:hover::after {
   width: 1rem;
   height: 1rem;
 }
-/* the one that matters is lit: gold, with the violet of the night under it */
+/* the one that matters is the brightest thing beside the words: white on the
+   black page, black on the white one. It blushes when you reach for it */
 .btn--primary {
-  background: rgb(var(--gold));
-  border-color: rgb(var(--gold));
+  background: rgb(var(--ink));
+  border-color: rgb(var(--ink));
   box-shadow:
-    inset -2px -3px 0 rgb(var(--gold-deep) / 0.42),
-    inset 2px 2px 0 rgb(255 255 255 / 0.55),
-    0 3px 0 rgb(var(--drop));
-  color: #2b1040;
-}
-:root[data-theme="light"] .btn--primary {
-  border-color: rgb(var(--edge));
+    inset -2px -3px 0 rgb(var(--gray-400) / 0.6),
+    0 3px 0 rgb(var(--name-shadow));
+  color: rgb(var(--bg));
 }
 .btn--primary:hover {
   background: rgb(var(--bloom));
-  color: #2b1040;
+  border-color: rgb(var(--bloom));
+  color: #111111;
 }
 .btn--primary:active {
   box-shadow:
-    inset -2px -1px 0 rgb(var(--gold-deep) / 0.42),
-    inset 2px 2px 0 rgb(255 255 255 / 0.55),
-    0 0 0 rgb(var(--drop));
+    inset -2px -1px 0 rgb(var(--gray-400) / 0.6),
+    0 0 0 rgb(var(--name-shadow));
 }
 .btn--sm {
   min-height: 2.4rem;
@@ -923,13 +919,13 @@ a.ext:hover::after {
    is too pale to read on white, so blossom and wisteria share it */
 :root[data-theme="dark"] .section:nth-of-type(3n + 2) {
   --accent: 255 214 107;
-  --accent-deep: 150 84 160;
-  --accent-ink: 43 16 64;
+  --accent-deep: 150 112 40;
+  --accent-ink: 17 17 17;
 }
 :root[data-theme="dark"] .section:nth-of-type(3n) {
   --accent: 200 172 255;
   --accent-deep: 106 63 181;
-  --accent-ink: 33 12 58;
+  --accent-ink: 17 17 17;
 }
 :root[data-theme="light"] .section:nth-of-type(even) {
   --accent: 98 56 176;
@@ -1206,7 +1202,7 @@ a.ext:hover::after {
   width: calc(96 * var(--u));
   height: calc(72 * var(--u));
   overflow: hidden;
-  background: #0b0412;
+  background: #0a0a0a;
   cursor: pointer;
   /* the glass's rounded corners, in steps */
   clip-path: polygon(
@@ -1251,7 +1247,7 @@ a.ext:hover::after {
   line-height: 1;
   text-transform: uppercase;
   color: #fff3f8;
-  text-shadow: var(--u) var(--u) 0 #0b0412;
+  text-shadow: var(--u) var(--u) 0 #0a0a0a;
   opacity: 0;
 }
 .tv__osd.is-on {
@@ -1284,8 +1280,8 @@ a.ext:hover::after {
   align-items: center;
   padding: 6px 10px;
   overflow: hidden;
-  background: rgb(255 249 252 / 0.95);
-  color: #24102f;
+  background: rgb(255 255 255 / 0.95);
+  color: #111111;
   line-height: 1.3;
 }
 .tv__line-in {
@@ -2316,7 +2312,7 @@ a.ext:hover::after {
 .lightbox__backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(13 5 20 / 0.92);
+  background: rgb(0 0 0 / 0.92);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transform: translateZ(0);
@@ -2364,7 +2360,7 @@ a.ext:hover::after {
   object-fit: contain;
   border: 2px solid rgb(255 148 191 / 0.35);
   border-radius: 0;
-  background: rgb(37 19 51);
+  background: rgb(20 20 20);
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -2381,19 +2377,19 @@ a.ext:hover::after {
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(222 204 234 / 0.8);
+  color: rgb(220 220 220 / 0.8);
 }
 .lightbox__title {
   color: rgb(255 148 191);
 }
 .lightbox__count {
-  color: rgb(222 204 234 / 0.6);
+  color: rgb(220 220 220 / 0.6);
 }
 .lightbox__plain {
   padding: 0.3rem 0.7rem 0.25rem;
-  border: 2px solid rgb(222 204 234 / 0.35);
+  border: 2px solid rgb(220 220 220 / 0.35);
   border-radius: 0;
-  background: rgb(37 19 51 / 0.85);
+  background: rgb(20 20 20 / 0.85);
   color: rgb(250 245 243);
   font: inherit;
   letter-spacing: inherit;
@@ -2430,7 +2426,7 @@ a.ext:hover::after {
   flex: none;
   width: 4rem;
   height: 3rem;
-  border: 2px solid rgb(222 204 234 / 0.2);
+  border: 2px solid rgb(220 220 220 / 0.2);
   border-radius: 0;
   overflow: hidden;
   opacity: 0.55;
@@ -2475,8 +2471,8 @@ a.ext:hover::after {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0;
-  border: 2px solid rgb(222 204 234 / 0.3);
-  background: rgb(37 19 51 / 0.85);
+  border: 2px solid rgb(220 220 220 / 0.3);
+  background: rgb(20 20 20 / 0.85);
   color: rgb(250 245 243);
   transition: border-color 200ms ease, color 200ms ease;
 }
@@ -3263,7 +3259,7 @@ body.is-lightboxed {
   }
 }
 .lamp-c { fill: rgb(var(--gray-300)); }
-.lamp-k { fill: #3a1450; }
+.lamp-k { fill: #2b1240; }
 .lamp-p { fill: #ffdf80; }
 .lamp-h { fill: #fff6d5; }
 .lamp-s { fill: #e9b76a; }
@@ -3683,7 +3679,7 @@ html.kuro-held * {
   animation: resume-in 260ms var(--ease-out);
 }
 .resume::backdrop {
-  background: rgb(13 5 20 / 0.6);
+  background: rgb(0 0 0 / 0.65);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -3842,7 +3838,7 @@ html.kuro-held * {
 }
 
 :root[data-theme="dark"] .kuro__sprite {
-  filter: drop-shadow(0 0 1px rgb(250 236 241 / 0.85)) drop-shadow(0 0 5px rgb(255 148 191 / 0.22));
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.95)) drop-shadow(0 0 1px rgb(255 255 255 / 0.6));
 }
 .kuro-bubble {
   font-size: 13px;
